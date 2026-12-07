@@ -1,6 +1,6 @@
 /* دقّة للديون — عامل الخدمة: يشغّل البرنامج بدون إنترنت.
    عند كل تحديث: غيّر رقم VERSION حتى تستلم كل الأجهزة النسخة الجديدة تلقائياً */
-const VERSION = 'diqqa-debts-2.1.2';
+const VERSION = 'diqqa-debts-2.3.0';
 const CORE = ['./', './index.html', './manifest.webmanifest', './fonts/cairo.woff',
   './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png'];
 
@@ -16,8 +16,12 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   // صفحة البرنامج: من الإنترنت أولاً (حتى يصل التحديث)، وعند انقطاع الإنترنت فمن النسخة المحفوظة
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(r => { const cp = r.clone(); caches.open(VERSION).then(c => c.put('./index.html', cp)); return r; })
-      .catch(() => caches.match('./index.html')));
+    // نحفظ نسخة الصفحة الرئيسية فقط، وفقط إذا وصلت سليمة (لا نحفظ صفحة خطأ أو صفحة أخرى مكانها)
+    const isApp = url.origin === location.origin && /\/(index\.html)?$/.test(url.pathname);
+    e.respondWith(fetch(req).then(r => {
+      if (isApp && r.ok && r.type === 'basic') { const cp = r.clone(); caches.open(VERSION).then(c => c.put('./index.html', cp)); }
+      return r;
+    }).catch(() => isApp ? caches.match('./index.html') : caches.match(req).then(h => h || caches.match('./index.html'))));
     return;
   }
   // مكتبات Firebase وملفات البرنامج: من المحفوظ أولاً
