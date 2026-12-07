@@ -648,7 +648,7 @@ const fmt=n=>Math.round(n).toLocaleString('en-US');
 const money=n=>fmt(n)+' '+DB.settings.cur;
 const shopTitle=()=>DB.settings.shop||'دقّة للديون';
 const shopSub=()=>DB.settings.shop?(DB.settings.tag||''):'من BYTE للحلول البرمجية';
-const APP_VER='2.1.1';
+const APP_VER='2.1.2';
 const RLM='\u200F';
 const fdate=s=>{if(!s)return '—';const [y,m,d]=s.split('-');return RLM+d+RLM+'/'+m+RLM+'/'+y+RLM};
 const fdm=s=>{const [y,m,d]=s.split('-');return RLM+d+RLM+'/'+m+RLM};
@@ -2101,7 +2101,7 @@ async function shareApp(){
 /* =====================================================================
    النسخ الاحتياطي التلقائي على Google Drive (مجلد «دقّة للديون» في حساب صاحب المحل)
    ===================================================================== */
-const GDRIVE_CLIENT_ID=''; // معرّف ربط Google لموقع byteiraq.com
+const GDRIVE_CLIENT_ID='1027977238077-o3f1eu983qbsrd2af3k1vk0o5tfj38rv.apps.googleusercontent.com'; // معرّف ربط Google لموقع byteiraq.com
 const GD_SCOPE='https://www.googleapis.com/auth/drive.file',GD_KEY=KEY+'_gd',GD_KEEP=80;
 let GD_TOKEN=null,GD_EXP=0,gdClient=null,GD_BUSY=false;
 const gdCfg=()=>{try{return JSON.parse(localStorage.getItem(GD_KEY))||{};}catch(e){return {};}};
