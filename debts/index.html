@@ -576,6 +576,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--brand2);border-c
     <div class="obrand"><span class="dlogo"><b>د</b></span><div><div class="on1">دقّة للديون</div><div class="on2">من BYTE للحلول البرمجية</div></div></div>
     <h2 style="font-size:19px;margin:14px 0 2px">تفعيل البرنامج</h2>
     <div id="gTrial" class="otrial" style="display:none"></div>
+    <button class="btn owhite"  id="gStartTrial" style="display:none;margin-top:10px;background:#1e9e63;color:#fff" onclick="openTrialStart()">🎁 ابدأ التجربة المجانية (4 أيام)</button>
     <div style="margin-top:10px;font-size:13px;opacity:.9">رمز الجهاز</div>
     <div id="gDev" class="devcode" onclick="copyDev()">....</div>
     <div style="font-size:12px;opacity:.85">اضغط على الرمز لنسخه</div>
@@ -584,6 +585,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--brand2);border-c
     <textarea id="gSerial" rows="3" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="أو الصق نص الترخيص هنا" style="margin-top:10px;font-family:monospace;font-size:12px;text-align:left"></textarea>
     <button class="btn owhite" onclick="activate()">تفعيل</button>
     <button class="btn ghost" id="gTrialBtn" style="display:none" onclick="continueTrial()">متابعة الفترة التجريبية</button>
+    <a class="btn ghost" id="gApk" style="display:none" href="./DiqqaDebts.apk" download>📲 تحميل تطبيق الأندرويد (APK)</a>
     <button class="btn ghost" onclick="openLicRestore()">☁️ استرجاع التفعيل من حساب المحل</button>
     <div id="gErr" style="color:#fff;background:rgba(160,20,20,.35);border-radius:10px;margin-top:10px;font-weight:700;min-height:0;padding:0 8px"></div>
     <div style="font-size:11px;opacity:.75;margin-top:12px">دقّة — من BYTE للحلول البرمجية · تصميم وبرمجة المهندس إحسان العكام</div>
@@ -733,7 +735,7 @@ const pScore=p=>(p.iqd||0)+(p.usd||0)*1500; // للترتيب فقط
 const balText=p=>{const parts=CURS.filter(c=>Math.abs(p[c]||0)>=0.005).map(c=>p[c]>0?money(p[c],c):money(-p[c],c)+' له');return parts.length?parts.join(' + '):money(0,BASE());};
 const shopTitle=()=>DB.settings.shop||'دقّة للديون';
 const shopSub=()=>DB.settings.shop?(DB.settings.tag||''):'من BYTE للحلول البرمجية';
-const APP_VER='2.3.0';
+const APP_VER='2.3.1';
 const RLM='\u200F';
 const fdate=s=>{if(!s)return '—';const [y,m,d]=esc(s).split('-');return RLM+d+RLM+'/'+m+RLM+'/'+y+RLM};
 const fdm=s=>{const [y,m,d]=esc(s||'').split('-');return RLM+d+RLM+'/'+m+RLM};
@@ -1387,10 +1389,10 @@ function trialMark(ts){
   return st;
 }
 function trialInfo(){
-  let st=trialMark(0);
-  if(!st)st=trialMark(Date.now());
+  const st=trialMark(0);
+  if(!st)return {started:false,exp:0,left:TRIAL_DAYS,active:false};
   const exp=st+TRIAL_DAYS*864e5;
-  return {exp,left:Math.max(0,Math.ceil((exp-Date.now())/864e5)),active:Date.now()<exp&&!clockBack()};
+  return {started:true,exp,left:Math.max(0,Math.ceil((exp-Date.now())/864e5)),active:Date.now()<exp&&!clockBack()};
 }
 async function licBoot(){
   const s=(()=>{try{return localStorage.getItem(LIC_KEY)||''}catch(e){return ''}})();
@@ -1399,7 +1401,7 @@ async function licBoot(){
   if(!LIC.ok){
     const t=trialInfo();
     if(t.active&&!(s&&LIC.expired)){LIC={ok:true,trial:true,exp:t.exp};gate.classList.remove('on');licBanner();return;}
-    return showGate(LIC.msg||(s?'':'انتهت الفترة التجريبية ('+TRIAL_DAYS+' أيام) — فعّل البرنامج بالترخيص'));
+    return showGate(LIC.msg||(s?'':t.started?'انتهت الفترة التجريبية ('+TRIAL_DAYS+' أيام) — فعّل البرنامج بالترخيص':''));
   }
   gate.classList.remove('on');licBanner();licCloudSave();
 }
@@ -1409,7 +1411,68 @@ async function showGate(msg){
   const t=trialInfo();
   gTrial.style.display=t.active&&!(LIC.ok&&!LIC.trial)?'block':'none';gTrial.textContent='الفترة التجريبية: متبقٍ '+t.left+' '+(t.left===1?'يوم':'أيام');
   gTrialBtn.style.display=t.active?'block':'none';
+  gStartTrial.style.display=t.started?'none':'block';
+  gApk.style.display=isAndroidWeb()?'block':'none';
   gWa.href='https://wa.me/'+SELLER.phone+'?text='+encodeURIComponent('السلام عليكم، أريد ترخيص تفعيل لبرنامج «دقّة للديون»\nرمز الجهاز: '+code);
+}
+const isAndroidWeb=()=>/Android/i.test(navigator.userAgent)&&!window.ByteAndroid;
+/* بدء التجربة: يحتاج حساب المحل على السحابة ببريد مؤكد. تاريخ البدء يُحفظ في الحساب (ولا يمكن تغييره)،
+   وفي تطبيق الأندرويد يُحفظ أيضاً برقم الجهاز الثابت — فحذف البرنامج وإعادة تثبيته لا يجدّد التجربة */
+function openTrialStart(){
+  ov.style.zIndex=95;
+  sheet.innerHTML=`<div class="grab"></div><h3>🎁 بدء التجربة المجانية</h3>
+  <div class="hint" style="margin-top:-8px">أنشئ حساباً للمحل (بريد وكلمة مرور) — بياناتك تُحفظ فيه على السحابة، وترجع لك إذا غيّرت الهاتف أو أعدت التثبيت. يحتاج إنترنت.</div>
+  <label>البريد الإلكتروني</label><input id="tsEmail" type="email" dir="ltr" autocomplete="username" value="${esc(cloudCfg().email||'')}">
+  <label>كلمة مرور الحساب (6 خانات على الأقل)</label><input id="tsPass" type="password" dir="ltr" autocomplete="new-password">
+  <div id="tsMsg" class="hint" style="font-weight:700"></div>
+  <button class="btn green" id="tsNew" onclick="trialAuth(true)">إنشاء حساب جديد وبدء التجربة</button>
+  <button class="btn ghost" id="tsOld" onclick="trialAuth(false)">لدي حساب — دخول</button>
+  <button class="btn ghost" id="tsVer" style="display:none" onclick="trialVerified()">✓ أكّدت بريدي — متابعة</button>
+  <button class="btn ghost" id="tsResend" style="display:none" onclick="trialResend()">إعادة إرسال رسالة التأكيد</button>
+  <button class="btn ghost" onclick="closeSheet()">إلغاء</button>`;
+  ov.classList.add('on');
+}
+const tsSay=(t,bad)=>{tsMsg.textContent=t;tsMsg.style.color=bad?'var(--red)':'var(--green)';};
+async function trialAuth(create){
+  const email=tsEmail.value.trim(),pass=tsPass.value;
+  if(!email||pass.length<6)return tsSay('اكتب البريد وكلمة مرور من 6 خانات على الأقل',true);
+  tsSay('⟳ جاري الاتصال...');
+  try{
+    await fbInit(DEFAULT_FB_CONFIG);const auth=firebase.auth();try{auth.languageCode='ar';}catch(e){}
+    if(create)await auth.createUserWithEmailAndPassword(email,pass);else await auth.signInWithEmailAndPassword(email,pass);
+    fUser=auth.currentUser;setCloudCfg({...cloudCfg(),config:DEFAULT_FB_CONFIG,email});
+    if(!fUser.emailVerified){
+      await fUser.sendEmailVerification().catch(()=>{});
+      tsNew.style.display=tsOld.style.display='none';tsVer.style.display=tsResend.style.display='block';
+      return tsSay('📧 أرسلنا رسالة تأكيد إلى '+email+' — افتحها واضغط الرابط، ثم ارجع واضغط «أكّدت بريدي». (افحص البريد المزعج Spam أيضاً)');
+    }
+    await trialBegin();
+  }catch(e){tsSay(fbErr(e),true);}
+}
+async function trialResend(){try{await firebase.auth().currentUser.sendEmailVerification();tsSay('📧 أُعيد الإرسال');}catch(e){tsSay(fbErr(e),true);}}
+async function trialVerified(){
+  try{const u=firebase.auth().currentUser;await u.reload();fUser=firebase.auth().currentUser;
+    if(!fUser.emailVerified)return tsSay('لم يتأكد البريد بعد — اضغط الرابط في رسالة التأكيد أولاً',true);
+    await trialBegin();
+  }catch(e){tsSay(fbErr(e),true);}
+}
+async function trialBegin(){
+  tsSay('⟳ جاري بدء التجربة...');
+  const ref=shopRef();let doc=await ref.get();let st=doc.exists&&+doc.data().trialStart||0;
+  if(!st){st=Date.now();await ref.set({trialStart:st},{merge:true});}
+  // تطبيق الأندرويد: رقم الجهاز الثابت محفوظ على السحابة (لا يتجدد بحذف التطبيق ولا بحساب جديد)
+  if(window.ByteAndroid&&ByteAndroid.deviceId){
+    try{const id=Array.from(DiqqaSerial.sha256(DiqqaSerial.utf8('DIQQA-DEBTS-TRIAL|'+ByteAndroid.deviceId())),b=>b.toString(16).padStart(2,'0')).join('');
+      const tr=fdb.collection('trials').doc(id);let td=await tr.get();
+      if(!td.exists){await tr.set({ts:firebase.firestore.FieldValue.serverTimestamp()});td=await tr.get();}
+      const dt=td.data()&&td.data().ts&&td.data().ts.toMillis?td.data().ts.toMillis():0;if(dt&&dt<st)st=dt;
+    }catch(e){console.warn(e);}
+  }
+  trialMark(st);const t=trialInfo();
+  try{await startSync(true);}catch(e){console.warn(e);}
+  closeSheet();
+  if(t.active){LIC={ok:true,trial:true,exp:t.exp};gate.classList.remove('on');licBanner();toast('✓ بدأت التجربة — متبقٍ '+t.left+' '+(t.left===1?'يوم':'أيام'));audit('بدء الفترة التجريبية',cloudCfg().email||'');checkSession();refresh();}
+  else showGate('انتهت الفترة التجريبية لهذا الحساب/الجهاز — فعّل البرنامج بالترخيص');
 }
 function continueTrial(){const t=trialInfo();if(!t.active)return;if(!LIC.ok)LIC={ok:true,trial:true,exp:t.exp};gate.classList.remove('on');licBanner();}
 function licFile(inp){const f=inp.files&&inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{inp.value='';gSerial.value=String(r.result).trim();activate();};r.readAsText(f);}
@@ -2588,7 +2651,8 @@ function renderInstall(){
   instState.className='cstate '+(inst?'on':'off');instState.textContent=inst?'✓ البرنامج مثبّت على هذا الجهاز':'البرنامج يعمل من المتصفح — ثبّته ليعمل بشاشة كاملة وبدون إنترنت';
   instSteps.innerHTML=`<div class="permgrp">الآيفون (Safari)</div><ol class="hint" style="margin:4px 18px 0 0;line-height:1.9;font-size:13.5px"><li>افتح الرابط في Safari.</li><li>اضغط زر المشاركة ⬆️ أسفل الشاشة.</li><li>اختر «إضافة إلى الشاشة الرئيسية» ثم «إضافة».</li></ol>
   <div class="permgrp">الأندرويد (Chrome)</div><ol class="hint" style="margin:4px 18px 0 0;line-height:1.9;font-size:13.5px"><li>افتح الرابط في Chrome.</li><li>اضغط القائمة ⋮ أعلى الشاشة.</li><li>اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li></ol>`+
-  (DEFER_INSTALL?'<button class="btn green" onclick="DEFER_INSTALL.prompt()">📲 تثبيت الآن</button>':'');
+  (DEFER_INSTALL?'<button class="btn green" onclick="DEFER_INSTALL.prompt()">📲 تثبيت الآن</button>':'')+
+  (window.ByteAndroid?'':'<a class="btn ghost" style="display:block;text-align:center;text-decoration:none;margin-top:8px" href="./DiqqaDebts.apk" download>📲 تحميل تطبيق الأندرويد (APK)</a>');
   instWa.href='https://wa.me/?text='+encodeURIComponent('برنامج «دقّة للديون» — دفتر ديون متكامل\nافتح الرابط وثبّته على هاتفك:\n'+APP_URL);
 }
 let DEFER_INSTALL=null;
@@ -2722,7 +2786,14 @@ async function recoverIfNeeded(){
     if(L.length){DB=parseBackup((await bkGet(L[0].id)).data);LOAD_FAILED=false;saveLocal();setTimeout(()=>alertBox('⚠️ تم استرجاع بياناتك','كانت بيانات الجهاز تالفة، فاسترجع البرنامج آخر نسخة احتياطية تلقائياً ('+new Date(L[0].ts).toLocaleString('ar-IQ-u-nu-latn')+').'),2000);}
   }catch(e){console.error(e);}
 }
+/* تطبيق الأندرويد الجديد يفتح البرنامج من الموقع: بيانات النسخة القديمة داخل التطبيق تُنقل مرة واحدة */
+function androidImport(){
+  try{if(!(window.ByteAndroid&&ByteAndroid.takeStash))return;const raw=ByteAndroid.takeStash();if(!raw)return;
+    const m=JSON.parse(raw)||{};Object.keys(m).forEach(k=>{if(k.startsWith(KEY)&&localStorage.getItem(k)==null)localStorage.setItem(k,m[k]);});
+  }catch(e){console.warn(e);}
+}
 (async()=>{
+  androidImport();
   winSend({type:'hello'});
   await new Promise(r=>setTimeout(r,WINCH?120:250)); // نمهل النافذة القديمة لتنهي آخر حفظ
   await load();
