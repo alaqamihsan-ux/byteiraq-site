@@ -523,7 +523,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--brand2);border-c
   </div>
   <div class="cust-card">
     <h3 style="font-size:16px;margin-bottom:4px">🛡️ النسخ الاحتياطي وسلامة البيانات</h3>
-    <div class="hint" style="margin-top:0">نسخة تلقائية كل ساعة وبعد كل 20 عملية. يُحتفظ بنسخ آخر 24 ساعة، ونسخة لكل يوم من آخر 7 أيام، ونسخة لكل أسبوع من آخر 4 أسابيع.</div>
+    <div class="hint" style="margin-top:0">نسخة تلقائية كل ساعة وبعد كل 20 عملية. يُحتفظ بنسخ آخر 5 أيام، والأقدم تُحذف تلقائياً (تبقى آخر نسخة دائماً).</div>
     <div class="two"><button class="btn" onclick="backupNow('يدوي')">💾 نسخة الآن</button><button class="btn ghost" style="margin:0" onclick="downloadBk()">⬇️ تنزيل كملف</button></div>
     <div class="two"><button class="btn green" onclick="testRestore()">✓ اختبار الاسترجاع</button><button class="btn ghost" style="margin:0" onclick="runIntegrity()">🔍 فحص السلامة</button></div>
     <div id="chkOut"></div>
@@ -648,7 +648,7 @@ const fmt=n=>Math.round(n).toLocaleString('en-US');
 const money=n=>fmt(n)+' '+DB.settings.cur;
 const shopTitle=()=>DB.settings.shop||'دقّة للديون';
 const shopSub=()=>DB.settings.shop?(DB.settings.tag||''):'من BYTE للحلول البرمجية';
-const APP_VER='2.1.0';
+const APP_VER='2.1.1';
 const RLM='\u200F';
 const fdate=s=>{if(!s)return '—';const [y,m,d]=s.split('-');return RLM+d+RLM+'/'+m+RLM+'/'+y+RLM};
 const fdm=s=>{const [y,m,d]=s.split('-');return RLM+d+RLM+'/'+m+RLM};
@@ -1966,15 +1966,11 @@ async function backupNow(reason,quiet){
   }catch(e){console.error(e);if(!quiet)toast('تعذر حفظ النسخة الاحتياطية');return false;}
 }
 function hashStr(t){const h=DiqqaSerial.sha256(DiqqaSerial.utf8(t));return Array.from(h.slice(0,8),b=>b.toString(16).padStart(2,'0')).join('');}
-/* الاحتفاظ المتدرج: كل نسخ آخر 24 ساعة (حد 30) · نسخة لكل يوم لآخر 7 أيام · نسخة لكل أسبوع لآخر 4 أسابيع */
+/* الاحتفاظ: نسخ آخر 5 أيام فقط (حد 80 نسخة) — الأقدم تُحذف تلقائياً، وتبقى آخر نسخة دائماً */
+const BK_DAYS=5;
 async function bkPrune(){
-  const L=(await bkList()).sort((a,b)=>b.ts-a.ts),now=Date.now(),keep=new Set(),day=new Set(),wk=new Set();let recent=0;
-  L.forEach(b=>{const age=now-b.ts;
-    if(age<864e5&&recent<30){keep.add(b.id);recent++;}
-    else if(age<7*864e5){const k=iso(new Date(b.ts));if(!day.has(k)){day.add(k);keep.add(b.id);}}
-    else if(age<28*864e5){const k=Math.floor(b.ts/(7*864e5));if(!wk.has(k)){wk.add(k);keep.add(b.id);}}});
-  if(L.length&&!keep.size)keep.add(L[0].id);
-  const del=L.filter(b=>!keep.has(b.id));
+  const L=(await bkList()).sort((a,b)=>b.ts-a.ts),lim=Date.now()-BK_DAYS*864e5;
+  const del=L.filter((b,i)=>i>0&&(b.ts<lim||i>=80));
   if(del.length)await bkTx('readwrite',st=>del.forEach(b=>st.delete(b.id)));
 }
 function bkTick(){
@@ -2106,7 +2102,7 @@ async function shareApp(){
    النسخ الاحتياطي التلقائي على Google Drive (مجلد «دقّة للديون» في حساب صاحب المحل)
    ===================================================================== */
 const GDRIVE_CLIENT_ID=''; // معرّف ربط Google لموقع byteiraq.com
-const GD_SCOPE='https://www.googleapis.com/auth/drive.file',GD_KEY=KEY+'_gd',GD_KEEP=30;
+const GD_SCOPE='https://www.googleapis.com/auth/drive.file',GD_KEY=KEY+'_gd',GD_KEEP=80;
 let GD_TOKEN=null,GD_EXP=0,gdClient=null,GD_BUSY=false;
 const gdCfg=()=>{try{return JSON.parse(localStorage.getItem(GD_KEY))||{};}catch(e){return {};}};
 const setGdCfg=c=>{try{localStorage.setItem(GD_KEY,JSON.stringify(c));}catch(e){}};
@@ -2154,7 +2150,7 @@ async function gdUpload(reason){
   }finally{GD_BUSY=false;}
 }
 async function gdList(){const f=await gdFolder();const q=encodeURIComponent(`'${f}' in parents and trashed=false`);return (await gdApi('drive/v3/files?q='+q+'&orderBy=createdTime desc&pageSize=100&fields=files(id,name,createdTime,size,description)')).files||[];}
-async function gdPrune(){const L=await gdList();for(const f of L.slice(GD_KEEP))await gdApi('drive/v3/files/'+f.id,{method:'DELETE'});}
+async function gdPrune(){const L=await gdList(),lim=Date.now()-BK_DAYS*864e5;for(const [i,f] of L.entries())if(i>0&&(new Date(f.createdTime).getTime()<lim||i>=GD_KEEP))await gdApi('drive/v3/files/'+f.id,{method:'DELETE'});}
 async function gdLink(){
   if(!GDRIVE_CLIENT_ID)return toast('ربط Google Drive غير مهيأ بعد — تواصل مع BYTE');
   try{
@@ -2188,7 +2184,7 @@ function renderGd(){
     <div class="two"><button class="btn" onclick="gdNow()">⬆️ رفع الآن</button><button class="btn ghost" style="margin:0" onclick="gdRestoreList()">⬇️ استعادة من Drive</button></div>
     <button class="btn ghost" style="color:var(--red)" onclick="askConfirm('فصل Google Drive؟','تبقى النسخ الموجودة في Drive، لكن لن تُرفع نسخ جديدة.',gdUnlink)">فصل Google Drive</button>`
     :`<button class="btn" style="background:#fff;color:#1b2333;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;gap:8px" onclick="gdLink()"><svg viewBox="0 0 87 78" style="width:24px;height:22px"><path fill="#0066da" d="M6.6 66.85l3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3L27.5 53H0c0 1.55.4 3.1 1.2 4.5z"/><path fill="#00ac47" d="M43.65 25L29.9 1.2c-1.35.8-2.5 1.9-3.3 3.3L1.2 48.5A9.06 9.06 0 000 53h27.5z"/><path fill="#ea4335" d="M73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5H59.8l5.85 11.5z"/><path fill="#00832d" d="M43.65 25L57.4 1.2C56.05.4 54.5 0 52.9 0H34.4c-1.6 0-3.15.45-4.5 1.2z"/><path fill="#2684fc" d="M59.8 53H27.5L13.75 76.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z"/><path fill="#ffba00" d="M73.4 26.5l-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3L43.65 25 59.8 53h27.45c0-1.55-.4-3.1-1.2-4.5z"/></svg> ربط حساب Google Drive</button>
-    <div class="hint">تُرفع نسخة احتياطية تلقائياً إلى مجلد «دقّة للديون» في حسابك كل ساعة وبعد كل 20 عملية، ويُحتفظ بآخر ${GD_KEEP} نسخة.</div>`;
+    <div class="hint">تُرفع نسخة احتياطية تلقائياً إلى مجلد «دقّة للديون» في حسابك كل ساعة وبعد كل 20 عملية، ويُحتفظ بنسخ آخر ${BK_DAYS} أيام، والأقدم تُحذف تلقائياً.</div>`;
 }
 /* بعد كل نسخة احتياطية تلقائية: نرفعها إلى Drive إذا كان مربوطاً.
    الآيفون لا يسمح بتجديد الدخول إلى Google بدون لمسة من المستخدم، فنجدّده عند أول لمسة بعد انتهاء صلاحيته */
