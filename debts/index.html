@@ -121,6 +121,10 @@ body{font-family:'Cairo',system-ui,sans-serif;background:#081428;color:var(--ink
 .login{position:fixed;inset:0;z-index:60;background:radial-gradient(120% 90% at 70% 20%,#1d4b8a,#0b1c38 70%);display:none;justify-content:center;align-items:center;padding:20px}
 .login.on{display:flex}
 .gate{z-index:70}
+.gsign{z-index:75}
+.btn.gbtn{background:#fff;color:#1b2333;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:800;font-size:16.5px}
+.gbtn svg{width:22px;height:22px;flex-shrink:0}
+.glink{display:block;color:#fff;opacity:.9;margin-top:12px;font-size:13.5px;text-decoration:underline;cursor:pointer;background:none;border:0;width:100%;font-family:inherit}
 .devcode{direction:ltr;font-family:monospace;font-size:22px;font-weight:800;letter-spacing:2px;background:#fff;color:#0f2546;border-radius:12px;padding:12px;margin:6px 0;cursor:pointer;user-select:all}
 #licBan{display:none;background:#fdf3e1;color:#8a5a00;font-weight:700;font-size:13px;padding:8px 14px;text-align:center;cursor:pointer}
 .zrow{display:flex;align-items:center;gap:10px;margin-top:8px}
@@ -476,10 +480,12 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--brand2);border-c
   <div id="noSettings" class="cust-card" style="display:none"><div class="empty">ليس لديك صلاحية الدخول للإعدادات</div></div>
   <div id="adminArea">
   <div class="cust-card" id="cloudCard">
-    <h3 style="font-size:16px;margin-bottom:4px">☁️ المزامنة السحابية (Firebase)</h3>
+    <h3 style="font-size:16px;margin-bottom:4px">☁️ حساب Google والمزامنة</h3>
     <div class="hint" style="margin-top:0">كل الأجهزة التي تدخل بنفس حساب المحل ترى البيانات نفسها لحظياً، ويبقى التطبيق يعمل بدون إنترنت ويرفع التغييرات عند عودة الاتصال.</div>
     <div id="cloudState" class="cstate off"></div>
     <div id="cloudForm">
+      <button class="btn gbtn" style="border:1.5px solid var(--line)" onclick="googleSignIn()"><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span>الدخول بحساب Google</span></button>
+      <details style="margin-top:8px"><summary style="cursor:pointer;color:var(--muted);font-size:13.5px">الدخول بالبريد وكلمة المرور (الحسابات القديمة)</summary>
       <div id="cfgBox">
         <label>إعدادات مشروع Firebase (firebaseConfig)</label>
         <textarea id="fbCfgIn" rows="6" dir="ltr" style="font-size:12.5px;font-family:monospace" placeholder='const firebaseConfig = {
@@ -493,12 +499,16 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--brand2);border-c
       <label>كلمة المرور</label><input id="fbPass" type="password" dir="ltr" placeholder="••••••" autocomplete="current-password">
       <button class="btn" onclick="cloudConnect(false)">☁️ تسجيل دخول وربط</button>
       <button class="btn ghost" onclick="cloudConnect(true)">إنشاء حساب جديد للمحل</button>
+      </details>
     </div>
     <div id="cloudOn" style="display:none">
       <div class="mini" style="margin-top:6px"><div>الحساب<b id="cEmail" dir="ltr" style="font-size:13px;word-break:break-all"></b></div><div>آخر مزامنة<b id="cLast">—</b></div></div>
       <button class="btn ghost" onclick="cloudSyncNow()">⟳ مزامنة الآن</button>
+      <button class="btn ghost" id="gSwitch" onclick="askConfirm('تبديل حساب Google؟','يُفصل الحساب الحالي، ثم تختار جيميلاً آخر. بيانات هذا الجهاز تبقى، وتختار بعدها هل تدمجها أم تستخدم بيانات الحساب الجديد.',googleSwitch)">🔄 تبديل الحساب</button>
       <button class="btn ghost" style="color:var(--red)" onclick="askConfirm('فصل السحابة؟','تبقى البيانات على هذا الجهاز، لكنها لن تتزامن مع باقي الأجهزة.',cloudDisconnect)">فصل السحابة</button>
     </div>
+    <h3 style="font-size:15px;margin:14px 0 4px">📁 النسخ التلقائي على Google Drive</h3>
+    <div id="gdBox"></div>
   </div>
   <!-- قسم الموظفين معطّل حالياً (مستخدم واحد فقط) — EMP_ON=false -->
   <div id="empList" style="display:none"></div><div id="empHint" style="display:none"></div>
@@ -544,10 +554,6 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--brand2);border-c
     </div>
   </div>
   <div class="cust-card">
-    <h3 style="font-size:16px;margin-bottom:4px">☁️ النسخ التلقائي على Google Drive</h3>
-    <div id="gdBox"></div>
-  </div>
-  <div class="cust-card">
     <h3 style="font-size:16px;margin-bottom:4px">📜 سجل العمليات</h3>
     <div class="hint" style="margin-top:0">من أضاف أو عدّل أو حذف، ومتى. يُحتفظ به 180 يوماً ويتزامن مع كل أجهزة المحل.</div>
     <input id="auditQ" placeholder="بحث في السجل..." oninput="renderAudit()" style="margin-top:8px">
@@ -589,6 +595,19 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--brand2);border-c
     <button class="btn ghost" onclick="openLicRestore()">☁️ استرجاع التفعيل من حساب المحل</button>
     <div id="gErr" style="color:#fff;background:rgba(160,20,20,.35);border-radius:10px;margin-top:10px;font-weight:700;min-height:0;padding:0 8px"></div>
     <div style="font-size:11px;opacity:.75;margin-top:12px">دقّة — من BYTE للحلول البرمجية · تصميم وبرمجة المهندس إحسان العكام</div>
+  </div>
+</div>
+<div id="gsign" class="login gsign">
+  <div class="lgbox ocard">
+    <div class="obrand"><span class="dlogo"><b>د</b></span><div><div class="on1">دقّة للديون</div><div class="on2">من BYTE للحلول البرمجية</div></div></div>
+    <h2 style="font-size:19px;margin:14px 0 4px">سجّل دخولك بحساب Google</h2>
+    <div style="font-size:13.5px;opacity:.95;line-height:1.8">بلمسة واحدة: يُنشأ حساب محلك على السحابة، وتُحفظ نسخك الاحتياطية تلقائياً في Google Drive على نفس الجيميل، وترجع لك بياناتك إذا غيّرت الهاتف أو أعدت التثبيت.</div>
+    <button class="btn gbtn" id="gsBtn" style="margin-top:14px" onclick="googleSignIn()"><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span>الدخول بحساب Google</span></button>
+    <div id="gsMsg" style="color:#fff;margin-top:10px;font-weight:700;min-height:20px;line-height:1.7"></div>
+    <a class="btn owhite" id="gsApk" style="display:none;text-decoration:none" href="./DiqqaDebts.apk" download>📲 تحميل التحديث الجديد للتطبيق (APK)</a>
+    <button class="glink" onclick="openTrialStart()">الدخول بالبريد وكلمة المرور (للحسابات القديمة)</button>
+    <button class="glink" id="gsLater" style="display:none" onclick="gsign.classList.remove('on')">لاحقاً</button>
+    <div style="font-size:11px;opacity:.75;margin-top:12px">لا يرى البرنامج من Google Drive إلا الملفات التي ينشئها هو.</div>
   </div>
 </div>
 <div id="login" class="login">
@@ -735,7 +754,7 @@ const pScore=p=>(p.iqd||0)+(p.usd||0)*1500; // للترتيب فقط
 const balText=p=>{const parts=CURS.filter(c=>Math.abs(p[c]||0)>=0.005).map(c=>p[c]>0?money(p[c],c):money(-p[c],c)+' له');return parts.length?parts.join(' + '):money(0,BASE());};
 const shopTitle=()=>DB.settings.shop||'دقّة للديون';
 const shopSub=()=>DB.settings.shop?(DB.settings.tag||''):'من BYTE للحلول البرمجية';
-const APP_VER='2.3.1';
+const APP_VER='2.3.2';
 const RLM='\u200F';
 const fdate=s=>{if(!s)return '—';const [y,m,d]=esc(s).split('-');return RLM+d+RLM+'/'+m+RLM+'/'+y+RLM};
 const fdm=s=>{const [y,m,d]=esc(s||'').split('-');return RLM+d+RLM+'/'+m+RLM};
@@ -1026,7 +1045,7 @@ async function cloudConnect(create){
     setCloud('busy');await fbInit(config);
     const auth=firebase.auth();
     if(create)await auth.createUserWithEmailAndPassword(email,pass);else await auth.signInWithEmailAndPassword(email,pass);
-    setCloudCfg({...cloudCfg(),config,email});fbPass.value='';
+    setCloudCfg({...cloudCfg(),config,email});fbPass.value='';gsign.classList.remove('on');
     await startSync(true);
   }catch(e){console.error(e);setCloud('err','⚠️ '+fbErr(e));}
 }
@@ -1457,7 +1476,7 @@ async function trialVerified(){
   }catch(e){tsSay(fbErr(e),true);}
 }
 async function trialBegin(){
-  tsSay('⟳ جاري بدء التجربة...');
+  tsSay('⟳ جاري بدء التجربة...');gsign.classList.remove('on');
   const ref=shopRef();let doc=await ref.get();let st=doc.exists&&+doc.data().trialStart||0;
   if(!st){st=Date.now();await ref.set({trialStart:st},{merge:true});}
   // تطبيق الأندرويد: رقم الجهاز الثابت محفوظ على السحابة (لا يتجدد بحذف التطبيق ولا بحساب جديد)
@@ -1575,7 +1594,7 @@ applyZoom(getZoom());
 window.addEventListener('resize',()=>{if(localStorage.getItem(ZOOM_KEY+'_auto')==='1'){const z=autoZoom();localStorage.setItem(ZOOM_KEY,z);applyZoom(z);}});
 
 window.__back=function(){
-  if(gate.classList.contains('on')||login.classList.contains('on'))return false;
+  if(gate.classList.contains('on')||login.classList.contains('on')||gsign.classList.contains('on'))return false;
   const c=document.getElementById('cmb');if(c&&c.classList.contains('open')){c.classList.remove('open');return true;}
   if(ov.classList.contains('on')){closeSheet();return true;}
   if(p_on('cust')){go('list');return true;}
@@ -2667,20 +2686,36 @@ async function shareApp(){
    ===================================================================== */
 const GDRIVE_CLIENT_ID='1027977238077-o3f1eu983qbsrd2af3k1vk0o5tfj38rv.apps.googleusercontent.com'; // معرّف ربط Google لموقع byteiraq.com
 const GD_SCOPE='https://www.googleapis.com/auth/drive.file',GD_KEY=KEY+'_gd',GD_KEEP=80;
-let GD_TOKEN=null,GD_EXP=0,gdClient=null,GD_BUSY=false;
+const G_SCOPES='openid email profile '+GD_SCOPE; // 2.3.2: الدخول بحساب Google + Drive بنافذة واحدة
+let GD_TOKEN=null,GD_EXP=0,gdClient=null,GD_BUSY=false,GD_NODRIVE=false;
 const gdCfg=()=>{try{return JSON.parse(localStorage.getItem(GD_KEY))||{};}catch(e){return {};}};
 const setGdCfg=c=>{try{localStorage.setItem(GD_KEY,JSON.stringify(c));}catch(e){}};
 const gdLinked=()=>!!gdCfg().on;
 function gdLoad(){return window.google&&google.accounts&&google.accounts.oauth2?Promise.resolve():loadScript('https://accounts.google.com/gsi/client');}
-function gdToken(interactive){
+/* تطبيق الأندرويد 2.3.2+: Google يمنع الدخول داخل WebView، فيتم الدخول بشكل أصلي ويرجع الرمز هنا */
+const andG=()=>!!(window.ByteAndroid&&ByteAndroid.googleAuth);
+const andOld=()=>!!(window.ByteAndroid&&!ByteAndroid.googleAuth);
+let G_WAIT=null;
+window.__gAuthDone=r=>{const w=G_WAIT;G_WAIT=null;if(!w)return;
+  if(r&&r.ok&&r.token){GD_TOKEN=r.token;GD_EXP=Date.now()+3500e3;w.res(GD_TOKEN);}else w.rej(new Error(r&&r.error==='auth'?'auth':(r&&r.error)||'denied'));};
+function gdToken(interactive,full){
   return new Promise(async(res,rej)=>{
-    if(GD_TOKEN&&Date.now()<GD_EXP-60e3)return res(GD_TOKEN);
+    if(!full&&GD_TOKEN&&Date.now()<GD_EXP-60e3)return res(GD_TOKEN);
+    if(andG()){
+      if(G_WAIT)G_WAIT.rej(new Error('popup'));
+      G_WAIT={res,rej};try{ByteAndroid.googleAuth(interactive?'1':'0');}catch(e){G_WAIT=null;rej(e);}
+      return;
+    }
+    if(andOld())return rej(new Error('oldapk'));
     if(!GDRIVE_CLIENT_ID)return rej(new Error('nocfg'));
     try{await gdLoad();}catch(e){return rej(e);}
-    gdClient=google.accounts.oauth2.initTokenClient({client_id:GDRIVE_CLIENT_ID,scope:GD_SCOPE,
-      callback:r=>{if(r&&r.access_token){GD_TOKEN=r.access_token;GD_EXP=Date.now()+(+r.expires_in||3600)*1000;res(GD_TOKEN);}else rej(new Error(r&&r.error||'denied'));},
+    const g=full||gdCfg().g;
+    gdClient=google.accounts.oauth2.initTokenClient({client_id:GDRIVE_CLIENT_ID,scope:g?G_SCOPES:GD_SCOPE,include_granted_scopes:true,
+      callback:r=>{if(r&&r.access_token){GD_TOKEN=r.access_token;GD_EXP=Date.now()+(+r.expires_in||3600)*1000;
+        try{GD_NODRIVE=!google.accounts.oauth2.hasGrantedAllScopes(r,GD_SCOPE);}catch(e){GD_NODRIVE=false;}
+        res(GD_TOKEN);}else rej(new Error(r&&r.error||'denied'));},
       error_callback:e=>rej(new Error(e&&e.type||'popup'))});
-    gdClient.requestAccessToken({prompt:interactive?'consent':'',hint:gdCfg().email||undefined});
+    gdClient.requestAccessToken({prompt:full?'select_account':(interactive?'consent':''),hint:full?undefined:(gdCfg().email||undefined)});
   });
 }
 async function gdApi(path,opt){
@@ -2761,6 +2796,93 @@ document.addEventListener('click',()=>{
   try{localStorage.setItem(KEY+'_gdtry',String(Date.now()));}catch(e){}
   gdToken(false).then(()=>gdUpload('تلقائي — بعد تجديد الدخول')).catch(()=>{});
 },true);
+
+/* =====================================================================
+   2.3.2 — الدخول بحساب Google من أول تشغيل: نافذة Google واحدة تنشئ/تسترجع حساب المحل على السحابة
+   وتربط Google Drive على نفس الجيميل. التجربة والتفعيل مربوطان بالحساب.
+   ===================================================================== */
+const gsSay=(t,bad)=>{gsMsg.textContent=t||'';gsMsg.style.color=bad?'#ffe1e1':'#fff';};
+const gErrTxt=e=>{const m=String(e&&e.message||e||'');
+  if(m==='oldapk')return 'نسخة التطبيق عندك قديمة ولا تدعم الدخول بـ Google — حمّل التحديث من الزر أدناه، أو ادخل بالبريد وكلمة المرور.';
+  if(m==='denied'||m==='access_denied'||m==='popup_closed')return 'لم يكتمل الدخول — اضغط الزر من جديد واختر حسابك ثم «سماح».';
+  if(m==='popup'||m==='popup_failed_to_open')return 'لم تفتح نافذة Google — اسمح بالنوافذ المنبثقة ثم حاول مرة أخرى.';
+  if(/network|Failed to fetch|تعذر تحميل/.test(m)||!navigator.onLine)return 'يحتاج الدخول أول مرة إلى إنترنت — اتصل بالإنترنت ثم حاول مرة أخرى.';
+  if(e&&e.code)return fbErr(e);
+  return 'تعذر الدخول: '+m;};
+let GS_BUSY=false;
+async function googleSignIn(){
+  if(GS_BUSY)return;GS_BUSY=true;
+  const onGate=gsign.classList.contains('on'),say=onGate?gsSay:(t,b)=>t&&toast(t);
+  try{
+    say('⟳ جاري فتح نافذة Google...');
+    GD_TOKEN=null;GD_NODRIVE=false;
+    // نافذة Google أولاً (يجب أن تفتح مباشرة بعد اللمسة وإلا يمنعها Safari)، ثم Firebase
+    const token=await gdToken(true,true);
+    say('⟳ جاري تسجيل الدخول...');
+    try{await fbInit(DEFAULT_FB_CONFIG);}catch(e){throw new Error('network');}
+    const auth=firebase.auth();try{auth.languageCode='ar';}catch(e){}
+    await auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(null,token));
+    fUser=auth.currentUser;
+    const email=fUser.email||((fUser.providerData||[]).find(x=>x&&x.email)||{}).email||'';
+    const prevGd=gdCfg();
+    setCloudCfg({...cloudCfg(),config:DEFAULT_FB_CONFIG,email,g:1});
+    setGdCfg({...prevGd,on:!GD_NODRIVE,g:1,email,folder:prevGd.email===email?(prevGd.folder||''):'',pending:false,err:''});
+    // إعدادات المحل المحفوظة في الحساب (اسم المحل، المدير...) ترجع على هذا الجهاز إذا كان جديداً
+    say('⟳ جاري تجهيز حساب المحل...');
+    const ref=shopRef();const doc=await ref.get();const d=doc.exists?doc.data():{};
+    if(!DB.settings.adminPin&&d.settings&&d.settings.adminPin){DB.settings={...DB.settings,...d.settings};saveLocal();}
+    // التجربة المجانية مربوطة بالحساب (ولا تتجدد بحذف التطبيق أو بحساب جديد على نفس هاتف الأندرويد)
+    let st=+d.trialStart||0;const loc=trialMark(0);
+    if(!st){st=loc&&loc<=Date.now()&&Date.now()-loc<4*864e5?loc:Date.now();await ref.set({trialStart:st},{merge:true});}
+    if(window.ByteAndroid&&ByteAndroid.deviceId){
+      try{const id=Array.from(DiqqaSerial.sha256(DiqqaSerial.utf8('DIQQA-DEBTS-TRIAL|'+ByteAndroid.deviceId())),b=>b.toString(16).padStart(2,'0')).join('');
+        const tr=fdb.collection('trials').doc(id);let td=await tr.get();
+        if(!td.exists){await tr.set({ts:firebase.firestore.FieldValue.serverTimestamp()});td=await tr.get();}
+        const dt=td.data()&&td.data().ts&&td.data().ts.toMillis?td.data().ts.toMillis():0;if(dt&&dt<st)st=dt;
+      }catch(e){console.warn(e);}
+    }
+    trialMark(st);
+    gsign.classList.remove('on');gsSay('');
+    ov.style.zIndex=95; // سؤال «دمج أم بيانات السحابة» يظهر فوق شاشة الدخول إن وُجدت
+    try{await startSync(true);}catch(e){console.warn(e);setCloud('err','⚠️ '+fbErr(e));}
+    audit('الدخول بحساب Google',email);save();
+    // الترخيص: إذا لم يكن مفعّلاً بترخيص كامل نعتمد التجربة، أو نسترجع ترخيص هذا الجهاز من الحساب
+    if(!(LIC.ok&&!LIC.trial)){
+      const t=trialInfo();
+      if(t.active){LIC={ok:true,trial:true,exp:t.exp};gate.classList.remove('on');licBanner();}
+      else{const lic=d.licenses&&d.licenses[devKey()];let r=null;if(lic&&lic.key){r=await checkSerial(lic.key);}
+        if(r&&r.ok){try{localStorage.setItem(LIC_KEY,lic.key);}catch(e){}LIC=r;gate.classList.remove('on');licBanner();licCloudSave(true);}
+        else showGate('انتهت الفترة التجريبية لهذا الحساب — فعّل البرنامج بالترخيص');}
+    }
+    if(!DB.settings.adminPin){try{if(!suName.value&&fUser.displayName)suName.value=fUser.displayName;}catch(e){}}
+    checkSession();refresh();
+    if(GD_NODRIVE)toast('✓ تم الدخول — لم توافق على Google Drive، فالنسخ إلى Drive غير مفعّل');
+    else{toast('✓ تم الدخول بـ '+email+' وربط Google Drive');gdUpload('أول رفع بعد الدخول بحساب Google').then(()=>{try{renderGd();}catch(e){}});}
+    if(p_on('more'))renderGd();
+  }catch(e){
+    console.error(e);
+    if(e&&e.code==='auth/account-exists-with-different-credential')say('هذا الجيميل مسجّل بالبريد وكلمة المرور — ادخل به من «الدخول بالبريد وكلمة المرور».',true);
+    else say(gErrTxt(e),true);
+    if(onGate&&andOld())gsApk.style.display='block';
+  }finally{GS_BUSY=false;}
+}
+async function googleSwitch(){
+  try{if(GD_TOKEN){if(window.google&&google.accounts&&google.accounts.oauth2)google.accounts.oauth2.revoke(GD_TOKEN,()=>{});
+    else fetch('https://oauth2.googleapis.com/revoke?token='+encodeURIComponent(GD_TOKEN),{method:'POST'}).catch(()=>{});}}catch(e){}
+  GD_TOKEN=null;audit('تبديل حساب Google',cloudCfg().email||'');
+  await cloudDisconnect();setGdCfg({});renderGd();
+  googleSignIn();
+}
+/* عند الإقلاع: إذا لم يُسجَّل حساب للمحل بعد، تظهر شاشة الدخول بحساب Google قبل أي شيء */
+function gsignBoot(){
+  if(cloudCfg().email)return;
+  gsLater.style.display=LIC.ok&&!LIC.trial?'block':'none'; // من عنده ترخيص كامل لا يُمنع من العمل
+  gsApk.style.display=andOld()?'block':'none';
+  if(andOld())gsSay('لاستخدام الدخول بـ Google حمّل التحديث الجديد للتطبيق، أو ادخل بالبريد وكلمة المرور.');
+  gsign.classList.add('on');
+  if(!andG()&&!andOld())gdLoad().catch(()=>{}); // تحميل مكتبة Google مسبقاً حتى تفتح النافذة فور اللمسة
+  fbInit(DEFAULT_FB_CONFIG).catch(()=>{});
+}
 /* ---------- الإقلاع: الشاشة الافتتاحية، دليل الآيفون، العمل بدون إنترنت ---------- */
 const isIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const isStandalone=()=>window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
@@ -2810,7 +2932,7 @@ function androidImport(){
   if(LOAD_FAILED&&setup.classList.contains('on'))setTimeout(()=>alertBox('⚠️ بيانات الجهاز تالفة','لم يتمكن البرنامج من قراءة بياناتك ولا توجد نسخة احتياطية على الجهاز.<br>إذا كان المحل مربوطاً بالسحابة اضغط «جلب بيانات المحل من السحابة»، أو استعد ملف نسخة احتياطية.<br>نسخة من البيانات التالفة محفوظة ولم تُحذف — تواصل مع BYTE.'),1900);
   refresh();
   cloudBoot();
-  licBoot();
+  licBoot().catch(e=>console.warn(e)).then(gsignBoot);
   bootExtras();
 })();
 </script>
