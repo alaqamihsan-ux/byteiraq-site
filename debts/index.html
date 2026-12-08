@@ -496,7 +496,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--brand2);border-c
 };'></textarea>
       </div>
       <label>بريد حساب المحل</label><input id="fbEmail" type="email" dir="ltr" placeholder="shop@example.com" autocomplete="username">
-      <label>كلمة المرور</label><input id="fbPass" type="password" dir="ltr" placeholder="••••••" autocomplete="current-password">
+      <label>كلمة المرور</label><input id="fbPass" type="password" dir="ltr" placeholder="••••••" autocomplete="current-password"><a href="#" onclick="event.preventDefault();pwReset('fbEmail')" style="display:block;font-size:13px;margin-top:6px;color:var(--blue,#1d4ed8);text-decoration:underline">نسيت كلمة مرور حساب المحل؟</a>
       <button class="btn" onclick="cloudConnect(false)">☁️ تسجيل دخول وربط</button>
       <button class="btn ghost" onclick="cloudConnect(true)">إنشاء حساب جديد للمحل</button>
       </details>
@@ -504,8 +504,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--brand2);border-c
     <div id="cloudOn" style="display:none">
       <div class="mini" style="margin-top:6px"><div>الحساب<b id="cEmail" dir="ltr" style="font-size:13px;word-break:break-all"></b></div><div>آخر مزامنة<b id="cLast">—</b></div></div>
       <button class="btn ghost" onclick="cloudSyncNow()">⟳ مزامنة الآن</button>
+      <div id="gLinkBox" style="display:none"><div class="hint" style="margin:8px 0 0">حسابك يعمل بالبريد وكلمة المرور. اربطه بحساب Google حتى تدخل بلمسة واحدة ولا تحتاج كلمة المرور بعد الآن — تبقى بياناتك وتجربتك وتفعيلك كما هي.</div><button class="btn gbtn" style="border:1.5px solid var(--line)" onclick="googleLink()"><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span>ربط حسابي بـ Google</span></button></div>
       <button class="btn ghost" id="gSwitch" onclick="askConfirm('تبديل حساب Google؟','يُفصل الحساب الحالي، ثم تختار جيميلاً آخر. بيانات هذا الجهاز تبقى، وتختار بعدها هل تدمجها أم تستخدم بيانات الحساب الجديد.',googleSwitch)">🔄 تبديل الحساب</button>
-      <button class="btn ghost" style="color:var(--red)" onclick="askConfirm('فصل السحابة؟','تبقى البيانات على هذا الجهاز، لكنها لن تتزامن مع باقي الأجهزة.',cloudDisconnect)">فصل السحابة</button>
     </div>
     <h3 style="font-size:15px;margin:14px 0 4px">📁 النسخ التلقائي على Google Drive</h3>
     <div id="gdBox"></div>
@@ -754,7 +754,7 @@ const pScore=p=>(p.iqd||0)+(p.usd||0)*1500; // للترتيب فقط
 const balText=p=>{const parts=CURS.filter(c=>Math.abs(p[c]||0)>=0.005).map(c=>p[c]>0?money(p[c],c):money(-p[c],c)+' له');return parts.length?parts.join(' + '):money(0,BASE());};
 const shopTitle=()=>DB.settings.shop||'دقّة للديون';
 const shopSub=()=>DB.settings.shop?(DB.settings.tag||''):'من BYTE للحلول البرمجية';
-const APP_VER='2.3.2';
+const APP_VER='2.3.3';
 const RLM='\u200F';
 const fdate=s=>{if(!s)return '—';const [y,m,d]=esc(s).split('-');return RLM+d+RLM+'/'+m+RLM+'/'+y+RLM};
 const fdm=s=>{const [y,m,d]=esc(s||'').split('-');return RLM+d+RLM+'/'+m+RLM};
@@ -1018,7 +1018,7 @@ function setCloud(state,msg){
   cfgBox.style.display=DEFAULT_FB_CONFIG?'none':'block';
   if(!fbCfgIn.value&&c.config)fbCfgIn.value=JSON.stringify(c.config,null,1);
   if(!fbEmail.value&&c.email)fbEmail.value=c.email;
-  cEmail.textContent=c.email||'';cLast.textContent=c.last?new Date(c.last).toLocaleString('ar-IQ-u-nu-latn',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
+  cEmail.textContent=c.email||'';try{gLinkUi();}catch(e){}cLast.textContent=c.last?new Date(c.last).toLocaleString('ar-IQ-u-nu-latn',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
 }
 const cloudOn_el=()=>document.getElementById('cloudOn');
 function parseCfg(t){
@@ -1046,7 +1046,7 @@ async function cloudConnect(create){
     const auth=firebase.auth();
     if(create)await auth.createUserWithEmailAndPassword(email,pass);else await auth.signInWithEmailAndPassword(email,pass);
     setCloudCfg({...cloudCfg(),config,email});fbPass.value='';gsign.classList.remove('on');
-    await startSync(true);
+    await startSync(true);gLinkOffer();
   }catch(e){console.error(e);setCloud('err','⚠️ '+fbErr(e));}
 }
 async function startSync(fresh){
@@ -1442,7 +1442,7 @@ function openTrialStart(){
   sheet.innerHTML=`<div class="grab"></div><h3>🎁 بدء التجربة المجانية</h3>
   <div class="hint" style="margin-top:-8px">أنشئ حساباً للمحل (بريد وكلمة مرور) — بياناتك تُحفظ فيه على السحابة، وترجع لك إذا غيّرت الهاتف أو أعدت التثبيت. يحتاج إنترنت.</div>
   <label>البريد الإلكتروني</label><input id="tsEmail" type="email" dir="ltr" autocomplete="username" value="${esc(cloudCfg().email||'')}">
-  <label>كلمة مرور الحساب (6 خانات على الأقل)</label><input id="tsPass" type="password" dir="ltr" autocomplete="new-password">
+  <label>كلمة مرور الحساب (6 خانات على الأقل)</label><input id="tsPass" type="password" dir="ltr" autocomplete="new-password"><a href="#" onclick="event.preventDefault();pwReset('tsEmail')" style="display:block;font-size:13px;margin-top:6px;color:var(--blue,#1d4ed8);text-decoration:underline">نسيت كلمة مرور حساب المحل؟</a>
   <div id="tsMsg" class="hint" style="font-weight:700"></div>
   <button class="btn green" id="tsNew" onclick="trialAuth(true)">إنشاء حساب جديد وبدء التجربة</button>
   <button class="btn ghost" id="tsOld" onclick="trialAuth(false)">لدي حساب — دخول</button>
@@ -1478,7 +1478,7 @@ async function trialVerified(){
 async function trialBegin(){
   tsSay('⟳ جاري بدء التجربة...');gsign.classList.remove('on');
   const ref=shopRef();let doc=await ref.get();let st=doc.exists&&+doc.data().trialStart||0;
-  if(!st){st=Date.now();await ref.set({trialStart:st},{merge:true});}
+  if(!st){st=await srvNow();await ref.set({trialStart:st},{merge:true});}
   // تطبيق الأندرويد: رقم الجهاز الثابت محفوظ على السحابة (لا يتجدد بحذف التطبيق ولا بحساب جديد)
   if(window.ByteAndroid&&ByteAndroid.deviceId){
     try{const id=Array.from(DiqqaSerial.sha256(DiqqaSerial.utf8('DIQQA-DEBTS-TRIAL|'+ByteAndroid.deviceId())),b=>b.toString(16).padStart(2,'0')).join('');
@@ -1490,6 +1490,7 @@ async function trialBegin(){
   trialMark(st);const t=trialInfo();
   try{await startSync(true);}catch(e){console.warn(e);}
   closeSheet();
+  if(!hasGoogle())gLinkOffer();
   if(t.active){LIC={ok:true,trial:true,exp:t.exp};gate.classList.remove('on');licBanner();toast('✓ بدأت التجربة — متبقٍ '+t.left+' '+(t.left===1?'يوم':'أيام'));audit('بدء الفترة التجريبية',cloudCfg().email||'');checkSession();refresh();}
   else showGate('انتهت الفترة التجريبية لهذا الحساب/الجهاز — فعّل البرنامج بالترخيص');
 }
@@ -1550,9 +1551,10 @@ function licCloudCheck(map){
 function openLicRestore(){
   ov.style.zIndex=95;
   sheet.innerHTML=`<div class="grab"></div><h3>☁️ استرجاع التفعيل من حساب المحل</h3>
-  <div class="hint" style="margin-top:-8px">إذا حذفت البرنامج وأعدت تثبيته، سجّل الدخول بنفس بريد المحل لاسترجاع تفعيل جهازك وبياناتك.</div>
+  <div class="hint" style="margin-top:-8px">إذا حذفت البرنامج وأعدت تثبيته، سجّل الدخول بنفس حساب المحل لاسترجاع تفعيل جهازك وبياناتك.</div>
+  <div id="rG"><button class="btn gbtn" style="border:1.5px solid var(--line)" onclick="licRestoreGoogle()"><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span>الدخول بحساب Google</span></button><div class="hint" style="text-align:center;margin:8px 0 0">— أو للحسابات القديمة —</div></div>
   <label>بريد حساب المحل</label><input id="rEmail" type="email" dir="ltr" autocomplete="username" value="${esc(cloudCfg().email||'')}">
-  <label>كلمة المرور</label><input id="rPass" type="password" dir="ltr" autocomplete="current-password">
+  <label>كلمة مرور حساب المحل</label><input id="rPass" type="password" dir="ltr" autocomplete="current-password"><a href="#" onclick="event.preventDefault();pwReset('rEmail')" style="display:block;font-size:13px;margin-top:6px;color:var(--blue,#1d4ed8);text-decoration:underline">نسيت كلمة مرور حساب المحل؟</a>
   <div id="rList"></div><div id="rErr" style="color:var(--red);font-weight:700;margin-top:8px"></div>
   <button class="btn" id="rBtn" onclick="licRestoreLogin()">دخول وعرض التفعيلات المحفوظة</button>
   <button class="btn ghost" onclick="closeSheet()">إلغاء</button>`;
@@ -1564,7 +1566,17 @@ async function licRestoreLogin(){
   rErr.textContent='';rBtn.textContent='⟳ جاري الدخول...';
   try{
     await fbInit(DEFAULT_FB_CONFIG);await firebase.auth().signInWithEmailAndPassword(email,pass);
-    fUser=firebase.auth().currentUser;setCloudCfg({...cloudCfg(),config:DEFAULT_FB_CONFIG,email});
+    await licRestoreAfter(email,false);
+  }catch(e){rBtn.textContent='دخول وعرض التفعيلات المحفوظة';rErr.textContent=fbErr(e);}
+}
+async function licRestoreGoogle(){
+  rErr.textContent='';
+  try{const u=await gFirebase();rEmail.value=u.email||'';rG.style.display='none';await licRestoreAfter(u.email,true);}catch(e){rErr.textContent=gErrTxt(e);}
+}
+async function licRestoreAfter(email,g){
+  try{
+    fUser=firebase.auth().currentUser;setCloudCfg({...cloudCfg(),config:DEFAULT_FB_CONFIG,email,...(g?{g:1}:{})});
+    if(g&&!GD_NODRIVE)setGdCfg({...gdCfg(),on:true,g:1,email,pending:false,err:''});
     const doc=await shopRef().get();const m=(doc.exists&&doc.data().licenses)||{};
     RLIST=Object.entries(m).sort((a,b)=>(b[1].ts||0)-(a[1].ts||0));
     rBtn.style.display='none';
@@ -1675,9 +1687,10 @@ function loginFails(reset){
 function openForgot(){
   ov.style.zIndex=95;
   sheet.innerHTML=`<div class="grab"></div><h3>🔑 نسيت كلمة المرور</h3>
-  <div class="hint" style="margin-top:-8px">إذا كان المحل مربوطاً بالسحابة: ادخل ببريد حساب المحل وكلمة مرور السحابة، ثم ضع كلمة مرور جديدة للبرنامج. يحتاج إنترنت.<br>إذا لم يكن المحل مربوطاً بالسحابة: تواصل مع BYTE.</div>
+  <div class="hint" style="margin-top:-8px">إذا كان المحل مربوطاً بالسحابة: تحقق بحساب Google (أو ببريد حساب المحل وكلمة مروره للحسابات القديمة)، ثم ضع كلمة مرور جديدة للبرنامج. يحتاج إنترنت.<br>إذا لم يكن المحل مربوطاً بالسحابة: تواصل مع BYTE.</div>
+  <div id="fgG"><button class="btn gbtn" style="border:1.5px solid var(--line)" onclick="forgotGoogle()"><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span>تحقق بحساب Google</span></button><div class="hint" style="text-align:center;margin:8px 0 0">— أو للحسابات القديمة —</div></div>
   <label>بريد حساب المحل</label><input id="fgEmail" type="email" dir="ltr" autocomplete="username" value="${esc(cloudCfg().email||'')}">
-  <label>كلمة مرور السحابة</label><input id="fgPass" type="password" dir="ltr" autocomplete="current-password">
+  <label>كلمة مرور حساب المحل (للحسابات القديمة)</label><input id="fgPass" type="password" dir="ltr" autocomplete="current-password"><a href="#" onclick="event.preventDefault();pwReset('fgEmail')" style="display:block;font-size:13px;margin-top:6px;color:var(--blue,#1d4ed8);text-decoration:underline">نسيت كلمة مرور حساب المحل؟</a>
   <div id="fgNew" style="display:none"><label>كلمة مرور البرنامج الجديدة (6 خانات على الأقل)</label><input id="fgP1" type="password" autocomplete="new-password">
   <label>تأكيد كلمة المرور الجديدة</label><input id="fgP2" type="password" autocomplete="new-password"></div>
   <div id="fgErr" style="color:var(--red);font-weight:700;margin-top:8px"></div>
@@ -1687,6 +1700,21 @@ function openForgot(){
   ov.classList.add('on');
 }
 let FG_OK=false,FG_WAS_ON=false;
+/* بعد التحقق (بكلمة المرور أو بحساب Google): هل هذا حساب المحل المربوط بهذا الجهاز؟ */
+async function forgotCheck(email){
+  const doc=await shopRef().get(),st=(doc.exists&&doc.data().settings)||{};
+  const linked=(cloudCfg().email||'').trim().toLowerCase()===String(email||'').toLowerCase();
+  if(!(linked||(st.adminPin&&st.adminPin===DB.settings.adminPin))){
+    if(!FG_WAS_ON){try{await firebase.auth().signOut();}catch(e){}}
+    fgBtn.textContent='تحقق';fgErr.textContent='هذا الحساب ليس حساب المحل المربوط بهذا الجهاز';return false;
+  }
+  FG_OK=true;fgNew.style.display='block';fgG.style.display='none';fgEmail.disabled=fgPass.disabled=true;fgBtn.textContent='حفظ كلمة المرور الجديدة';setTimeout(()=>fgP1.focus(),100);return true;
+}
+async function forgotGoogle(){
+  fgErr.textContent='';
+  try{FG_WAS_ON=cloudOn;const u=await gFirebase();fgEmail.value=u.email||'';await forgotCheck(u.email);}
+  catch(e){fgErr.textContent=gErrTxt(e);}
+}
 async function forgotStep(){
   if(FG_OK){
     const a=fgP1.value,b2=fgP2.value;
@@ -1697,18 +1725,12 @@ async function forgotStep(){
     if(!FG_WAS_ON){try{await firebase.auth().signOut();}catch(e){}}
     FG_OK=false;closeSheet();lgPin.value='';lgUser.value=adminUser();lgErr.textContent='✓ تم تغيير كلمة المرور — ادخل بها الآن';return;
   }
-  const email=fgEmail.value.trim(),pass=fgPass.value;if(!email||!pass){fgErr.textContent='اكتب البريد وكلمة مرور السحابة';return;}
+  const email=fgEmail.value.trim(),pass=fgPass.value;if(!email||!pass){fgErr.textContent='اكتب البريد وكلمة مرور حساب المحل، أو اضغط «تحقق بحساب Google»';return;}
   fgErr.textContent='';fgBtn.textContent='⟳ جاري التحقق...';
   try{
     FG_WAS_ON=cloudOn;
     await fbInit(DEFAULT_FB_CONFIG);await firebase.auth().signInWithEmailAndPassword(email,pass);fUser=firebase.auth().currentUser;
-    const doc=await shopRef().get(),st=(doc.exists&&doc.data().settings)||{};
-    const linked=(cloudCfg().email||'').trim().toLowerCase()===email.toLowerCase();
-    if(!(linked||(st.adminPin&&st.adminPin===DB.settings.adminPin))){
-      if(!FG_WAS_ON){try{await firebase.auth().signOut();}catch(e){}}
-      fgBtn.textContent='تحقق';fgErr.textContent='هذا الحساب ليس حساب السحابة المربوط بهذا المحل';return;
-    }
-    FG_OK=true;fgNew.style.display='block';fgEmail.disabled=fgPass.disabled=true;fgBtn.textContent='حفظ كلمة المرور الجديدة';setTimeout(()=>fgP1.focus(),100);
+    await forgotCheck(email);
   }catch(e){fgBtn.textContent='تحقق';fgErr.textContent=fbErr(e);}
 }
 function doLogin(){
@@ -1748,8 +1770,9 @@ function openCloudJoin(){
   ov.style.zIndex=95;
   sheet.innerHTML=`<div class="grab"></div><h3>☁️ جلب بيانات المحل من السحابة</h3>
   <div class="hint" style="margin-top:-8px">إذا كان للمحل حساب سحابة على جهاز آخر، سجّل الدخول به لجلب البيانات والمستخدمين، ثم ادخل باسم المستخدم وكلمة المرور.</div>
+  <button class="btn gbtn" style="border:1.5px solid var(--line)" onclick="cloudJoinGoogle()"><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span>الدخول بحساب Google وجلب البيانات</span></button><div class="hint" style="text-align:center;margin:8px 0 0">— أو للحسابات القديمة —</div>
   <label>بريد حساب المحل</label><input id="jEmail" type="email" dir="ltr" autocomplete="username">
-  <label>كلمة مرور حساب المحل</label><input id="jPass" type="password" dir="ltr" autocomplete="current-password">
+  <label>كلمة مرور حساب المحل</label><input id="jPass" type="password" dir="ltr" autocomplete="current-password"><a href="#" onclick="event.preventDefault();pwReset('jEmail')" style="display:block;font-size:13px;margin-top:6px;color:var(--blue,#1d4ed8);text-decoration:underline">نسيت كلمة مرور حساب المحل؟</a>
   <div id="jErr" style="color:var(--red);font-weight:700;margin-top:8px"></div>
   <button class="btn" id="jBtn" onclick="cloudJoin()">دخول وجلب البيانات</button><button class="btn ghost" onclick="closeSheet()">إلغاء</button>`;
   ov.classList.add('on');
@@ -1759,7 +1782,18 @@ async function cloudJoin(){
   jBtn.textContent='⟳ جاري الجلب...';jErr.textContent='';
   try{
     await fbInit(DEFAULT_FB_CONFIG);await firebase.auth().signInWithEmailAndPassword(email,pass);
-    setCloudCfg({...cloudCfg(),config:DEFAULT_FB_CONFIG,email});
+    await cloudJoinAfter(email,false);
+  }catch(e){jBtn.textContent='دخول وجلب البيانات';jErr.textContent=fbErr(e);}
+}
+async function cloudJoinGoogle(){
+  jErr.textContent='';
+  try{const u=await gFirebase();await cloudJoinAfter(u.email,true);}catch(e){jErr.textContent=gErrTxt(e);}
+}
+async function cloudJoinAfter(email,g){
+  try{
+    fUser=firebase.auth().currentUser;
+    setCloudCfg({...cloudCfg(),config:DEFAULT_FB_CONFIG,email,...(g?{g:1}:{})});
+    if(g&&!GD_NODRIVE)setGdCfg({...gdCfg(),on:true,g:1,email,pending:false,err:''});
     const doc=await shopRef().get();const st=doc.exists&&doc.data().settings;
     if(!st||!st.adminPin){jBtn.textContent='دخول وجلب البيانات';jErr.textContent='لا يوجد حساب مدير محفوظ في هذا الحساب — أنشئ حسابك من البداية';return;}
     DB.settings={...DB.settings,...st};saveLocal();
@@ -2809,15 +2843,72 @@ const gErrTxt=e=>{const m=String(e&&e.message||e||'');
   if(/network|Failed to fetch|تعذر تحميل/.test(m)||!navigator.onLine)return 'يحتاج الدخول أول مرة إلى إنترنت — اتصل بالإنترنت ثم حاول مرة أخرى.';
   if(e&&e.code)return fbErr(e);
   return 'تعذر الدخول: '+m;};
+/* تحقق بحساب Google ثم دخول Firebase بنفس الجيميل (يُستعمل في: نسيت كلمة المرور، جلب البيانات، استرجاع التفعيل) */
+async function gFirebase(){
+  GD_NODRIVE=false;const token=await gdToken(true,true);
+  try{await fbInit(DEFAULT_FB_CONFIG);}catch(e){throw new Error('network');}
+  const auth=firebase.auth();try{auth.languageCode='ar';}catch(e){}
+  await auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(null,token));
+  fUser=auth.currentUser;return fUser;
+}
+/* رابط إعادة تعيين كلمة مرور حساب المحل (للحسابات القديمة) — رسالة مجانية من Firebase إلى البريد */
+async function pwReset(inputId){
+  const el=document.getElementById(inputId),email=(el&&el.value||'').trim();
+  if(!email||!/@/.test(email)){toast('اكتب بريد حساب المحل أولاً ثم اضغط «نسيت كلمة مرور حساب المحل؟»');if(el)el.focus();return;}
+  try{await fbInit(DEFAULT_FB_CONFIG);const auth=firebase.auth();try{auth.languageCode='ar';}catch(e){}
+    await auth.sendPasswordResetEmail(email);
+    alertBox('📧 أُرسل رابط إعادة التعيين','أرسلنا رسالة إلى <b dir="ltr">'+esc(email)+'</b> فيها رابط لوضع كلمة مرور جديدة لحساب المحل.<br>افتحها واضغط الرابط، ثم ارجع وادخل بكلمة المرور الجديدة.<br><br>إذا لم تجدها: افحص البريد المزعج (Spam). وإذا كان الحساب مربوطاً بـ Google فادخل بزر Google مباشرة.');
+  }catch(e){toast(e&&e.code==='auth/invalid-email'?'البريد غير صحيح':e&&e.code==='auth/too-many-requests'?'محاولات كثيرة — حاول بعد قليل':'تعذر الإرسال — تأكد من الإنترنت والبريد');}
+}
+/* ربط حساب قديم (بريد + كلمة مرور) بحساب Google: نفس الحساب ونفس البيانات، ويصير الدخول بلمسة */
+const hasGoogle=()=>{try{const u=firebase.auth().currentUser;return !!(u&&(u.providerData||[]).some(p=>p&&p.providerId==='google.com'));}catch(e){return false;}};
+function gLinkUi(){const b=document.getElementById('gLinkBox');if(b)b.style.display=cloudOn&&window.firebase&&firebase.auth&&firebase.auth().currentUser&&!hasGoogle()?'block':'none';}
+async function googleLink(){
+  try{
+    const token=await gdToken(true,true);
+    const u=firebase.auth().currentUser;if(!u)throw new Error('auth');
+    await u.linkWithCredential(firebase.auth.GoogleAuthProvider.credential(null,token));
+    await u.reload();fUser=firebase.auth().currentUser;
+    const gEmail=((fUser.providerData||[]).find(p=>p&&p.providerId==='google.com')||{}).email||fUser.email;
+    setCloudCfg({...cloudCfg(),g:1});
+    if(!GD_NODRIVE){setGdCfg({...gdCfg(),on:true,g:1,email:gEmail,folder:'',pending:false,err:''});gdUpload('أول رفع بعد ربط Google').then(()=>{try{renderGd();}catch(e){}});}
+    audit('ربط حساب المحل بـ Google',gEmail);save();gLinkUi();renderGd();
+    alertBox('✓ تم ربط حسابك بـ Google','من الآن ادخل بزر «الدخول بحساب Google» واختر <b dir="ltr">'+esc(gEmail)+'</b> — لا تحتاج كلمة مرور حساب المحل بعد الآن.');
+  }catch(e){
+    console.error(e);
+    if(e&&e.code==='auth/credential-already-in-use')alertBox('هذا الجيميل مستعمل','هذا الجيميل مربوط بحساب محل آخر في البرنامج. اختر جيميلاً آخر، أو استعمل ذلك الحساب.');
+    else if(e&&e.code==='auth/provider-already-linked'){gLinkUi();toast('الحساب مربوط بـ Google مسبقاً');}
+    else toast(gErrTxt(e));
+  }
+}
+/* بعد دخول بالبريد وكلمة المرور: نقترح الربط بـ Google مرة واحدة */
+function gLinkOffer(){
+  setTimeout(()=>{try{if(hasGoogle()||localStorage.getItem(KEY+'_glo'))return;localStorage.setItem(KEY+'_glo','1');
+    askConfirm('اربط حسابك بـ Google؟','حتى تدخل بلمسة واحدة ولا تحتاج كلمة مرور حساب المحل بعد الآن (ولا تخاف من نسيانها). تبقى بياناتك وتجربتك وتفعيلك كما هي.',googleLink);
+    setTimeout(()=>{try{okBtn.textContent='نعم، اربطه بـ Google';okBtn.classList.remove('red');}catch(e){}},0);}catch(e){}},1500);
+}
+/* الوقت الحقيقي من الخادم (ساعة الهاتف قد تكون مقدَّمة أو متأخرة) — من ترويسة Date لملف على نفس الموقع */
+async function srvNow(){
+  try{const r=await fetch('./manifest.webmanifest?t='+Date.now(),{method:'HEAD',cache:'no-store'});const d=Date.parse(r.headers.get('date')||'');if(d)return d;}catch(e){}
+  return Date.now();
+}
 let GS_BUSY=false;
-async function googleSignIn(){
+async function googleSignIn(switching){
   if(GS_BUSY)return;GS_BUSY=true;
+  const oldTok=GD_TOKEN;
   const onGate=gsign.classList.contains('on'),say=onGate?gsSay:(t,b)=>t&&toast(t);
   try{
     say('⟳ جاري فتح نافذة Google...');
     GD_TOKEN=null;GD_NODRIVE=false;
+    // الأندرويد يتذكر الحساب السابق: عند التبديل نلغي صلاحيته أولاً حتى يظهر اختيار الحساب
+    if(switching&&andG()&&oldTok){try{await fetch('https://oauth2.googleapis.com/revoke?token='+encodeURIComponent(oldTok),{method:'POST'});}catch(e){}}
     // نافذة Google أولاً (يجب أن تفتح مباشرة بعد اللمسة وإلا يمنعها Safari)، ثم Firebase
     const token=await gdToken(true,true);
+    if(switching){
+      if(!andG()&&oldTok&&oldTok!==token){try{google.accounts.oauth2.revoke(oldTok,()=>{});}catch(e){}}
+      audit('تبديل حساب Google',cloudCfg().email||'');
+      const keep=GD_TOKEN;await cloudDisconnect();setGdCfg({});GD_TOKEN=keep;GD_EXP=Date.now()+3500e3;
+    }
     say('⟳ جاري تسجيل الدخول...');
     try{await fbInit(DEFAULT_FB_CONFIG);}catch(e){throw new Error('network');}
     const auth=firebase.auth();try{auth.languageCode='ar';}catch(e){}
@@ -2833,7 +2924,7 @@ async function googleSignIn(){
     if(!DB.settings.adminPin&&d.settings&&d.settings.adminPin){DB.settings={...DB.settings,...d.settings};saveLocal();}
     // التجربة المجانية مربوطة بالحساب (ولا تتجدد بحذف التطبيق أو بحساب جديد على نفس هاتف الأندرويد)
     let st=+d.trialStart||0;const loc=trialMark(0);
-    if(!st){st=loc&&loc<=Date.now()&&Date.now()-loc<4*864e5?loc:Date.now();await ref.set({trialStart:st},{merge:true});}
+    if(!st){const now=await srvNow();st=loc&&loc<=now&&now-loc<4*864e5?loc:now;await ref.set({trialStart:st},{merge:true});}
     if(window.ByteAndroid&&ByteAndroid.deviceId){
       try{const id=Array.from(DiqqaSerial.sha256(DiqqaSerial.utf8('DIQQA-DEBTS-TRIAL|'+ByteAndroid.deviceId())),b=>b.toString(16).padStart(2,'0')).join('');
         const tr=fdb.collection('trials').doc(id);let td=await tr.get();
@@ -2866,13 +2957,8 @@ async function googleSignIn(){
     if(onGate&&andOld())gsApk.style.display='block';
   }finally{GS_BUSY=false;}
 }
-async function googleSwitch(){
-  try{if(GD_TOKEN){if(window.google&&google.accounts&&google.accounts.oauth2)google.accounts.oauth2.revoke(GD_TOKEN,()=>{});
-    else fetch('https://oauth2.googleapis.com/revoke?token='+encodeURIComponent(GD_TOKEN),{method:'POST'}).catch(()=>{});}}catch(e){}
-  GD_TOKEN=null;audit('تبديل حساب Google',cloudCfg().email||'');
-  await cloudDisconnect();setGdCfg({});renderGd();
-  googleSignIn();
-}
+/* تبديل الحساب: تُفتح نافذة Google مباشرة بعد اللمسة، ثم يُفصل الحساب القديم (Safari يمنع النافذة إذا تأخرت) */
+function googleSwitch(){googleSignIn(true);}
 /* عند الإقلاع: إذا لم يُسجَّل حساب للمحل بعد، تظهر شاشة الدخول بحساب Google قبل أي شيء */
 function gsignBoot(){
   if(cloudCfg().email)return;

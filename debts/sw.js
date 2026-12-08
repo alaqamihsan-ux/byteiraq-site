@@ -1,6 +1,6 @@
 /* دقّة للديون — عامل الخدمة: يشغّل البرنامج بدون إنترنت.
    عند كل تحديث: غيّر رقم VERSION حتى تستلم كل الأجهزة النسخة الجديدة تلقائياً */
-const VERSION = 'diqqa-debts-2.3.2';
+const VERSION = 'diqqa-debts-2.3.3';
 const CORE = ['./', './index.html', './manifest.webmanifest', './fonts/cairo.woff',
   './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png'];
 
