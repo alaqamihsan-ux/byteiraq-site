@@ -485,7 +485,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--brand2);border-c
     <div id="cloudState" class="cstate off"></div>
     <div id="cloudForm">
       <button class="btn gbtn" style="border:1.5px solid var(--line)" onclick="googleSignIn()"><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span>الدخول بحساب Google</span></button>
-      <details style="margin-top:8px"><summary style="cursor:pointer;color:var(--muted);font-size:13.5px">الدخول بالبريد وكلمة المرور (الحسابات القديمة)</summary>
+      <details style="display:none"><summary>old</summary>
       <div id="cfgBox">
         <label>إعدادات مشروع Firebase (firebaseConfig)</label>
         <textarea id="fbCfgIn" rows="6" dir="ltr" style="font-size:12.5px;font-family:monospace" placeholder='const firebaseConfig = {
@@ -582,7 +582,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--brand2);border-c
     <div class="obrand"><span class="dlogo"><b>د</b></span><div><div class="on1">دقّة للديون</div><div class="on2">من BYTE للحلول البرمجية</div></div></div>
     <h2 style="font-size:19px;margin:14px 0 2px">تفعيل البرنامج</h2>
     <div id="gTrial" class="otrial" style="display:none"></div>
-    <button class="btn owhite"  id="gStartTrial" style="display:none;margin-top:10px;background:#1e9e63;color:#fff" onclick="openTrialStart()">🎁 ابدأ التجربة المجانية (4 أيام)</button>
+    <button class="btn owhite"  id="gStartTrial" style="display:none;margin-top:10px;background:#1e9e63;color:#fff" onclick="googleSignIn()">🎁 ابدأ التجربة المجانية (4 أيام)</button>
     <div style="margin-top:10px;font-size:13px;opacity:.9">رمز الجهاز</div>
     <div id="gDev" class="devcode" onclick="copyDev()">....</div>
     <div style="font-size:12px;opacity:.85">اضغط على الرمز لنسخه</div>
@@ -605,7 +605,6 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--brand2);border-c
     <button class="btn gbtn" id="gsBtn" style="margin-top:14px" onclick="googleSignIn()"><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span>الدخول بحساب Google</span></button>
     <div id="gsMsg" style="color:#fff;margin-top:10px;font-weight:700;min-height:20px;line-height:1.7"></div>
     <a class="btn owhite" id="gsApk" style="display:none;text-decoration:none" href="./DiqqaDebts.apk" download>📲 تحميل التحديث الجديد للتطبيق (APK)</a>
-    <button class="glink" onclick="openTrialStart()">الدخول بالبريد وكلمة المرور (للحسابات القديمة)</button>
     <button class="glink" id="gsLater" style="display:none" onclick="gsign.classList.remove('on')">لاحقاً</button>
     <div style="font-size:11px;opacity:.75;margin-top:12px">لا يرى البرنامج من Google Drive إلا الملفات التي ينشئها هو.</div>
   </div>
@@ -754,7 +753,7 @@ const pScore=p=>(p.iqd||0)+(p.usd||0)*1500; // للترتيب فقط
 const balText=p=>{const parts=CURS.filter(c=>Math.abs(p[c]||0)>=0.005).map(c=>p[c]>0?money(p[c],c):money(-p[c],c)+' له');return parts.length?parts.join(' + '):money(0,BASE());};
 const shopTitle=()=>DB.settings.shop||'دقّة للديون';
 const shopSub=()=>DB.settings.shop?(DB.settings.tag||''):'من BYTE للحلول البرمجية';
-const APP_VER='2.3.3';
+const APP_VER='2.3.4';
 const RLM='\u200F';
 const fdate=s=>{if(!s)return '—';const [y,m,d]=esc(s).split('-');return RLM+d+RLM+'/'+m+RLM+'/'+y+RLM};
 const fdm=s=>{const [y,m,d]=esc(s||'').split('-');return RLM+d+RLM+'/'+m+RLM};
@@ -1551,12 +1550,12 @@ function licCloudCheck(map){
 function openLicRestore(){
   ov.style.zIndex=95;
   sheet.innerHTML=`<div class="grab"></div><h3>☁️ استرجاع التفعيل من حساب المحل</h3>
-  <div class="hint" style="margin-top:-8px">إذا حذفت البرنامج وأعدت تثبيته، سجّل الدخول بنفس حساب المحل لاسترجاع تفعيل جهازك وبياناتك.</div>
-  <div id="rG"><button class="btn gbtn" style="border:1.5px solid var(--line)" onclick="licRestoreGoogle()"><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span>الدخول بحساب Google</span></button><div class="hint" style="text-align:center;margin:8px 0 0">— أو للحسابات القديمة —</div></div>
-  <label>بريد حساب المحل</label><input id="rEmail" type="email" dir="ltr" autocomplete="username" value="${esc(cloudCfg().email||'')}">
-  <label>كلمة مرور حساب المحل</label><input id="rPass" type="password" dir="ltr" autocomplete="current-password"><a href="#" onclick="event.preventDefault();pwReset('rEmail')" style="display:block;font-size:13px;margin-top:6px;color:var(--blue,#1d4ed8);text-decoration:underline">نسيت كلمة مرور حساب المحل؟</a>
+  <div class="hint" style="margin-top:-8px">إذا حذفت البرنامج وأعدت تثبيته، ادخل بنفس حساب Google (الجيميل) الخاص بالمحل لاسترجاع تفعيل جهازك وبياناتك.</div>
+  <div id="rG"><button class="btn gbtn" style="border:1.5px solid var(--line)" onclick="licRestoreGoogle()"><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span>الدخول بحساب Google</span></button></div>
+<div style="display:none"><label>بريد حساب المحل</label><input id="rEmail" type="email" dir="ltr" autocomplete="username" value="${esc(cloudCfg().email||'')}">
+  <label>كلمة مرور حساب المحل</label><input id="rPass" type="password" dir="ltr" autocomplete="current-password"><a href="#" onclick="event.preventDefault();pwReset('rEmail')" style="display:block">x</a></div>
   <div id="rList"></div><div id="rErr" style="color:var(--red);font-weight:700;margin-top:8px"></div>
-  <button class="btn" id="rBtn" onclick="licRestoreLogin()">دخول وعرض التفعيلات المحفوظة</button>
+  <button class="btn" id="rBtn" style="display:none" onclick="licRestoreLogin()">دخول وعرض التفعيلات المحفوظة</button>
   <button class="btn ghost" onclick="closeSheet()">إلغاء</button>`;
   ov.classList.add('on');
 }
@@ -1687,14 +1686,14 @@ function loginFails(reset){
 function openForgot(){
   ov.style.zIndex=95;
   sheet.innerHTML=`<div class="grab"></div><h3>🔑 نسيت كلمة المرور</h3>
-  <div class="hint" style="margin-top:-8px">إذا كان المحل مربوطاً بالسحابة: تحقق بحساب Google (أو ببريد حساب المحل وكلمة مروره للحسابات القديمة)، ثم ضع كلمة مرور جديدة للبرنامج. يحتاج إنترنت.<br>إذا لم يكن المحل مربوطاً بالسحابة: تواصل مع BYTE.</div>
-  <div id="fgG"><button class="btn gbtn" style="border:1.5px solid var(--line)" onclick="forgotGoogle()"><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span>تحقق بحساب Google</span></button><div class="hint" style="text-align:center;margin:8px 0 0">— أو للحسابات القديمة —</div></div>
-  <label>بريد حساب المحل</label><input id="fgEmail" type="email" dir="ltr" autocomplete="username" value="${esc(cloudCfg().email||'')}">
-  <label>كلمة مرور حساب المحل (للحسابات القديمة)</label><input id="fgPass" type="password" dir="ltr" autocomplete="current-password"><a href="#" onclick="event.preventDefault();pwReset('fgEmail')" style="display:block;font-size:13px;margin-top:6px;color:var(--blue,#1d4ed8);text-decoration:underline">نسيت كلمة مرور حساب المحل؟</a>
+  <div class="hint" style="margin-top:-8px">إذا كان المحل مربوطاً بالسحابة: تحقق بحساب Google (الجيميل) الخاص بالمحل، ثم ضع كلمة مرور جديدة للبرنامج. يحتاج إنترنت.<br>إذا لم يكن المحل مربوطاً بالسحابة: تواصل مع BYTE.</div>
+  <div id="fgG"><button class="btn gbtn" style="border:1.5px solid var(--line)" onclick="forgotGoogle()"><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span>تحقق بحساب Google</span></button></div>
+<div style="display:none"><label>بريد حساب المحل</label><input id="fgEmail" type="email" dir="ltr" autocomplete="username" value="${esc(cloudCfg().email||'')}">
+  <label>كلمة مرور حساب المحل (للحسابات القديمة)</label><input id="fgPass" type="password" dir="ltr" autocomplete="current-password"><a href="#" onclick="event.preventDefault();pwReset('fgEmail')" style="display:block">x</a></div>
   <div id="fgNew" style="display:none"><label>كلمة مرور البرنامج الجديدة (6 خانات على الأقل)</label><input id="fgP1" type="password" autocomplete="new-password">
   <label>تأكيد كلمة المرور الجديدة</label><input id="fgP2" type="password" autocomplete="new-password"></div>
   <div id="fgErr" style="color:var(--red);font-weight:700;margin-top:8px"></div>
-  <button class="btn" id="fgBtn" onclick="forgotStep()">تحقق</button>
+  <button class="btn" id="fgBtn" style="display:none" onclick="forgotStep()">تحقق</button>
   <a class="btn ghost" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${SELLER.phone}?text=${encodeURIComponent('السلام عليكم، نسيت كلمة مرور برنامج «دقّة للديون»')}">تواصل مع BYTE على واتساب</a>
   <button class="btn ghost" onclick="closeSheet()">إلغاء</button>`;
   ov.classList.add('on');
@@ -1708,7 +1707,7 @@ async function forgotCheck(email){
     if(!FG_WAS_ON){try{await firebase.auth().signOut();}catch(e){}}
     fgBtn.textContent='تحقق';fgErr.textContent='هذا الحساب ليس حساب المحل المربوط بهذا الجهاز';return false;
   }
-  FG_OK=true;fgNew.style.display='block';fgG.style.display='none';fgEmail.disabled=fgPass.disabled=true;fgBtn.textContent='حفظ كلمة المرور الجديدة';setTimeout(()=>fgP1.focus(),100);return true;
+  FG_OK=true;fgNew.style.display='block';fgG.style.display='none';fgEmail.disabled=fgPass.disabled=true;fgBtn.textContent='حفظ كلمة المرور الجديدة';fgBtn.style.display='block';setTimeout(()=>fgP1.focus(),100);return true;
 }
 async function forgotGoogle(){
   fgErr.textContent='';
@@ -1770,11 +1769,11 @@ function openCloudJoin(){
   ov.style.zIndex=95;
   sheet.innerHTML=`<div class="grab"></div><h3>☁️ جلب بيانات المحل من السحابة</h3>
   <div class="hint" style="margin-top:-8px">إذا كان للمحل حساب سحابة على جهاز آخر، سجّل الدخول به لجلب البيانات والمستخدمين، ثم ادخل باسم المستخدم وكلمة المرور.</div>
-  <button class="btn gbtn" style="border:1.5px solid var(--line)" onclick="cloudJoinGoogle()"><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span>الدخول بحساب Google وجلب البيانات</span></button><div class="hint" style="text-align:center;margin:8px 0 0">— أو للحسابات القديمة —</div>
-  <label>بريد حساب المحل</label><input id="jEmail" type="email" dir="ltr" autocomplete="username">
-  <label>كلمة مرور حساب المحل</label><input id="jPass" type="password" dir="ltr" autocomplete="current-password"><a href="#" onclick="event.preventDefault();pwReset('jEmail')" style="display:block;font-size:13px;margin-top:6px;color:var(--blue,#1d4ed8);text-decoration:underline">نسيت كلمة مرور حساب المحل؟</a>
+  <button class="btn gbtn" style="border:1.5px solid var(--line)" onclick="cloudJoinGoogle()"><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span>الدخول بحساب Google وجلب البيانات</span></button>
+<div style="display:none"><label>بريد حساب المحل</label><input id="jEmail" type="email" dir="ltr" autocomplete="username">
+  <label>كلمة مرور حساب المحل</label><input id="jPass" type="password" dir="ltr" autocomplete="current-password"><a href="#" onclick="event.preventDefault();pwReset('jEmail')" style="display:block">x</a></div>
   <div id="jErr" style="color:var(--red);font-weight:700;margin-top:8px"></div>
-  <button class="btn" id="jBtn" onclick="cloudJoin()">دخول وجلب البيانات</button><button class="btn ghost" onclick="closeSheet()">إلغاء</button>`;
+  <button class="btn" id="jBtn" style="display:none" onclick="cloudJoin()">دخول وجلب البيانات</button><button class="btn ghost" onclick="closeSheet()">إلغاء</button>`;
   ov.classList.add('on');
 }
 async function cloudJoin(){
