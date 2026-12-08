@@ -287,6 +287,14 @@ nav button.on{background:transparent!important;color:#fff!important}nav button.o
 .xbar .xv{font-size:17px;font-weight:800;color:#13233f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #supTot{color:var(--red)}
 .xarr{font-size:26px;color:#b5bdca;font-weight:300}
+
+/* 2.3.6: شاشة الكاشير */
+body.cshm nav{display:none!important}
+.cshhead{background:linear-gradient(160deg,#16345f,#0f2546);color:#fff;padding:18px 16px 14px;border-bottom:1px solid #23406e}
+.cshhead .mini div{background:rgba(255,255,255,.1);color:#c9d6ee}.cshhead .mini b{color:#fff}
+.cshout{background:rgba(255,255,255,.16);border:none;color:#fff;border-radius:12px;padding:9px 14px;font-family:inherit;font-weight:800;font-size:14px;cursor:pointer}
+#p-csh .mini small{display:block;font-size:11px;opacity:.8}
+.mini small{display:block;font-size:11px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -514,6 +522,35 @@ nav button.on{background:transparent!important;color:#fff!important}nav button.o
   <div class="section" style="padding-top:0"><h2>كشف الحساب مع المورد</h2><div class="list" id="spTx"></div></div>
 </div>
 
+<!-- ========== CASHIER SCREEN (2.3.6) ========== -->
+<div class="page" id="p-csh">
+  <div class="cshhead">
+    <div style="display:flex;align-items:center;gap:10px">
+      <span class="dlogo"><b>د</b></span>
+      <div style="flex:1;min-width:0"><div id="cshShop" style="font-weight:800;font-size:17px">دقّة للديون</div><div id="cshWho" style="font-size:13px;color:#FFB04A;font-weight:700"></div></div>
+      <button class="cshout" onclick="logout()">خروج</button>
+    </div>
+    <div class="mini" style="margin-top:12px"><div>تسديدات استلمتها اليوم<b id="cshP" style="color:#1e9e63">0</b></div><div>ديون سجّلتها اليوم<b id="cshD" style="color:var(--red)">0</b></div></div>
+  </div>
+  <input class="search" id="cshQ" placeholder="🔍 اكتب اسم الزبون أو رقم هاتفه..." oninput="renderCsh()" autocomplete="off" style="font-size:17px;padding:15px 16px">
+  <div class="section" style="padding-top:8px"><div class="list" id="cshRes" style="display:none"></div></div>
+  <div id="cshHint" class="empty" style="color:#c9d6ee">ابحث عن الزبون لعرض رصيده وتسجيل دين أو تسديد</div>
+  <div class="cust-card" id="cshCard" style="display:none">
+    <div style="display:flex;align-items:center;gap:10px"><div style="flex:1;min-width:0"><div id="cshName" style="font-size:20px;font-weight:800"></div><div id="cshPhone" style="color:var(--muted);font-size:13px"></div></div>
+      <button class="btn ghost" style="width:auto;margin:0;padding:8px 12px;font-size:13px" onclick="curCust=null;renderCsh()">✕</button></div>
+    <div style="color:var(--muted);font-size:13px;font-weight:700;margin-top:10px">الرصيد المطلوب</div>
+    <div class="bal" id="cshBal">0</div><div id="cshDue" style="font-size:13px;font-weight:700"></div>
+    <div class="two" id="cshBtns">
+      <button class="btn red" id="cshBtnD" style="padding:16px;font-size:17px" onclick="openSheet('debt',curCust)">+ دين</button>
+      <button class="btn green" id="cshBtnP" style="padding:16px;font-size:17px" onclick="openSheet('pay',curCust)">تسديد</button>
+    </div>
+    <a class="btn wabig" id="cshWa" target="_blank" rel="noopener" style="display:none"><svg viewBox="0 0 24 24" fill="currentColor" style="width:20px;height:20px"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg> إرسال تذكير واتساب</a>
+    <h2 style="font-size:15px;margin:16px 0 6px">آخر العمليات</h2>
+    <div class="list" id="cshTx"></div>
+  </div>
+  <div class="section"><button class="btn addbtn" id="cshNew" style="margin:0;width:100%" onclick="openSheet('cust')">+ زبون جديد</button></div>
+</div>
+
 <!-- ========== SETTINGS ========== -->
 <div class="page" id="p-more">
   <div class="pagehead"><button class="back" onclick="go('home')">→</button>الإعدادات</div>
@@ -546,6 +583,13 @@ nav button.on{background:transparent!important;color:#fff!important}nav button.o
   </div>
   <div id="noSettings" class="cust-card" style="display:none"><div class="empty">ليس لديك صلاحية الدخول للإعدادات</div></div>
   <div id="adminArea">
+  <div class="cust-card" id="cshAccCard">
+    <h3 style="font-size:16px;margin-bottom:4px">👤 حسابات الكاشير</h3>
+    <div class="hint" style="margin-top:0">الكاشير يدخل باسم مستخدم وكلمة مرور خاصين به، ويرى شاشة مبسّطة فيها البحث عن الزبون ورصيده والأزرار التي تسمح بها فقط. كل ما يسجّله يظهر باسمه.</div>
+    <div class="list" id="cshAcc" style="margin-top:8px"></div>
+    <button class="btn" onclick="openCshAcc()">+ إضافة كاشير</button>
+    <button class="btn ghost" onclick="openCshReport()">📋 تقرير حركات الكاشير</button>
+  </div>
   <div class="cust-card">
     <h3 style="font-size:16px;margin-bottom:4px">🗑️ سلة المحذوفات</h3>
     <div class="hint" style="margin-top:0">كل زبون أو دين أو تسديد أو وارد يُحذف يبقى في السلة 30 يوماً ويمكن استرجاعه.</div>
@@ -834,7 +878,7 @@ const pScore=p=>(p.iqd||0)+(p.usd||0)*1500; // للترتيب فقط
 const balText=p=>{const parts=CURS.filter(c=>Math.abs(p[c]||0)>=0.005).map(c=>p[c]>0?money(p[c],c):money(-p[c],c)+' له');return parts.length?parts.join(' + '):money(0,BASE());};
 const shopTitle=()=>DB.settings.shop||'دقّة للديون';
 const shopSub=()=>DB.settings.shop?(DB.settings.tag||''):'من BYTE للحلول البرمجية';
-const APP_VER='2.3.5';
+const APP_VER='2.3.6';
 const RLM='\u200F';
 const fdate=s=>{if(!s)return '—';const [y,m,d]=esc(s).split('-');return RLM+d+RLM+'/'+m+RLM+'/'+y+RLM};
 const fdm=s=>{const [y,m,d]=esc(s||'').split('-');return RLM+d+RLM+'/'+m+RLM};
@@ -1705,7 +1749,7 @@ const PERMS=[
 ];
 /* وضع المستخدم الواحد: الموظفون معطّلون حالياً. حساباتهم القديمة (إن وُجدت) لا تدخل، وعملياتهم السابقة تبقى في السجل.
    لإعادة الموظفين مستقبلاً: EMP_ON=true وإرجاع قسم الموظفين في الإعدادات */
-const EMP_ON=false;
+const EMP_ON=true;
 const PDEF={custAdd:1,custEdit:1,debtAdd:1,payAdd:1,cashAdd:1,wa:1};
 let CU=null;
 try{CU=sessionStorage.getItem(KEY+'_user');}catch(e){}
@@ -3491,6 +3535,217 @@ window.__back=function(){
   if(!ov.classList.contains('on')){if(p_on('scust')){go('sup');return true;}}
   return _back0?_back0():false;
 };
+
+
+/* =====================================================================
+   2.3.6 — حسابات الكاشير: شاشة كاشير مبسّطة، صلاحيات يتحكم بها المدير،
+   وتقرير حركات الكاشير
+   ===================================================================== */
+const CSH_PERMS=[['custAdd','إضافة زبون جديد'],['debtAdd','إضافة دين'],['payAdd','تسجيل تسديد'],['wa','إرسال الوصل والتذكير على واتساب'],['print','طباعة الوصل']];
+const CSH_DEF={custAdd:1,debtAdd:1,payAdd:1,wa:1,print:1};
+const isCsh=()=>!!(DB.settings.adminPin&&CU&&CU!=='admin');
+/* كل حركة في السجل تحمل رقم الحساب أيضاً (لتقرير الكاشير حتى لو تغيّر اسمه) */
+const _audit0=audit;
+audit=function(act,detail){_audit0(act,detail);try{const a=DB.audit[DB.audit.length-1];if(a&&CU)a.uid=CU;}catch(e){}};
+/* واتساب والطباعة تُسجّل في السجل */
+const _markSent0=markSent;
+markSent=function(id){try{audit('إرسال تذكير واتساب',(cust(id)||{}).name||'');}catch(e){}_markSent0(id);};
+const _sendRcWa0=sendReceiptWa;
+sendReceiptWa=function(id){if(!need('wa'))return;const R=payReceiptData(id);if(R&&R.c.phone)audit('إرسال وصل واتساب',R.c.name+' — '+money(R.x.amount,R.cur));_sendRcWa0(id);};
+const _openPrint0=openPrint;
+openPrint=function(id){if(!need('print'))return;_openPrint0(id);};
+const _printSys0=printSys;
+printSys=function(id){audit('طباعة وصل تسديد',((payReceiptData(id)||{}).c||{}).name||'');return _printSys0(id);};
+const _shareRc0=shareRcImg;
+shareRcImg=function(id){audit('مشاركة صورة وصل',((payReceiptData(id)||{}).c||{}).name||'');return _shareRc0(id);};
+/* نافذة الوصل حسب الصلاحيات */
+const _openReceipt0=openReceipt;
+openReceipt=function(id,fresh){
+  _openReceipt0(id,fresh);
+  if(!can('wa'))sheet.querySelectorAll('.wabig').forEach(e=>e.remove());
+  if(!can('print'))sheet.querySelectorAll('button').forEach(b=>{if(/طباعة الوصل/.test(b.textContent))b.remove();});
+};
+
+/* ---------- التنقل: الكاشير يبقى في شاشته ---------- */
+const _go1=go;
+go=function(p){
+  if(isCsh()&&p!=='csh')p='csh';
+  if(!isCsh()&&p==='csh')p='home';
+  document.body.classList.toggle('cshm',isCsh());
+  _go1(p);
+};
+const _refresh1=refresh;
+refresh=function(){
+  if(isCsh()&&!p_on('csh')){go('csh');return;}
+  if(!isCsh()&&p_on('csh')){go('home');return;}
+  _refresh1();
+  try{if(p_on('csh'))renderCsh();renderCshAccounts();}catch(e){console.warn(e);}
+};
+const _logout0=logout;
+logout=function(){_logout0();document.body.classList.remove('cshm');curCust=null;};
+
+/* ---------- شاشة الكاشير ---------- */
+function renderCsh(){
+  const u=curUser()||{};
+  cshWho.textContent=(u.name||'')+' — كاشير';cshShop.textContent=shopTitle();
+  cshNew.style.display=can('custAdd')?'':'none';
+  const q=(cshQ.value||'').trim();
+  // ملخص عمليات الكاشير اليوم
+  const me=userName(),t=today();
+  const mine=DB.tx.filter(x=>x.by===me&&x.date===t&&!isOpen(x));
+  setAmt(cshD,moneyP(pSum(mine.filter(x=>x.type==='d'))));setAmt(cshP,moneyP(pSum(mine.filter(x=>x.type==='p'))));
+  // نتائج البحث
+  if(q){
+    const rows=DB.customers.filter(c=>nameHit(c,q)).slice(0,25).map(c=>({c,a:analyzeC(c.id)}));
+    cshRes.innerHTML=rows.length?rows.map(({c,a})=>`<div class="row" onclick="cshPick('${c.id}')"><div class="av" style="background:${colorOf(c.id)}">${esc(c.name.trim()[0]||'?')}</div>
+      <div class="info"><div class="nm">${esc(c.name)}</div><div class="meta">${esc(c.phone||'بدون هاتف')}</div></div><div class="amt ${a.owes?'red':'green'}">${a.owes?moneyP(a.pos).replace(' + ','<br>'):'مسدد'}</div></div>`).join('')
+      :`<div class="empty">لا يوجد زبون بهذا الاسم${can('custAdd')?'<br><button class="btn" style="width:auto;padding:10px 18px;margin-top:10px" onclick="cshAddCust()">+ إضافة «'+esc(q)+'» كزبون جديد</button>':''}</div>`;
+    cshRes.style.display='block';
+  }else cshRes.style.display='none';
+  // الزبون المختار
+  const c=curCust&&cust(curCust);
+  if(!c||q){cshCard.style.display='none';if(!q)cshHint.style.display='block';else cshHint.style.display='none';return;}
+  cshHint.style.display='none';cshCard.style.display='block';
+  const a=analyzeC(c.id);
+  cshName.textContent=c.name;cshPhone.textContent=(c.phone||'بدون هاتف')+(c.addr?' · '+c.addr:'');
+  setAmt(cshBal,a.owes?moneyP(a.pos):(a.credit?balText(a.bal):'مسدد بالكامل ✓'));cshBal.style.color=a.owes?'var(--red)':'var(--green)';
+  cshDue.textContent=a.isLate?'متأخر منذ '+daysBetween(a.oldestLate,t)+' يوم':(a.nextDue?'يستحق '+fdate(a.nextDue):'');
+  cshDue.style.color=a.isLate?'var(--red)':'var(--muted)';
+  cshBtnD.style.display=can('debtAdd')?'':'none';cshBtnP.style.display=can('payAdd')?'':'none';
+  cshBtns.style.gridTemplateColumns=(can('debtAdd')&&can('payAdd'))?'1fr 1fr':'1fr';
+  const wa=can('wa')&&a.owes&&c.phone;cshWa.style.display=wa?'flex':'none';if(wa){cshWa.href=waLink(c.id);cshWa.onclick=()=>markSent(c.id);}
+  const rows=DB.tx.filter(x=>x.cid===c.id).sort((x,y)=>y.date.localeCompare(x.date)||y.ts-x.ts).slice(0,8);
+  cshTx.innerHTML=rows.length?rows.map(x=>{let h=txRow(x,false,false);if(x.type==='p'&&(can('wa')||can('print'))){const b=`<button class="del" style="color:#1e9e63" onclick="event.stopPropagation();openReceipt('${x.id}')">🧾</button>`;const k=h.lastIndexOf('</div>');h=h.slice(0,k)+b+h.slice(k);}return h;}).join(''):'<div class="empty">لا توجد عمليات لهذا الزبون</div>';
+}
+function cshPick(id){curCust=id;cshQ.value='';renderCsh();window.scrollTo(0,0);}
+function cshAddCust(){const q=cshQ.value.trim();openSheet('cust');setTimeout(()=>{const f=document.getElementById('fName');if(f&&q)f.value=q;},50);cshQ.value='';}
+/* بعد حفظ زبون جديد من شاشة الكاشير يُختار تلقائياً */
+const _saveCust1=saveCust;
+saveCust=function(id){const n=DB.customers.length;_saveCust1(id);if(isCsh()&&DB.customers.length>n){curCust=DB.customers[DB.customers.length-1].id;refresh();}};
+
+/* ---------- حسابات الكاشير (للمدير) ---------- */
+function renderCshAccounts(){
+  const box=document.getElementById('cshAcc');if(!box)return;
+  document.getElementById('cshAccCard').style.display=CU==='admin'||!DB.settings.adminPin?'block':'none';
+  const us=users();
+  box.innerHTML=us.length?us.map(u=>{const P=u.perms||{},n=CSH_PERMS.filter(([k])=>P[k]).length;
+    return `<div class="row" onclick="openCshAcc('${u.id}')"><div class="av" style="background:${colorOf(u.id)};border-radius:23%">${esc((u.name||'?')[0])}</div>
+    <div class="info"><div class="nm">${esc(u.name)}${u.active===false?' <span class="tag late">موقوف</span>':''}</div><div class="meta">👤 ${esc(empUser(u))} · ${n} من ${CSH_PERMS.length} صلاحيات</div></div><div style="color:#b5bccb">‹</div></div>`;}).join('')
+    :'<div class="empty" style="padding:14px">لا يوجد كاشير بعد</div>';
+}
+function openCshAcc(id){
+  if(DB.settings.adminPin&&CU!=='admin')return toast('⛔ للمدير فقط');
+  if(!DB.settings.adminPin)return toast('أنشئ حساب المدير أولاً');
+  const u=id?users().find(x=>x.id===id):null,P=u?u.perms||{}:CSH_DEF;
+  sheet.innerHTML=`<div class="grab"></div><h3>${u?'تعديل حساب كاشير':'إضافة كاشير'}</h3>
+  <label>اسم الكاشير * (يظهر في السجل والتقارير)</label><input id="eName" value="${esc(u?.name)}" placeholder="مثال: علي">
+  <label>اسم المستخدم * (يدخل به)</label><input id="eUser" dir="auto" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(u?empUser(u):'')}" placeholder="مثال: ali">
+  <label>كلمة المرور ${u?'':'*'}</label><input id="ePin" type="password" autocomplete="new-password" placeholder="${u?'اتركها فارغة للإبقاء على كلمة المرور الحالية':'4 أحرف أو أرقام على الأقل'}">
+  <div class="permgrp">ما يُسمح للكاشير به</div>
+  ${CSH_PERMS.map(([k,l])=>`<label class="perm"><input type="checkbox" class="pchk" data-k="${k}" ${P[k]?'checked':''}> ${l}</label>`).join('')}
+  <div class="hint">الكاشير يرى فقط شاشة البحث عن الزبون ورصيده، والأزرار التي تسمح بها. لا يرى التقارير ولا الإعدادات ولا يحذف أو يعدّل.</div>
+  <label class="perm" style="border:none;margin-top:6px"><input type="checkbox" id="eActive" ${u?.active===false?'':'checked'}> الحساب فعّال (أزل العلامة لإيقافه)</label>
+  <button class="btn" onclick="saveCshAcc('${id||''}')">حفظ</button>
+  ${u?`<button class="btn ghost" onclick="closeSheet();openCshReport('${id}')">📋 حركات هذا الكاشير</button><button class="btn ghost" style="color:var(--red)" onclick="delEmp('${id}')">حذف الحساب</button>`:''}
+  <button class="btn ghost" onclick="closeSheet()">إلغاء</button>`;
+  ov.classList.add('on');
+}
+function saveCshAcc(id){
+  const name=eName.value.trim(),un=eUser.value.trim(),pin=ePin.value;
+  if(!name)return toast('اكتب اسم الكاشير');
+  if(un.length<2)return toast('اكتب اسم المستخدم');
+  if(userTaken(un,id||'_new'))return toast('اسم المستخدم مستخدم مسبقاً');
+  const keep=id&&!pin;if(!keep&&pin.length<4)return toast('كلمة المرور 4 أحرف أو أرقام على الأقل');
+  const perms={};document.querySelectorAll('.pchk').forEach(c=>perms[c.dataset.k]=c.checked?1:0);
+  const d={name,username:un,perms,active:eActive.checked,role:'cashier'};if(!keep)d.pin=pinHash(pin);
+  if(id)Object.assign(users().find(u=>u.id===id),d);else users().push({id:uid(),...d});
+  audit(id?'تعديل حساب كاشير':'إضافة كاشير',name+' — '+CSH_PERMS.filter(([k])=>perms[k]).map(x=>x[1]).join('، '));
+  save();closeSheet();toast('تم الحفظ');refresh();
+}
+
+/* ---------- تقرير حركات الكاشير ---------- */
+let CR={uid:null,p:'today',from:'',to:''};
+function crRange(){const t=today();if(CR.p==='today')return [t,t];if(CR.p==='y'){const y=addDays(t,-1);return [y,y];}if(CR.p==='7')return [addDays(t,-6),t];return [CR.from||t,CR.to||CR.from||t];}
+function crData(){
+  const u=users().find(x=>x.id===CR.uid)||{};const [f,t]=crRange();
+  const inR=ts=>{const d=iso(new Date(ts));return d>=f&&d<=t;};
+  const ev=(DB.audit||[]).filter(a=>(a.uid?a.uid===CR.uid:a.user===u.name)&&inR(a.ts)).sort((a,b)=>a.ts-b.ts);
+  const tx=DB.tx.filter(x=>x.by===u.name&&inR(x.ts)&&!isOpen(x));
+  const D=pSum(tx.filter(x=>x.type==='d')),P=pSum(tx.filter(x=>x.type==='p'));
+  const nc=ev.filter(a=>a.act==='إضافة زبون').length;
+  return {u,f,t,ev,tx,D,P,nD:tx.filter(x=>x.type==='d').length,nP:tx.filter(x=>x.type==='p').length,nc,
+    wa:ev.filter(a=>/واتساب/.test(a.act)).length,pr:ev.filter(a=>/طباعة|صورة وصل/.test(a.act)).length};
+}
+const crIcon=a=>/دخول/.test(a)&&!/خاطئة/.test(a)?'🔓':/خروج/.test(a)?'🔒':/خاطئة/.test(a)?'⚠️':/دين/.test(a)?'🔴':/تسديد/.test(a)?'🟢':/زبون/.test(a)?'👤':/واتساب/.test(a)?'💬':/طباعة|صورة/.test(a)?'🖨️':'•';
+function openCshReport(id){
+  if(!need('reports'))return;
+  const us=users();if(!us.length)return toast('لا يوجد كاشير — أضفه من الإعدادات');
+  if(id)CR.uid=id;if(!CR.uid||!us.find(u=>u.id===CR.uid))CR.uid=us[0].id;
+  const R=crData(),tm=ts=>new Date(ts).toLocaleTimeString('ar-IQ-u-nu-latn',{hour:'2-digit',minute:'2-digit'});
+  const multi=R.f!==R.t;
+  sheet.innerHTML=`<div class="grab"></div><h3>👤 حركات الكاشير</h3>
+  <select id="crU" onchange="CR.uid=this.value;openCshReport()">${us.map(u=>`<option value="${u.id}" ${u.id===CR.uid?'selected':''}>${esc(u.name)}${u.active===false?' (موقوف)':''}</option>`).join('')}</select>
+  <div class="duechips" style="margin-top:8px">${[['today','اليوم'],['y','أمس'],['7','آخر 7 أيام'],['d','تاريخ محدد']].map(([k,l])=>`<span class="${CR.p===k?'on':''}" onclick="CR.p='${k}';openCshReport()">${l}</span>`).join('')}</div>
+  ${CR.p==='d'?`<div class="two" style="margin-top:8px"><input id="crF" type="date" value="${R.f}" onchange="CR.from=this.value;openCshReport()"><input id="crT" type="date" value="${R.t}" onchange="CR.to=this.value;openCshReport()"></div>`:''}
+  <div class="mini">
+    <div>تسديدات استلمها (يسلّمها لك)<b style="color:var(--green)">${moneyP(R.P)}</b><small>${R.nP} عملية</small></div>
+    <div>ديون سجّلها<b style="color:var(--red)">${moneyP(R.D)}</b><small>${R.nD} عملية</small></div>
+    <div>زبائن جدد<b>${R.nc}</b></div><div>واتساب / طباعة<b>${R.wa} / ${R.pr}</b></div>
+  </div>
+  <div class="list" style="margin-top:10px;max-height:46vh;overflow-y:auto;border:1px solid var(--line);border-radius:14px">${R.ev.length?R.ev.map(a=>`<div class="row" style="cursor:default;padding:10px 12px"><div style="font-size:18px;width:26px;text-align:center">${crIcon(a.act)}</div>
+    <div class="info"><div class="nm" style="font-size:14px">${esc(a.act)}</div><div class="meta">${esc(a.detail||'')}</div></div><div class="meta" style="white-space:nowrap;text-align:left">${multi?fdm(iso(new Date(a.ts)))+'<br>':''}${tm(a.ts)}</div></div>`).join(''):'<div class="empty">لا توجد حركات في هذه الفترة</div>'}</div>
+  <label>رقم واتساب المدير</label>
+  <input id="mgrQuick" type="tel" inputmode="tel" value="${esc(DB.settings.mgr||'')}" placeholder="07XX XXX XXXX" onchange="DB.settings.mgr=this.value.trim();save()">
+  <button class="btn wabig" onclick="crSend()">${WAICON} إرسال التقرير PDF على واتساب</button>
+  <button class="btn ghost" onclick="crDownload()">⬇️ تنزيل PDF</button>
+  <button class="btn ghost" onclick="closeSheet()">إغلاق</button>`;
+  ov.classList.add('on');
+}
+function crText(R){
+  return `👤 تقرير حركات الكاشير: ${R.u.name}\n${shopTitle()}\n📅 ${R.f===R.t?fdate(R.f):fdate(R.f)+' إلى '+fdate(R.t)}\n\n• تسديدات استلمها: ${moneyP(R.P)} (${R.nP})\n• ديون سجّلها: ${moneyP(R.D)} (${R.nD})\n• زبائن جدد: ${R.nc}\n• رسائل واتساب: ${R.wa} · طباعة: ${R.pr}\n• عدد الحركات: ${R.ev.length}`.replace(/‏/g,'');
+}
+function crPages(R){
+  const W=1240,H=1754,PAD=70,rowH=52,pages=[];const all=R.ev.length?R.ev:[null];
+  const per1=Math.floor((H-130-560)/rowH),perN=Math.floor((H-130-200)/rowH);const chunks=[all.slice(0,per1)];for(let i=per1;i<all.length;i+=perN)chunks.push(all.slice(i,i+perN));
+  chunks.forEach((ch,pi)=>{const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.direction='rtl';g.fillStyle='#fff';g.fillRect(0,0,W,H);
+    const T=(t,x,y,s,col,w,al,mw)=>fitText(g,t,x,y,s,col,w,al,mw);const rr=(x,y,w,h,r,col)=>{g.fillStyle=col;g.beginPath();g.roundRect(x,y,w,h,r);g.fill();};
+    let y;
+    if(pi===0){const hg=g.createLinearGradient(0,0,W,0);hg.addColorStop(0,'#123f86');hg.addColorStop(1,'#0f2546');g.fillStyle=hg;g.fillRect(0,0,W,220);
+      T(shopTitle(),W-PAD,95,54,'#fff',800,'right',640);T('تقرير حركات الكاشير',PAD,92,40,'#fff',800,'left');
+      T('الكاشير: '+R.u.name,W-PAD,160,34,'#FFB04A',800,'right',640);T(R.f===R.t?fdate(R.f):fdate(R.f)+' — '+fdate(R.t),PAD,150,30,'#cfe0ff',600,'left');
+      g.fillStyle='#f5b301';g.fillRect(0,220,W,8);
+      const bx=[['تسديدات استلمها',moneyP(R.P)+'  ('+R.nP+')','#1e8e57'],['ديون سجّلها',moneyP(R.D)+'  ('+R.nD+')','#c62828'],['زبائن جدد',String(R.nc),'#123f86'],['واتساب / طباعة',R.wa+' / '+R.pr,'#5b3fc4']];
+      const bw=(W-2*PAD-24)/2,bh=110;bx.forEach(([l,v,col],i)=>{const x=W-PAD-((i%2)+1)*bw-(i%2)*24,yy=260+Math.floor(i/2)*(bh+20);rr(x,yy,bw,bh,16,'#f3f6fb');g.fillStyle=col;g.fillRect(x+bw-8,yy+16,8,bh-32);T(l,x+bw-28,yy+44,25,'#5d6880',700);T(v,x+bw-28,yy+90,34,col,800,'right',bw-50);});
+      y=520;T('تفاصيل الحركات',W-PAD,y,30,'#123f86',800);y+=20;
+    }else{y=110;T('حركات الكاشير: '+R.u.name+' (تابع)',W-PAD,y,28,'#123f86',800);y+=20;}
+    rr(PAD,y,W-2*PAD,rowH,10,'#123f86');T('الوقت',W-PAD-20,y+35,23,'#fff',700);T('الحركة',W-PAD-230,y+35,23,'#fff',700);T('التفاصيل',W-PAD-560,y+35,23,'#fff',700);y+=rowH;
+    ch.forEach((a,i)=>{if(!a){T('لا توجد حركات في هذه الفترة',W/2,y+36,25,'#8a93a6',600,'center');y+=rowH;return;}
+      if(i%2)rr(PAD,y,W-2*PAD,rowH,0,'#f6f8fc');const d=new Date(a.ts);
+      T((R.f!==R.t?fdm(iso(d))+' ':'')+d.toLocaleTimeString('ar-IQ-u-nu-latn',{hour:'2-digit',minute:'2-digit'}),W-PAD-20,y+35,22,'#1b2333',600,'right',190);
+      T(a.act,W-PAD-230,y+35,23,/تسديد/.test(a.act)?'#1e8e57':/دين/.test(a.act)?'#c62828':'#1b2333',700,'right',310);
+      T(a.detail||'',W-PAD-560,y+35,22,'#1b2333',500,'right',540);y+=rowH;});
+    g.fillStyle='#8a93a6';g.font=`500 20px ${RF}`;g.textAlign='center';g.fillText('دقّة للديون — من BYTE للحلول البرمجية  •  صفحة '+(pi+1)+' من '+chunks.length,W/2,H-60);
+    pages.push(c);});
+  return pages;
+}
+async function crBuild(){try{await document.fonts.ready;}catch(e){}const R=crData(),blob=buildPdf(crPages(R)),name='حركات-الكاشير-'+R.u.name+'-'+R.t+'.pdf';
+  RPT={R,blob,file:new File([blob],name,{type:'application/pdf'}),name,text:()=>crText(R),title:'تقرير حركات الكاشير '+R.u.name};return R;}
+async function crSend(){await crBuild();shareReport();}
+async function crDownload(){await crBuild();downloadReport();}
+
+/* ---------- التقرير اليومي: اسم من سجّل كل عملية ---------- */
+const _reportData1=reportData;
+reportData=function(d){
+  const R=_reportData1(d);
+  try{const by=new Map();DB.tx.filter(x=>x.date===d).forEach(x=>by.set(x.ts+'|'+x.amount,x.by||''));DB.cash.filter(x=>x.date===d).forEach(x=>by.set(x.ts+'|'+x.amount,x.by||''));
+    R.ops.forEach(o=>{const b=by.get(o.ts+'|'+o.amt);if(b)o.note=(o.note?o.note+' — ':'')+'بواسطة '+b;});}catch(e){}
+  return R;
+};
+/* زر التقرير في صفحة التقارير */
+const _renderRep1=renderRep;
+renderRep=function(){_renderRep1();if(users().length)repBody.insertAdjacentHTML('beforeend',`<div class="rep" style="cursor:pointer" onclick="openCshReport()"><h4>👤 حركات الكاشير</h4><div class="hint" style="margin-top:0">${users().length} كاشير — اضغط لعرض كل حركاته وإرسالها PDF</div></div>`);};
+
+renderEmps=function(){};
 
 </script>
 </body>
