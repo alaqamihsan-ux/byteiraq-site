@@ -393,7 +393,7 @@ if (typeof module !== 'undefined') module.exports = DiqqaSerial;
 /* ===== دقّة قسطك — النواة: الأدوات، التخزين المحلي، المزامنة، الدخول، التفعيل ===== */
 'use strict';
 /* PLATFORM و PROG_ID و APP_VER و SEAL_PUB تُحقن عند البناء (build.js) */
-var APP_VER = "1.2.0", PLATFORM = "web", PROG_ID = +"14", APP_NAME = "دقّة قسطك", BYTE_WA = '07867492096';
+var APP_VER = "1.2.1", PLATFORM = "web", PROG_ID = +"14", APP_NAME = "دقّة قسطك", BYTE_WA = '07867492096';
 var LOCAL_ONLY = PLATFORM !== 'web';
 
 /* ---------- أدوات عامة ---------- */
@@ -488,13 +488,16 @@ var IDB = (function () {
 
 /* ---------- قاعدة البيانات في الذاكرة + صندوق الإرسال ---------- */
 var TABLES = ['meta', 'users', 'groups', 'customers', 'items', 'invoices', 'payments', 'freeDebts', 'books', 'pages', 'entries', 'capital', 'expenses', 'purchases', 'receipts', 'cashMoves', 'suppliers', 'supPays', 'logs'];
-var DB = { rows: {}, outbox: {}, listeners: [] };
+var DB = { rows: {}, outbox: {}, listeners: [], _snap: {} };
+// 1.2.1: نسخة نصية من كل سجل كما حُفظ آخر مرة — حتى يُعرف ما تغيّر فعلاً (البرنامج أحياناً يعدّل السجل في الذاكرة قبل حفظه)
+DB.snapAll = function () { DB._snap = {}; TABLES.forEach(function (t) { var o = DB.rows[t] || {}; for (var id in o) DB._snap[t + '|' + id] = JSON.stringify(o[id]); }); };
 TABLES.forEach(function (t) { DB.rows[t] = {}; });
 DB.load = function () {
   return Promise.all([IDB.all('rows'), IDB.all('outbox')]).then(function (r) {
     TABLES.forEach(function (t) { DB.rows[t] = {}; });
     r[0].forEach(function (kv) { var v = kv[1]; (DB.rows[v._t] || (DB.rows[v._t] = {}))[v.id] = v; });
     DB.outbox = {}; r[1].forEach(function (kv) { DB.outbox[kv[0]] = kv[1]; });
+    DB.snapAll();
   });
 };
 DB.list = function (t, all) { var o = DB.rows[t] || {}, a = []; for (var k in o) if (all || !o[k]._d) a.push(o[k]); return a; };
@@ -513,7 +516,7 @@ DB.atomic = function (fn) {
   return out;
 };
 DB._rollback = function (b) {
-  for (var i = b.undo.length - 1; i >= 0; i--) { var u = b.undo[i]; if (u.old) DB.rows[u.t][u.id] = u.old; else delete DB.rows[u.t][u.id]; }
+  for (var i = b.undo.length - 1; i >= 0; i--) { var u = b.undo[i], k = u.t + '|' + u.id; if (u.old) DB.rows[u.t][u.id] = u.old; else delete DB.rows[u.t][u.id]; if (u.snap) DB._snap[k] = u.snap; else delete DB._snap[k]; }
   DB.changed();
 };
 DB._write = function (b) {
@@ -521,7 +524,7 @@ DB._write = function (b) {
   b.audit.forEach(function (a) { pairs.push(['logs|' + a.id, a]); (DB.rows.logs || (DB.rows.logs = {}))[a.id] = a; });
   var cloud = window.Cloud && Cloud.enabled() && Cloud.hasAccount();
   return (cloud ? IDB.putRowsOut(pairs) : IDB.putMany('rows', pairs)).then(function () {
-    if (cloud) { pairs.forEach(function (p) { DB.outbox[p[0]] = p[1]; }); Cloud.kick(); }
+    if (cloud) { pairs.forEach(function (p) { DB.outbox[p[0]] = p[1]; }); Cloud.kick(); Cloud.driveSoon(); }
     Guard.touch(); AutoBackup.tick(b.pairs.length);
   }, function (e) {
     DB._rollback(b); b.audit.forEach(function (a) { delete DB.rows.logs[a.id]; });
@@ -539,7 +542,8 @@ var AUDIT_TABLES = { suppliers: 'مورّد', supPays: 'تسديد مورّد', 
 DB.save = function (t, rec, quiet) {
   if (OWNER_TABLES[t] && Session.user && !isOwner() && !(t === 'users' && rec.id === Session.user.id)) throw new Error('هذا الإجراء للمالك فقط');
   if (!rec.id) rec.id = uid(t.slice(0, 2) + '_');
-  var old = (DB.rows[t] || {})[rec.id];
+  var oldS = DB._snap[t + '|' + rec.id], old = oldS ? JSON.parse(oldS) : (DB.rows[t] || {})[rec.id];
+  try { checkPerm(t, old, rec); } catch (e) { if (oldS && DB.rows[t]) DB.rows[t][rec.id] = JSON.parse(oldS); DB.changed(); throw e; }   // التعديل المرفوض لا يبقى ظاهراً
   rec._t = t; rec._u = Math.max(Guard.now(), old ? (old._u || 0) + 1 : 0);
   if (!rec._c) rec._c = old && old._c || Date.now();
   if (!rec._by && Session.user) rec._by = Session.user.id;
@@ -548,7 +552,7 @@ DB.save = function (t, rec, quiet) {
   var key = t + '|' + r.id, b = DB._batch;
   // خارج معاملة صريحة: كل الحفظ الذي يحدث في نفس الإجراء (نفس الضغطة) يُجمع في معاملة واحدة تلقائياً
   if (!b) { if (!DB._auto) { DB._auto = { pairs: [], undo: [], audit: [] }; Promise.resolve().then(function () { var x = DB._auto; DB._auto = null; DB._write(x); }); } b = DB._auto; }
-  b.pairs.push([key, r]); b.undo.push({ t: t, id: r.id, old: old || null });
+  b.pairs.push([key, r]); b.undo.push({ t: t, id: r.id, old: old || null, snap: oldS || null }); DB._snap[key] = JSON.stringify(r);
   if (AUDIT_TABLES[t] && Session.user) { var a = auditOf(t, old, r); if (a) b.audit.push(a); }
   if (!quiet) DB.changed();
   return r;
@@ -573,16 +577,16 @@ function auditLabel(t, r) {
   return '';
 }
 DB.remove = function (t, id) {
-  if (Session.user && !can('delete') && !isOwner()) throw new Error('ليست لديك صلاحية الحذف');
   var r = (DB.rows[t] || {})[id]; if (!r) return; var c = JSON.parse(JSON.stringify(r)); c._d = 1; c._dAt = Date.now(); c._dBy = Session.user && Session.user.id; DB.save(t, c);
 };
 DB.restore = function (t, id) { var r = (DB.rows[t] || {})[id]; if (!r) return; var c = JSON.parse(JSON.stringify(r)); delete c._d; DB.save(t, c); };
 var _chT; DB.changed = function () { clearTimeout(_chT); _chT = setTimeout(function () { DB.listeners.forEach(function (f) { try { f(); } catch (e) { console.error(e); } }); }, 30); };
-DB.wipe = function () { TABLES.forEach(function (t) { DB.rows[t] = {}; }); DB.outbox = {}; return Promise.all([IDB.clear('rows'), IDB.clear('outbox')]); };
+DB.wipe = function () { TABLES.forEach(function (t) { DB.rows[t] = {}; }); DB.outbox = {}; DB._snap = {}; return Promise.all([IDB.clear('rows'), IDB.clear('outbox')]); };
 // كتابة مجموعة سجلات كاملة في معاملة واحدة (للاسترجاع)
 DB.replaceAll = function (rowsByTable) {
   var pairs = [], oldKeys = []; TABLES.forEach(function (t) { for (var id in (DB.rows[t] || {})) oldKeys.push(t + '|' + id); DB.rows[t] = {}; });
   Object.keys(rowsByTable).forEach(function (t) { if (TABLES.indexOf(t) < 0) return; rowsByTable[t].forEach(function (r) { r._t = t; DB.rows[t][r.id] = r; pairs.push([t + '|' + r.id, r]); }); });
+  DB.snapAll();
   return IDB.clear('rows').then(function () { return IDB.putMany('rows', pairs); }).then(function () {
     // مع السحابة: ما ليس في النسخة يُحذف من الحساب، وكل ما فيها يُرفع
     if (window.Cloud && Cloud.enabled() && Cloud.hasAccount()) { var nk = {}; pairs.forEach(function (p) { nk[p[0]] = 1; }); return Cloud.queueAll().then(function () { return Cloud.removeKeys(oldKeys.filter(function (k) { return !nk[k]; })); }); }
@@ -637,7 +641,45 @@ function doRegister(d) {
   });
 }
 function isOwner() { return Session.user && Session.user.role === 'owner'; }
-function can(p) { if (!Session.user) return false; if (isOwner()) return true; var u = DB.get('users', Session.user.id); var perms = (u && u.perms) || Session.user.perms || {}; return !!perms[p]; }
+/* ===== 1.2.1: صلاحيات مفصّلة =====
+   صلاحيات المستخدمين القديمة (قبل 1.2.1) تتحول تلقائياً إلى ما يقابلها حتى لا يتغير ما كان مسموحاً لهم */
+var OLD_PERM_MAP = {
+  invoices: ['invoices'], newInvoice: ['newInvoice', 'inv.edit', 'see.cost'], receive: ['receive', 'pay.backdate', 'pay.disc'], payments: ['payments', 'pay.edit'],
+  customers: ['customers', 'cust.add', 'cust.edit'], due: ['due', 'wa'], free: ['free', 'debt.add', 'debt.edit'], books: ['books', 'debt.add', 'debt.edit'],
+  cash: ['cash', 'see.daily', 'see.box', 'cash.in', 'cash.out', 'cash.edit'], capital: ['capital'], store: ['store', 'store.add', 'store.edit', 'sup.pay', 'see.cost'],
+  expenses: ['expenses', 'exp.add', 'exp.edit'], receipts: ['receipts', 'rcpt.add'], reports: ['reports', 'see.profit', 'export'],
+  delete: ['delete', 'cust.del', 'inv.del', 'pay.del', 'debt.del', 'exp.del', 'store.del', 'cash.del', 'rcpt.del']
+};
+function permsOf(u) {
+  var p = (u && u.perms) || {};
+  if (u && u.pv >= 2) return p;
+  var o = { print: 1, wa: 1, backup: 1 }; Object.keys(p).forEach(function (k) { if (p[k]) (OLD_PERM_MAP[k] || [k]).forEach(function (x) { o[x] = 1; }); });
+  return o;
+}
+function can(p) { if (!Session.user) return false; if (isOwner()) return true; var u = DB.get('users', Session.user.id) || Session.user; return !!permsOf(u)[p]; }
+// ما يحتاجه كل جدول عند الإضافة / التعديل / الحذف — يُفحص عند الحفظ نفسه (لا بإخفاء الأزرار فقط)
+var PERM_ADD = { customers: 'cust.add', invoices: 'newInvoice', payments: 'receive', freeDebts: 'debt.add', entries: 'debt.add', pages: 'debt.add', books: 'debt.add', expenses: 'exp.add', purchases: 'store.add', items: 'store.add', suppliers: 'store.add', supPays: 'sup.pay', capital: 'capital', receipts: 'rcpt.add' };
+var PERM_EDIT = { customers: 'cust.edit', invoices: 'inv.edit', payments: 'pay.edit', freeDebts: 'debt.edit', entries: 'debt.edit', pages: 'debt.edit', books: 'debt.edit', expenses: 'exp.edit', purchases: 'store.edit', items: 'store.edit', suppliers: 'store.edit', supPays: 'store.edit', cashMoves: 'cash.edit', capital: 'capital', receipts: 'rcpt.add' };
+var PERM_DEL = { customers: 'cust.del', invoices: 'inv.del', payments: 'pay.del', freeDebts: 'debt.del', entries: 'debt.del', pages: 'debt.del', books: 'debt.del', expenses: 'exp.del', purchases: 'store.del', items: 'store.del', suppliers: 'store.del', supPays: 'store.del', cashMoves: 'cash.del', capital: 'capital', receipts: 'rcpt.del' };
+// حقول يغيّرها البرنامج نفسه (التذكير، الإغلاق، توزيع الربح…) فلا تحتاج صلاحية تعديل
+var SYS_FIELDS = { lastMsg: 1, shift: 1, closed: 1, closedAt: 1, profit: 1, rate: 1, delWith: 1, buy: 1 };
+function permErr(p) { var e = new Error('ليست لديك صلاحية: ' + (PERM_NAMES[p] || p) + ' — راجع المالك'); e.perm = 1; return e; }
+var PERM_NAMES = {};
+function checkPerm(t, old, r) {
+  if (!Session.user || isOwner() || DB._sys || t === 'logs' || t === 'meta' || t === 'users' || t === 'groups') return;
+  var p = null;
+  if (!old) {
+    p = t === 'cashMoves' ? (r.kind === 'out' ? 'cash.out' : 'cash.in') : PERM_ADD[t];
+    if (t === 'payments' && !p) p = 'receive';
+    if (t === 'payments' && r.date && r.date < today() && !can('pay.backdate')) throw permErr('pay.backdate');
+    if (t === 'payments' && num(r.discount) > 0 && !can('pay.disc')) throw permErr('pay.disc');
+  } else if (!!r._d !== !!old._d) p = PERM_DEL[t];
+  else {
+    var real = Object.keys(Object.assign({}, old, r)).some(function (k) { return k[0] !== '_' && !SYS_FIELDS[k] && JSON.stringify(old[k]) !== JSON.stringify(r[k]); });
+    if (real) p = PERM_EDIT[t];
+  }
+  if (p && !can(p)) throw permErr(p);
+}
 
 /* المزامنة محذوفة — البرنامج محلي بالكامل (لا خادم ولا اتصال) */
 var Sync = { pending: function () { return 0; }, soon: function () { }, run: function () { return Promise.resolve(); }, paint: function () { } };
@@ -914,7 +956,7 @@ var Cloud = (function () {
   var FBU = 'https://www.gstatic.com/firebasejs/10.12.2/';
   var G_CLIENT = '1027977238077-o3f1eu983qbsrd2af3k1vk0o5tfj38rv.apps.googleusercontent.com';
   var DRIVE = 'https://www.googleapis.com/auth/drive.file', G_SCOPES = 'openid email profile ' + DRIVE;
-  var DRIVE_FOLDER = 'دقّة قسطك', DRIVE_KEEP = 40;
+  var DRIVE_FOLDER = 'دقّة قسطك', DRIVE_DAYS = 5, LATEST = 'qestak-latest.dqb';
   var fdb = null, user = null, on = false, unsub = null, unsubAcc = null, pushT = null, pushing = null;
   var state = 'off', stMsg = '', tok = null, tokExp = 0, gWait = null, gClient = null, noDrive = false;
 
@@ -1094,7 +1136,7 @@ var Cloud = (function () {
       var first = listen(); on = true; licSave();
       // ننتظر وصول بيانات الحساب أول مرة (هاتف جديد: المستخدمون والزبائن) — بحد أقصى 20 ثانية
       return Promise.race([first, new Promise(function (r) { setTimeout(r, fresh ? 20000 : 1); })]).then(function () { return push(true); });
-    }).then(function () { if (state !== 'err') setState('on'); setCfg({ last: Date.now() }); driveAuto(); },
+    }).then(function () { if (state !== 'err') setState('on'); setCfg({ last: Date.now() }); },
       function (e) { console.error(e); setState('err', fbErr(e)); });
   }
   function chooseSync() {
@@ -1169,8 +1211,8 @@ var Cloud = (function () {
       });
       if (maxS > since) { since = maxS; Local.set('cloudS', maxS); }
       if (!put.length && !del.length) { if (!snap.metadata.fromCache && state !== 'err') setState('on'); return; }
-      put.forEach(function (x) { x[1]._t = x[0]; (DB.rows[x[0]] || (DB.rows[x[0]] = {}))[x[1].id] = x[1]; });
-      del.forEach(function (x) { if (DB.rows[x[0]]) delete DB.rows[x[0]][x[1]]; });
+      put.forEach(function (x) { x[1]._t = x[0]; (DB.rows[x[0]] || (DB.rows[x[0]] = {}))[x[1].id] = x[1]; DB._snap[x[2]] = JSON.stringify(x[1]); });
+      del.forEach(function (x) { if (DB.rows[x[0]]) delete DB.rows[x[0]][x[1]]; delete DB._snap[x[2]]; });
       Promise.all([put.length ? IDB.putMany('rows', put.map(function (x) { return [x[2], x[1]]; })) : 0, del.length ? IDB.delMany('rows', del.map(function (x) { return x[2]; })) : 0]).catch(saveFailed);
       try { buildIndex(); } catch (e) { }
       // حساب المحل وصل من الحساب (هاتف جديد): نحدّث الجلسة
@@ -1222,39 +1264,84 @@ var Cloud = (function () {
       return gd('drive/v3/files?fields=id', { interactive: inter, method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: DRIVE_FOLDER, mimeType: 'application/vnd.google-apps.folder' }) }).then(function (f) { return f.id; });
     }).then(function (id) { setCfg({ folder: id }); return id; });
   }
-  function driveUpload(kind, inter) {
-    var b = BK.make(kind || 'drive'), name = 'qestak-' + today() + '-' + timeNow().replace(':', '') + '.dqb';
-    return folder(inter).then(function (fid) {
-      var bd = 'dq' + Date.now(), meta = { name: name, parents: [fid], description: (Session.shop && Session.shop.name || '') + ' · ' + b.count + ' سجل' };
-      var body = '--' + bd + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify(meta) + '\r\n--' + bd + '\r\nContent-Type: application/octet-stream\r\n\r\n' + b.text + '\r\n--' + bd + '--';
-      return gd('upload/drive/v3/files?uploadType=multipart&fields=id', { interactive: inter, method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + bd }, body: body });
-    }).then(function () { setCfg({ driveAt: Date.now(), driveErr: '' }); Local.set('lastBackup', Date.now()); return prune(); })
-      .catch(function (e) { if (e && e.message === 'Drive 404') setCfg({ folder: '' }); setCfg({ driveErr: e.message === 'auth' ? 'اضغط «رفع نسخة الآن» لتجديد إذن Google Drive' : fbErr(e) }); throw e; });
+  function multipart(meta, text) {
+    var bd = 'dq' + Date.now();
+    return { type: 'multipart/related; boundary=' + bd, body: '--' + bd + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify(meta) + '\r\n--' + bd + '\r\nContent-Type: application/octet-stream\r\n\r\n' + text + '\r\n--' + bd + '--' };
   }
+  function desc(b) { return (Session.shop && Session.shop.name || '') + ' · ' + b.count + ' سجل' + (Session.user ? ' · ' + Session.user.name : ''); }
+  function okDrive(kind) { setCfg({ driveAt: Date.now(), driveErr: '', driveLast: kind === 'latest' ? 'بعد آخر إضافة' : 'عند الدخول' }); Local.set('lastBackup', Date.now()); }
+  function failDrive(e) {
+    if (e && e.message === 'Drive 404') setCfg({ folder: '', latestId: '' });
+    setCfg({ drivePending: 1, driveErr: e && e.message === 'auth' ? 'تُرفع النسخة عند الدخول القادم' : fbErr(e) });
+    throw e;
+  }
+  // 1.2.1: نسخة بتاريخها (عند الدخول) — تبقى 5 أيام
+  function driveUpload(kind, inter) {
+    var b = BK.make(kind || 'drive'), name = 'qestak-' + today() + '-' + timeNow().replace(':', '-') + '.dqb';
+    return folder(inter).then(function (fid) {
+      var m = multipart({ name: name, parents: [fid], description: desc(b) }, b.text);
+      return gd('upload/drive/v3/files?uploadType=multipart&fields=id', { interactive: inter, method: 'POST', headers: { 'Content-Type': m.type }, body: m.body });
+    }).then(function () { okDrive(kind); setCfg({ drivePending: 0, latestSig: sig() }); return prune(); }, failDrive);
+  }
+  // 1.2.1: «آخر نسخة» — ملف واحد يُستبدل بعد كل إضافة (لا تتراكم الملفات)
+  function driveLatest() {
+    var b = BK.make('latest');
+    return folder(false).then(function (fid) {
+      var id = cfg().latestId;
+      if (id) return gd('upload/drive/v3/files/' + id + '?uploadType=media&fields=id', { method: 'PATCH', headers: { 'Content-Type': 'application/octet-stream' }, body: b.text })
+        .then(null, function (e) { if (e && e.message === 'Drive 404') { setCfg({ latestId: '' }); return create(fid); } throw e; });
+      return create(fid);
+    }).then(function () { okDrive('latest'); setCfg({ drivePending: 0, latestSig: sig() }); }, failDrive);
+    function create(fid) {
+      var m = multipart({ name: LATEST, parents: [fid], description: 'آخر نسخة — تُحدَّث بعد كل إضافة' }, b.text);
+      return gd('upload/drive/v3/files?uploadType=multipart&fields=id', { method: 'POST', headers: { 'Content-Type': m.type }, body: m.body }).then(function (f) { setCfg({ latestId: f.id }); });
+    }
+  }
+  // بصمة البيانات: لا نرفع نسخة إذا لم يتغيّر شيء
+  function sig() { var n = 0, u = 0; TABLES.forEach(function (t) { var o = DB.rows[t] || {}; for (var k in o) { n++; if (num(o[k]._u) > u) u = num(o[k]._u); } }); return n + ':' + u; }
   function driveList(inter) {
     return folder(inter).then(function (fid) {
       var q = encodeURIComponent("'" + fid + "' in parents and trashed=false");
-      return gd('drive/v3/files?q=' + q + '&orderBy=createdTime desc&pageSize=200&fields=files(id,name,createdTime,size,description)', { interactive: inter });
+      return gd('drive/v3/files?q=' + q + '&orderBy=createdTime desc&pageSize=500&fields=files(id,name,createdTime,modifiedTime,size,description)', { interactive: inter });
     }).then(function (r) { return r.files || []; });
   }
+  // حذف النسخ المؤرخة الأقدم من 5 أيام («آخر نسخة» لا تُحذف)
   function prune() {
-    return driveList(false).then(function (l) { return l.slice(DRIVE_KEEP).reduce(function (p, f) { return p.then(function () { return gd('drive/v3/files/' + f.id, { method: 'DELETE' }); }); }, Promise.resolve()); }).catch(function () { });
+    var limit = Date.now() - DRIVE_DAYS * 864e5;
+    return driveList(false).then(function (l) {
+      return l.filter(function (f) { return f.name !== LATEST && new Date(f.createdTime).getTime() < limit; })
+        .reduce(function (p, f) { return p.then(function () { return gd('drive/v3/files/' + f.id, { method: 'DELETE' }); }); }, Promise.resolve());
+    }).catch(function () { });
   }
   function driveRead(id) { return gd('drive/v3/files/' + id + '?alt=media', { interactive: true, raw: true }).then(function (r) { return r.text(); }); }
-  // نسخة يومية تلقائية (في الأندرويد بدون أي لمسة؛ في الآيفون عند توفر الإذن)
-  function driveAuto() {
-    var c = cfg(); if (!c.drive || !on) return;
-    if (Date.now() - num(c.driveAt) < 12 * 36e5) return;
-    if (!isAndroid() && !(tok && Date.now() < tokExp - 60e3)) return;
-    driveUpload('drive-auto', false).catch(function () { });
+  function driveOk() { var c = cfg(); return !!(c.email && c.drive && enabled()); }
+  // عند الدخول: يجب أن تُستدعى مباشرة داخل ضغطة «دخول» (حتى يسمح Safari بنافذة Google)
+  // عند فتح البرنامج والدخول: الأندرويد يرفع بصمت؛ الآيفون يجدّد إذن Google مع أول لمسة للمستخدم (Safari لا يفتح نافذة Google بدون لمسة)
+  function driveOnLogin() {
+    if (!driveOk()) return;
+    var up = function () { setTimeout(function () { if (cfg().loginSig === sig() && !cfg().drivePending) return; setCfg({ loginSig: sig() }); driveUpload('login', false).catch(function () { }); }, 2500); };
+    if (isAndroid() || (tok && Date.now() < tokExp - 60e3)) return up();
+    var once = function () { document.removeEventListener('click', once, true); gToken(true, false).then(up, function () { setCfg({ drivePending: 1 }); }); };
+    document.addEventListener('click', once, true);
   }
-  setInterval(function () { try { driveAuto(); } catch (e) { } }, 30 * 60 * 1000);
+  // بعد كل إضافة: نجمع العمليات المتتالية في رفعة واحدة بعد دقيقة
+  var latestT = null;
+  function driveSoon() {
+    if (!driveOk()) return;
+    clearTimeout(latestT);
+    latestT = setTimeout(function () {
+      if (cfg().latestSig === sig()) return;
+      if (!isAndroid() && !(tok && Date.now() < tokExp - 60e3)) { setCfg({ drivePending: 1 }); return; }
+      driveLatest().catch(function () { });
+    }, 60000);
+  }
+  window.addEventListener('online', function () { if (driveOk() && cfg().drivePending) driveSoon(); });
 
   return {
     enabled: enabled, hasAccount: hasAccount, cfg: cfg, isOn: function () { return on; }, stateHtml: stateHtml,
     signIn: signIn, start: start, boot: boot, kick: kick, push: push, stop: stop, removeKeys: removeKeys, queueAll: queueAll,
     licSave: licSave, saveShop: function () { if (on && user && Session.shop) acc().set({ qShop: Session.shop }, { merge: true }).catch(function () { }); }, licRestore: licRestore, gErrTxt: gErrTxt, fbErr: fbErr,
-    driveUpload: driveUpload, driveList: driveList, driveRead: driveRead,
+    driveUpload: driveUpload, driveList: driveList, driveRead: driveRead, driveOnLogin: driveOnLogin, driveSoon: driveSoon,
     signOut: function () { stop(); setCfg({ email: '', uid: '', folder: '' }); Local.set('cloudS', 0); try { firebase.auth().signOut(); } catch (e) { } setState('off'); }
   };
 })();
@@ -1658,7 +1745,7 @@ function formSheet(title, fields, onSave, opts) {
       var r = get(), miss = fields.filter(function (f) { return f.req && (r[f.k] === '' || (f.num && !r[f.k])); })[0];
       if (miss) { $('#ferr', el).innerHTML = '<div class="err">يرجى إدخال: ' + miss.label + '</div>'; return; }
       busy = true; var res;
-      try { res = onSave(r, o); } catch (e) { busy = false; throw e; }
+      try { res = onSave(r, o); } catch (e) { busy = false; if (e && e.perm) { $('#ferr', el).innerHTML = '<div class="err">' + esc(e.message) + '</div>'; return; } throw e; }
       if (typeof res === 'string') { busy = false; $('#ferr', el).innerHTML = '<div class="err">' + res + '</div>'; return; }
       if (res !== false) o.close(); else setTimeout(function () { busy = false; }, 600);
     };
@@ -1733,6 +1820,10 @@ var HIDE = { on: Local.get('hideMoney', false) };
 function hm(v, cur) { return HIDE.on ? '••••••' : fmt(v, cur); }
 function toggleHide() { HIDE.on = !HIDE.on; Local.set('hideMoney', HIDE.on); render(); }
 
+// 1.2.1: رفض الصلاحية يظهر رسالة واضحة بدل خطأ صامت
+window.addEventListener('error', function (ev) { if (ev.error && ev.error.perm) { toast(ev.error.message, 4000); ev.preventDefault(); } });
+window.addEventListener('unhandledrejection', function (ev) { if (ev.reason && ev.reason.perm) { toast(ev.reason.message, 4000); ev.preventDefault(); } });
+
 ;
 /* ---- pages1.js ---- */
 /* ===== الصفحات (1): الرئيسية، المزيد، الأقساط، الاستلام، التسديدات، العملاء ===== */
@@ -1753,7 +1844,7 @@ page('home', function () {
   soon.sort(function (a, b) { return a[1].daysLeft - b[1].daysLeft; });
   var h = '';
   h += '<div class="row sp" style="margin:2px 2px 12px"><div><div class="sub">أهلاً ' + esc(Session.user.name) + ' 👋</div><div class="name">' + esc(s.shopName || (Session.shop && Session.shop.name) || APP_NAME) + '</div></div>' + (lic.ok ? '<span class="pill p-grn">' + IC('shield').replace('<svg', '<svg width="14" height="14"') + ' ' + (lic.expires ? 'الاشتراك: تبقى ' + daysWord(diffDays(dstr(lic.expires), t)) : 'نسخة مفعّلة دائمة') + '</span>' : '') + '</div>';
-  if (can('cash')) h += '<div class="grid2" style="margin-bottom:12px"><div class="box g-tea" onclick="go(\'cash\')"><button class="eye" onclick="event.stopPropagation();toggleHide()">' + IC(HIDE.on ? 'eyeoff' : 'eye') + '</button><div class="t">الخزنة اليومية</div><div class="v">' + hm(dailyBox()) + '</div></div><div class="box g-nav" onclick="boxBreakdown()"><div class="t">الخزنة العامة</div><div class="v">' + hm(generalBox()) + '</div></div></div>';
+  if (can('see.daily') || can('see.box')) h += '<div class="grid2" style="margin-bottom:12px">' + (can('see.daily') ? '<div class="box g-tea" onclick="if(can(\'cash\'))go(\'cash\')"><button class="eye" onclick="event.stopPropagation();toggleHide()">' + IC(HIDE.on ? 'eyeoff' : 'eye') + '</button><div class="t">الخزنة اليومية</div><div class="v">' + hm(dailyBox()) + '</div></div>' : '') + (can('see.box') ? '<div class="box g-nav" onclick="boxBreakdown()"><div class="t">الخزنة العامة</div><div class="v">' + hm(generalBox()) + '</div></div>' : '') + '</div>';
   h += '<div class="sec">اختصارات سريعة</div><div class="card" style="padding:14px 6px"><div class="apps">' +
     app('newInvoice', 'قسط جديد', 'plus', 'g-org', 0, 'newInvoice') + app('quickReceive', 'استلام قسط', 'cash', 'g-grn', 0, 'receive') + app('due', 'المتأخرون', 'late', 'g-red', lateN, 'due') + app('free', 'الديون الحرة', 'dollar', 'g-pur', 0, 'free') +
     app('books', 'دفتر الديون', 'book', 'g-brn', 0, 'books') + app('expenses', 'المصاريف', 'wallet', 'g-pnk', 0, 'expenses') + app('store', 'المخزن', 'box', 'g-blu', 0, 'store') + app('reports', 'التقارير', 'chart', 'g-ind', 0, 'reports') + app('customers', 'العملاء', 'users', 'g-tea', 0, 'customers') + app('payments', 'التسديدات', 'cart', 'g-cyn', 0, 'payments') + '</div></div>';
@@ -1787,7 +1878,7 @@ var MORE = [
   ['القسم الرئيسي', [['newInvoice', 'قسط جديد', 'plus', 'g-org', 'newInvoice'], ['openings', 'أقساط سابقة (ترحيل)', 'hist', 'g-cyn', 'newInvoice'], ['due', 'المتأخرون والمستحقون', 'late', 'g-red', 'due'], ['messages', 'رسائل واتساب', 'wa', 'g-grn', 'due'], ['schedule', 'أقساط اليوم', 'cal', 'g-ind', 'invoices'], ['calc', 'حاسبة الأقساط', 'calc', 'g-cyn', 'invoices']]],
   ['الأموال', [['cash', 'الخزنة والصندوق', 'cash', 'g-tea', 'cash'], ['capital', 'رأس المال والأرباح', 'coins', 'g-ylw g-org', 'capital'], ['free', 'الديون الحرة', 'dollar', 'g-pur', 'free'], ['books', 'دفاتر الديون', 'book', 'g-brn', 'books'], ['expenses', 'المصاريف', 'wallet', 'g-pnk', 'expenses'], ['stagnant', 'الديون الراكدة', 'sleep', 'g-gry', 'due']]],
   ['المخزن والوصولات', [['store', 'المخزن والمواد', 'box', 'g-blu', 'store'], ['purchases', 'المشتريات', 'bag', 'g-cyn', 'store'], ['suppliers', 'المورّدون وديونهم', 'users', 'g-brn', 'store'], ['trust', 'وصولات الأمانة', 'hand', 'g-lim', 'receipts'], ['warranty', 'وصولات الضمان', 'shield', 'g-ind', 'receipts']]],
-  ['الإدارة', [['reports', 'التقارير والطباعة', 'chart', 'g-ind', 'reports'], ['blocked', 'الحسابات المحظورة', 'lock', 'g-red', 'customers'], ['deleted', 'المحذوفات', 'archive', 'g-gry', 'delete'], ['employees', 'الموظفون والصلاحيات', 'userp', 'g-nav', 'owner'], ['logs', 'سجل النشاط', 'clock', 'g-brn', 'owner'], ['safety', 'سلامة البيانات', 'shield', 'g-grn', 'owner'], ['settings', 'الإعدادات', 'gear', 'g-gry', 'owner'], ['sync', CLOUD_APP ? 'الحساب والنسخ الاحتياطي' : 'النسخ الاحتياطي', CLOUD_APP ? 'sync' : 'archive', 'g-blu', ''], ['about', 'حول البرنامج', 'info', 'g-org', '']]]
+  ['الإدارة', [['reports', 'التقارير والطباعة', 'chart', 'g-ind', 'reports'], ['blocked', 'الحسابات المحظورة', 'lock', 'g-red', 'customers'], ['deleted', 'المحذوفات', 'archive', 'g-gry', 'delete'], ['logs', 'سجل النشاط', 'clock', 'g-brn', 'owner'], ['safety', 'سلامة البيانات', 'shield', 'g-grn', 'owner'], ['settings', 'الإعدادات', 'gear', 'g-gry', 'owner'], ['sync', CLOUD_APP ? 'الحساب والنسخ الاحتياطي' : 'النسخ الاحتياطي', CLOUD_APP ? 'sync' : 'archive', 'g-blu', ''], ['about', 'حول البرنامج', 'info', 'g-org', '']]]
 ];
 page('more', function () {
   var lateN = 0; DB.list('invoices').forEach(function (i) { if (!i.closed && invState(i).status === 'late') lateN++; });
@@ -2069,7 +2160,7 @@ var PayF = { q: '', r: 'today', from: '', to: '' };
 function payCard(p) {
   var i = DB.get('invoices', p.invoiceId) || (DB.rows.invoices || {})[p.invoiceId] || {};
   return '<div class="card tap" onclick="payMenu(\'' + p.id + '\')"><div class="row sp"><div class="grow"><div class="name ell">' + esc(custName(p.customerId)) + '</div><div class="sub ell">' + esc(invTitle(i)) + ' · وصل ' + (p.no || '') + '</div></div><span class="money" style="color:var(--grn);font-size:1.1em">' + fmt(p.amount) + '</span></div>' +
-    '<div class="kv"><span>تاريخ الدفع</span><span>' + dshow(p.date) + ' ' + (p.time || '') + '</span>' + (can('reports') ? '<span>ربح الدفعة</span><span class="money">' + fmt(p.profit) + ' (' + (p.rate || 0) + '%)</span><span>رأس مال الدفعة</span><span class="money">' + fmt(p.capital) + '</span>' : '') + (p.discount ? '<span>الخصم</span><span class="money">' + fmt(p.discount) + (p.discNote ? ' — ' + esc(p.discNote) : '') + '</span>' : '') + (p.note ? '<span>الملاحظات</span><span>' + esc(p.note) + '</span>' : '') + (p.userName ? '<span>المستلم</span><span>' + esc(p.userName) + '</span>' : '') + '</div></div>';
+    '<div class="kv"><span>تاريخ الدفع</span><span>' + dshow(p.date) + ' ' + (p.time || '') + '</span>' + (can('see.profit') ? '<span>ربح الدفعة</span><span class="money">' + fmt(p.profit) + ' (' + (p.rate || 0) + '%)</span><span>رأس مال الدفعة</span><span class="money">' + fmt(p.capital) + '</span>' : '') + (p.discount ? '<span>الخصم</span><span class="money">' + fmt(p.discount) + (p.discNote ? ' — ' + esc(p.discNote) : '') + '</span>' : '') + (p.note ? '<span>الملاحظات</span><span>' + esc(p.note) + '</span>' : '') + (p.userName ? '<span>المستلم</span><span>' + esc(p.userName) + '</span>' : '') + '</div></div>';
 }
 function payMenu(id) {
   var p = DB.get('payments', id); if (!p) return;
@@ -2100,7 +2191,7 @@ page('payments', function () {
         list.sort(function (a, b) { return (b.date + (b.time || '')).localeCompare(a.date + (a.time || '')); });
         list.forEach(function (p) { sum += num(p.amount); pr += num(p.profit); cap += num(p.capital); disc += num(p.discount); });
         $('#payList').innerHTML = (list.length ? '<div class="cards2">' + list.slice(0, 300).map(payCard).join('') + '</div>' : empty('cart', 'لا توجد تسديدات في هذه الفترة')) +
-          '<div class="sumbar"><span class="pill p-grn">المجموع ' + hm(sum) + '</span>' + (can('reports') ? '<span class="pill p-pur">الأرباح ' + hm(pr) + '</span><span class="pill p-blu">رأس المال ' + hm(cap) + '</span>' : '') + (disc ? '<span class="pill p-ylw">الخصومات ' + hm(disc) + '</span>' : '') + '<span class="pill p-gry">العدد ' + list.length + '</span></div>';
+          '<div class="sumbar"><span class="pill p-grn">المجموع ' + hm(sum) + '</span>' + (can('see.profit') ? '<span class="pill p-pur">الأرباح ' + hm(pr) + '</span><span class="pill p-blu">رأس المال ' + hm(cap) + '</span>' : '') + (disc ? '<span class="pill p-ylw">الخصومات ' + hm(disc) + '</span>' : '') + '<span class="pill p-gry">العدد ' + list.length + '</span></div>';
       };
       $('#payQ').oninput = function () { PayF.q = this.value.trim(); draw(); };
       onChips(root, 'payR', function (v) { PayF.r = v; $('#payC').classList.toggle('hidden', v !== 'custom'); draw(); });
@@ -2230,6 +2321,7 @@ page('blocked', function () { CuF.f = 'blocked'; Router.stack[Router.stack.lengt
 
 /* ---------------- واتساب ---------------- */
 function sendWA(phone, text) {
+  if (Session.user && $('#auth').classList.contains('hidden') && !can('wa')) return toast('ليست لديك صلاحية: إرسال رسائل واتساب — راجع المالك', 3500);
   var p = waPhone(phone);
   Native.open('https://wa.me/' + p + (text ? '?text=' + encodeURIComponent(text) : ''));
 }
@@ -2399,12 +2491,12 @@ page('cash', function () {
   var F = cashFlows(CashD, CashD).sort(function (a, b) { return b.amt - a.amt; }), inn = 0, out = 0;
   F.forEach(function (f) { if (f.amt > 0) inn += f.amt; else out -= f.amt; });
   var prof = DB.list('payments').filter(function (p) { return p.date === CashD; }).reduce(function (a, p) { return a + num(p.profit); }, 0) + DB.list('invoices').filter(function (i) { return i.date === CashD; }).reduce(function (a, i) { return a + downProfit(i); }, 0);
-  var h = '<div class="grid2" style="margin-bottom:10px"><div class="box g-tea"><button class="eye" onclick="toggleHide()">' + IC(HIDE.on ? 'eyeoff' : 'eye') + '</button><div class="t">الخزنة اليومية</div><div class="v">' + hm(inn - out) + '</div></div><div class="box g-nav" onclick="boxBreakdown()" style="cursor:pointer"><div class="t">الخزنة العامة</div><div class="v">' + hm(generalBox()) + '</div></div></div>' +
+  var h = '<div class="grid2" style="margin-bottom:10px"><div class="box g-tea"><button class="eye" onclick="toggleHide()">' + IC(HIDE.on ? 'eyeoff' : 'eye') + '</button><div class="t">الخزنة اليومية</div><div class="v">' + hm(inn - out) + '</div></div>' + (can('see.box') ? '<div class="box g-nav" onclick="boxBreakdown()" style="cursor:pointer"><div class="t">الخزنة العامة</div><div class="v">' + hm(generalBox()) + '</div></div>' : '') + '</div>' +
     '<div class="field"><label>اليوم</label><input class="inp" type="date" id="cashD" value="' + CashD + '"></div>' +
-    '<div class="grid3" style="margin-bottom:12px"><div class="card" style="margin:0"><div class="sub">الوارد</div><div class="money" style="color:var(--grn)">' + hm(inn) + '</div></div><div class="card" style="margin:0"><div class="sub">الصادر</div><div class="money" style="color:var(--red)">' + hm(out) + '</div></div><div class="card" style="margin:0"><div class="sub">ربح اليوم</div><div class="money" style="color:var(--pur)">' + hm(prof) + '</div></div></div>' +
+    '<div class="grid3" style="margin-bottom:12px"><div class="card" style="margin:0"><div class="sub">الوارد</div><div class="money" style="color:var(--grn)">' + hm(inn) + '</div></div><div class="card" style="margin:0"><div class="sub">الصادر</div><div class="money" style="color:var(--red)">' + hm(out) + '</div></div>' + (can('see.profit') ? '<div class="card" style="margin:0"><div class="sub">ربح اليوم</div><div class="money" style="color:var(--pur)">' + hm(prof) + '</div></div>' : '') + '</div>' +
     '<div class="btns" style="margin-bottom:10px"><button class="btn sm" onclick="cashMove(\'in\')">' + IC('down') + ' إيداع</button><button class="btn sm red" onclick="cashMove(\'out\')">' + IC('up') + ' سحب</button><button class="btn sm lite" onclick="go(\'capital\')">' + IC('coins') + ' رأس المال</button></div>' +
     '<div class="btns" style="margin-bottom:10px"><button class="btn sm lite" onclick="openingCash()">' + IC('hist') + ' رصيد افتتاحي</button>' + (can('store') ? '<button class="btn sm lite" onclick="go(\'suppliers\')">' + IC('users') + ' تسديد مورّد</button>' : '') + '</div>' +
-    (generalBox() < 0 ? '<div class="warn" style="margin-bottom:10px;cursor:pointer" onclick="boxBreakdown()">الصندوق العام سالب (' + fmt(generalBox()) + '): صُرف أكثر مما دخل. إذا كان في الدرج نقود قبل استعمال البرنامج سجّلها من «رصيد افتتاحي» أو «رأس المال». <u>اضغط لرؤية التفصيل</u></div>' : '') +
+    (can('see.box') && generalBox() < 0 ? '<div class="warn" style="margin-bottom:10px;cursor:pointer" onclick="boxBreakdown()">الصندوق العام سالب (' + fmt(generalBox()) + '): صُرف أكثر مما دخل. إذا كان في الدرج نقود قبل استعمال البرنامج سجّلها من «رصيد افتتاحي» أو «رأس المال». <u>اضغط لرؤية التفصيل</u></div>' : '') +
     '<div class="sec">الصادر والوارد</div>' + (F.length ? '<div class="list">' + F.map(function (f) { return '<div class="li" style="cursor:default">' + ico(f.amt > 0 ? 'down' : 'up', f.amt > 0 ? 'g-grn' : 'g-red', 'xs') + '<div class="grow"><b class="ell">' + esc(f.label) + '</b></div><span class="money" style="color:' + (f.amt > 0 ? 'var(--grn)' : 'var(--red)') + '">' + hm(f.amt) + '</span></div>'; }).join('') + '</div>' : empty('cash', 'لا توجد حركات في هذا اليوم'));
   return { title: 'الخزنة والصندوق', html: h, ready: function () { $('#cashD').onchange = function () { CashD = this.value || today(); render(); }; } };
 });
@@ -2651,6 +2743,7 @@ function supStmtM(sid) {
 /* ===== 1.2.0: تفصيل الخزنة العامة — من أين جاء الرقم ===== */
 var BOXK = { down: 'المقدّمات', pay: 'الأقساط المستلمة', free: 'الديون الحرة', book: 'دفتر الديون', exp: 'المصروفات', buy: 'المشتريات النقدية', sup: 'تسديد المورّدين', cap: 'رأس المال', man: 'الإيداع والسحب والرصيد الافتتاحي', trust: 'وصولات الأمانة' };
 function boxBreakdown() {
+  if (!can('see.box')) return toast('ليست لديك صلاحية: رؤية الخزنة العامة');
   var F = cashFlows(), by = {}, tin = 0, tout = 0;
   F.forEach(function (f) { var k = by[f.kind] || (by[f.kind] = { i: 0, o: 0, n: 0 }); if (f.amt >= 0) { k.i += f.amt; tin += f.amt; } else { k.o -= f.amt; tout -= f.amt; } k.n++; });
   var rows = Object.keys(BOXK).filter(function (k) { return by[k]; }).map(function (k) {
@@ -2703,18 +2796,49 @@ page('reports', function () {
 });
 
 /* ---------------- الموظفون والصلاحيات ---------------- */
-var PERMS = [['invoices', 'الأقساط (عرض)'], ['newInvoice', 'إضافة/تعديل الأقساط'], ['receive', 'استلام الأقساط'], ['payments', 'التسديدات'], ['customers', 'الحسابات (العملاء)'], ['due', 'المتأخرون والرسائل'], ['free', 'الديون الحرة'], ['books', 'دفاتر الديون'], ['cash', 'الخزنة والصندوق'], ['capital', 'رأس المال'], ['store', 'المخزن والمشتريات'], ['expenses', 'المصاريف'], ['receipts', 'الوصولات'], ['reports', 'التقارير والأرباح'], ['delete', 'الحذف والمحذوفات']];
+/* ===== 1.2.1: الموظفون والصلاحيات المفصّلة (في الإعدادات) ===== */
+var PERMG = [
+  ['العملاء', 'users', 'g-tea', [['customers', 'عرض العملاء'], ['cust.add', 'إضافة عميل'], ['cust.edit', 'تعديل عميل وحظره'], ['cust.del', 'حذف عميل']]],
+  ['الأقساط', 'inst', 'g-org', [['invoices', 'عرض الأقساط'], ['newInvoice', 'قسط جديد'], ['inv.edit', 'تعديل قسط (السعر، التمديد، إضافة مادة)'], ['inv.del', 'حذف قسط'], ['see.cost', 'رؤية سعر الكلفة']]],
+  ['الاستلام والتسديدات', 'cash', 'g-grn', [['receive', 'استلام قسط'], ['pay.disc', 'خصم عند الاستلام'], ['pay.backdate', 'دفعة بتاريخ سابق'], ['payments', 'عرض التسديدات'], ['pay.edit', 'تعديل دفعة'], ['pay.del', 'حذف دفعة']]],
+  ['الديون الحرة والدفاتر', 'dollar', 'g-pur', [['free', 'عرض الديون الحرة'], ['books', 'عرض دفاتر الديون'], ['debt.add', 'إضافة دين وتسديد'], ['debt.edit', 'تعديل دين'], ['debt.del', 'حذف دين']]],
+  ['المتأخرون والرسائل', 'late', 'g-red', [['due', 'المتأخرون والمستحقون'], ['wa', 'إرسال رسائل واتساب']]],
+  ['الصندوق', 'wallet', 'g-tea', [['see.daily', 'رؤية الخزنة اليومية'], ['see.box', 'رؤية الخزنة العامة'], ['cash', 'نافذة الصندوق'], ['cash.in', 'إيداع ورصيد افتتاحي'], ['cash.out', 'سحب من الصندوق'], ['cash.edit', 'تعديل حركة'], ['cash.del', 'حذف حركة']]],
+  ['رأس المال والأرباح', 'coins', 'g-ind', [['capital', 'رأس المال (عرض وتعزيز وسحب)'], ['see.profit', 'رؤية الأرباح']]],
+  ['المخزن والمشتريات', 'box', 'g-blu', [['store', 'عرض المخزن والمشتريات والمورّدين'], ['store.add', 'إضافة مادة وشراء'], ['store.edit', 'تعديل مادة أو شراء'], ['store.del', 'حذف مادة أو شراء'], ['sup.pay', 'تسديد المورّدين']]],
+  ['المصاريف والوصولات', 'receipt', 'g-brn', [['expenses', 'عرض المصاريف'], ['exp.add', 'إضافة مصروف'], ['exp.edit', 'تعديل مصروف'], ['exp.del', 'حذف مصروف'], ['receipts', 'عرض الوصولات'], ['rcpt.add', 'إضافة وصل أمانة/ضمان'], ['rcpt.del', 'حذف وصل']]],
+  ['الطباعة والتقارير', 'print', 'g-nav', [['print', 'طباعة الوصولات والكشوف'], ['reports', 'التقارير'], ['export', 'تصدير إكسل']]],
+  ['الإدارة', 'shield', 'g-gry', [['delete', 'المحذوفات والاسترجاع'], ['backup', 'أخذ نسخة احتياطية خارجية']]]
+];
+PERMG.forEach(function (g) { g[3].forEach(function (p) { PERM_NAMES[p[0]] = p[1]; }); });
+var PERM_TPL = {
+  cashier: { name: 'كاشير', perms: ['customers', 'invoices', 'receive', 'payments', 'due', 'wa', 'print', 'see.daily', 'free', 'debt.add'] },
+  accountant: { name: 'محاسب', perms: null }   // كل شيء ما عدا الحذف ورأس المال
+};
+function tplPerms(k) {
+  var all = []; PERMG.forEach(function (g) { g[3].forEach(function (p) { all.push(p[0]); }); });
+  if (k === 'accountant') return all.filter(function (p) { return !/\.del$/.test(p) && p !== 'delete' && p !== 'capital'; });
+  return PERM_TPL[k].perms.slice();
+}
+function permCount(u) { var o = permsOf(u); return Object.keys(o).filter(function (k) { return o[k]; }).length; }
 page('employees', function () {
   if (!isOwner()) return noPerm();
   var us = DB.list('users');
-  var h = '<div class="list">' + us.map(function (u) { return '<div class="li" onclick="editUser(\'' + u.id + '\')">' + ico(u.role === 'owner' ? 'star' : 'user', u.disabled ? 'g-gry' : u.role === 'owner' ? 'g-org' : 'g-nav', 's') + '<div class="grow"><b>' + esc(u.name) + '</b><span class="sub">' + esc(u.user) + ' · ' + (u.role === 'owner' ? 'المالك (كل الصلاحيات)' : Object.keys(u.perms || {}).filter(function (k) { return u.perms[k]; }).length + ' صلاحية') + (u.disabled ? ' · موقوف' : '') + '</span></div><span class="chev">‹</span></div>'; }).join('') + '</div>' +
-    '<div class="sub" style="margin:4px">يدخل الموظف على هذا الجهاز باسم المستخدم وكلمة المرور الخاصة به، ويرى فقط ما تسمح به صلاحياته.</div>';
+  var h = '<div class="list">' + us.map(function (u) { return '<div class="li" onclick="editUser(\'' + u.id + '\')">' + ico(u.role === 'owner' ? 'star' : 'user', u.disabled ? 'g-gry' : u.role === 'owner' ? 'g-org' : 'g-nav', 's') + '<div class="grow"><b>' + esc(u.name) + '</b><span class="sub">' + esc(u.user) + ' · ' + (u.role === 'owner' ? 'المالك (كل الصلاحيات)' : (u.tpl && PERM_TPL[u.tpl] ? PERM_TPL[u.tpl].name + ' · ' : '') + permCount(u) + ' صلاحية') + (u.disabled ? ' · موقوف' : '') + '</span></div><span class="chev">‹</span></div>'; }).join('') + '</div>' +
+    '<div class="sub" style="margin:6px 4px;line-height:1.8">يدخل الموظف باسم المستخدم وكلمة المرور الخاصة به على أي هاتف مربوط بحساب المحل، ويرى ويفعل فقط ما تسمح به صلاحياته. الصلاحيات تُفحص عند الحفظ نفسه.</div>' +
+    '<div class="list"><div class="li" onclick="go(\'logs\')">' + ico('clock', 'g-brn', 'xs') + '<div class="grow"><b>حركات الموظفين</b><span class="sub">كل ما سجّله كل موظف بالتاريخ والمبلغ</span></div><span class="chev">‹</span></div></div>';
   return { title: 'الموظفون والصلاحيات', html: h, fab: function () { editUser(); } };
 });
 function editUser(id) {
-  var u = id ? DB.get('users', id) : { role: 'emp', perms: { invoices: 1, receive: 1, payments: 1, customers: 1, due: 1 } };
-  var owner = u.role === 'owner';
-  var permsHtml = owner ? '<div class="ok">المالك يملك كل الصلاحيات</div>' : '<div class="sec" style="margin-top:4px">الصلاحيات</div><div class="list">' + PERMS.map(function (p) { return '<div class="li" style="cursor:default"><div class="grow"><b>' + p[1] + '</b></div><label class="switch"><input type="checkbox" data-p="' + p[0] + '"' + (u.perms && u.perms[p[0]] ? ' checked' : '') + '><span></span></label></div>'; }).join('') + '</div>';
+  var u = id ? DB.get('users', id) : { role: 'emp', pv: 2, tpl: 'cashier', perms: {} };
+  if (!id) tplPerms('cashier').forEach(function (p) { u.perms[p] = 1; });
+  var owner = u.role === 'owner', cur = permsOf(u);
+  var permsHtml = owner ? '<div class="ok">المالك يملك كل الصلاحيات</div>' :
+    '<div class="sec" style="margin-top:4px">الصلاحيات</div><div class="field"><label>قالب جاهز (ثم عدّل ما تريد)</label><div class="seg" id="tplSeg"><button data-t="cashier">كاشير</button><button data-t="accountant">محاسب</button><button data-t="none">بدون</button></div></div>' +
+    PERMG.map(function (g, gi) {
+      return '<div class="sec" style="display:flex;align-items:center;gap:8px">' + ico(g[1], g[2], 'xs') + '<span style="flex:1">' + g[0] + '</span><a class="lnk" style="margin:0;font-size:.85em" data-ga="' + gi + '">الكل</a></div><div class="list">' +
+        g[3].map(function (p) { return '<div class="li" style="cursor:default"><div class="grow"><b style="font-weight:600">' + p[1] + '</b></div><label class="switch"><input type="checkbox" data-p="' + p[0] + '" data-g="' + gi + '"' + (cur[p[0]] ? ' checked' : '') + '><span></span></label></div>'; }).join('') + '</div>';
+    }).join('') + '<div class="sub" style="margin:8px 4px">للمالك وحده دائماً: الإعدادات، الموظفون، تصفير البيانات، تبديل حساب Google، الاسترجاع.</div>';
   formSheet(id ? 'تعديل المستخدم' : 'موظف جديد', [
     { k: 'name', label: 'اسم الموظف', val: u.name, req: true }, { k: 'user', label: 'اسم المستخدم (بالإنكليزي أو العربي)', val: u.user, req: true },
     { k: 'pass', label: id ? 'كلمة مرور جديدة (اتركها فارغة للإبقاء)' : 'كلمة المرور', type: 'password', req: !id },
@@ -2726,9 +2850,17 @@ function editUser(id) {
     if (r.pass && r.pass.length < 4) return 'كلمة المرور 4 أحرف على الأقل';
     var rec = Object.assign({}, u, { name: r.name, user: r.user, disabled: owner ? false : r.disabled });
     if (r.pass || rec.user !== u.user) { if (!r.pass) return 'عند تغيير اسم المستخدم اكتب كلمة مرور جديدة'; rec.hash = passHash(Session.shop.id, rec.user, r.pass); }
-    if (!owner) { rec.perms = {}; $$('[data-p]', o.el).forEach(function (c) { if (c.checked) rec.perms[c.dataset.p] = 1; }); }
-    DB.save('users', rec); log((id ? 'تعديل' : 'إضافة') + ' مستخدم ' + rec.name); toast('تم الحفظ');
-  }, id && !owner ? { del: function (o) { o.close(); confirmBox('حذف المستخدم؟', 'حذف', true).then(function (y) { if (y) DB.remove('users', id); }); } } : {});
+    if (!owner) { rec.perms = {}; rec.pv = 2; $$('[data-p]', o.el).forEach(function (c) { if (c.checked) rec.perms[c.dataset.p] = 1; }); rec.tpl = o.el._tpl || u.tpl || ''; }
+    DB.save('users', rec); log((id ? 'تعديل' : 'إضافة') + ' مستخدم ' + rec.name + (owner ? '' : ' (' + Object.keys(rec.perms).length + ' صلاحية)')); toast('تم الحفظ');
+  }, Object.assign(id && !owner ? { del: function (o) { o.close(); confirmBox('حذف المستخدم؟', 'حذف', true).then(function (y) { if (y) DB.remove('users', id); }); } } : {}, {
+    ready: function (el) {
+      var mark = function (t) { $$('#tplSeg button', el).forEach(function (b) { b.classList.toggle('on', b.dataset.t === t); }); };
+      mark(u.tpl || '');
+      $$('#tplSeg button', el).forEach(function (b) { b.onclick = function () { var t = b.dataset.t, set = t === 'none' ? [] : tplPerms(t); $$('[data-p]', el).forEach(function (c) { c.checked = set.indexOf(c.dataset.p) >= 0; }); el._tpl = t === 'none' ? '' : t; mark(t); }; });
+      $$('[data-ga]', el).forEach(function (a) { a.onclick = function () { var cs = $$('[data-g="' + a.dataset.ga + '"]', el), on = cs.some(function (c) { return !c.checked; }); cs.forEach(function (c) { c.checked = on; }); el._tpl = ''; mark(''); }; });
+      $$('[data-p]', el).forEach(function (c) { c.addEventListener('change', function () { el._tpl = ''; mark(''); }); });
+    }
+  }));
 }
 /* ---------------- المحذوفات ---------------- */
 page('deleted', function (tbl) {
@@ -2765,7 +2897,8 @@ page('settings', function () {
   if (!isOwner()) return noPerm();
   var s = S(), pr = Local.get('printer', { type: 'none', paper: 58, addr: '', name: '' });
   var R = [['oneAday', 'منع استلام أكثر من دفعة لنفس الزبون في نفس اليوم', 'يمنع تكرار الاستلام بالخطأ'], ['allowNegStock', 'السماح بالبيع بدون رصيد في المخزن', 'عند الإطفاء: لا تُباع مادة رصيدها صفر'], ['noDupInvoice', 'منع الأقساط المكررة لنفس العميل', 'لا يُضاف قسط جديد لعميل لديه قسط مفتوح'], ['noOldDates', 'منع استلام مبالغ بتواريخ قديمة', 'لا يُقبل تاريخ قبل اليوم'], ['noZero', 'منع استلام مبلغ بقيمة صفر', ''], ['confirmDelete', 'تأكيد قبل الحذف', '']];
-  var h = '<div class="sec">معلومات المحل (تظهر في الوصولات)</div><div class="card">' + fld('shopName', 'اسم المحل', s.shopName) + fld('shopPhone', 'هاتف المحل', s.shopPhone) + fld('shopAddress', 'العنوان', s.shopAddress) + fld('receiptNote', 'عبارة أسفل الوصل', s.receiptNote) + '</div>' +
+  var h = '<div class="list" style="margin-bottom:12px"><div class="li" onclick="go(\'employees\')">' + ico('userp', 'g-nav', 'xs') + '<div class="grow"><b>الموظفون والصلاحيات</b><span class="sub">' + DB.list('users').length + ' مستخدم — كاشير، محاسب، أو صلاحيات مخصّصة</span></div><span class="chev">‹</span></div></div>' +
+    '<div class="sec">معلومات المحل (تظهر في الوصولات)</div><div class="card">' + fld('shopName', 'اسم المحل', s.shopName) + fld('shopPhone', 'هاتف المحل', s.shopPhone) + fld('shopAddress', 'العنوان', s.shopAddress) + fld('receiptNote', 'عبارة أسفل الوصل', s.receiptNote) + '</div>' +
     '<div class="sec">الإعدادات العامة</div><div class="list">' + R.map(function (r) { return '<div class="li" style="cursor:default"><div class="grow"><b>' + r[1] + '</b>' + (r[2] ? '<span class="sub">' + r[2] + '</span>' : '') + '</div><label class="switch"><input type="checkbox" data-rule="' + r[0] + '"' + (s.rules[r[0]] ? ' checked' : '') + '><span></span></label></div>'; }).join('') + '</div>' +
     '<div class="card"><div class="inrow">' + fld('graceDays', 'أيام السماح قبل اعتبار القسط متأخراً', s.graceDays, 1) + fld('stagnantDays', 'مدة الدين الراكد (يوم)', s.stagnantDays, 1) + '</div></div>' +
     '<div class="sec">نصوص رسائل واتساب</div><div class="card"><div class="sub" style="margin-bottom:8px">المتغيرات: {الاسم} {المبلغ} {التاريخ} {المتأخر} {الأيام} {المتبقي} {المادة} {المحل}</div>' + fld('tplDue', 'رسالة التذكير بالقسط', s.tplDue, 0, 1) + fld('tplLate', 'رسالة المتأخرين', s.tplLate, 0, 1) + fld('tplPaid', 'رسالة تأكيد الدفع', s.tplPaid, 0, 1) + fld('tplDebt', 'رسالة رصيد الدين', s.tplDebt, 0, 1) + '</div>' +
@@ -3033,6 +3166,7 @@ function saveTextFile(name, txt, mime) {
 
 /* ---------------- النسخ الاحتياطي ---------------- */
 function exportBackup() {
+  if (!can('backup')) return toast('ليست لديك صلاحية: النسخة الاحتياطية الخارجية');
   var b = BK.make('manual'), name = 'qestak-backup-' + today() + '.dqb';
   saveTextFile(name, b.text, 'application/octet-stream');
   log('تصدير نسخة احتياطية (' + b.count + ' سجل)'); Local.set('lastBackup', Date.now());
@@ -3074,8 +3208,8 @@ function cloudBox() {
   if (!c.email) return '<div class="sec">حساب المحل على السحابة</div><div class="card"><div class="sub" style="line-height:1.8;margin-bottom:10px">ادخل بحساب Google حتى تعمل كل هواتف المحل على نفس البيانات، وتُنسخ البيانات تلقائياً إلى Google Drive.</div><button class="btn" id="clIn">' + GICON + 'الدخول بحساب Google</button></div>';
   return '<div class="sec">حساب المحل على السحابة</div><div class="card"><div class="kv" style="margin:0"><span>الحساب</span><span class="num" style="direction:ltr">' + esc(c.email) + '</span><span>الحالة</span><span id="cloudSt">' + Cloud.stateHtml() + '</span><span>آخر مزامنة</span><span>' + (c.last ? fmtDT(c.last) : '—') + '</span></div>' +
     '<div class="btns" style="margin-top:10px"><button class="btn lite" id="clSync">' + IC('sync') + ' مزامنة الآن</button>' + (isOwner() ? '<button class="btn lite" id="clSw">تبديل الحساب</button>' : '') + '</div></div>' +
-    '<div class="sec">Google Drive</div><div class="card"><div class="kv" style="margin:0"><span>آخر نسخة في Drive</span><span>' + (c.driveAt ? fmtDT(c.driveAt) : 'لم تُرفع بعد') + '</span><span>المجلد</span><span>«دقّة قسطك»</span></div>' + (c.driveErr ? '<div class="err" style="margin-top:8px">' + esc(c.driveErr) + '</div>' : '') +
-    '<div class="sub" style="margin:8px 0">تُرفع نسخة تلقائياً مرة كل يوم، ويُحتفظ بآخر 40 نسخة.</div><div class="btns"><button class="btn" id="gdUp">' + IC('export') + ' رفع نسخة الآن</button>' + (isOwner() ? '<button class="btn lite" id="gdRs">' + IC('import') + ' استرجاع من Drive</button>' : '') + '</div></div>';
+    '<div class="sec">Google Drive</div><div class="card"><div class="kv" style="margin:0"><span>آخر نسخة في Drive</span><span>' + (c.driveAt ? fmtDT(c.driveAt) + (c.driveLast ? ' (' + c.driveLast + ')' : '') : 'لم تُرفع بعد') + '</span><span>المجلد</span><span>«دقّة قسطك»</span>' + (c.drivePending ? '<span>بانتظار الرفع</span><span>نعم — تُرفع عند الدخول القادم</span>' : '') + '</div>' + (c.driveErr ? '<div class="err" style="margin-top:8px">' + esc(c.driveErr) + '</div>' : '') +
+    '<div class="sub" style="margin:8px 0;line-height:1.8">تُرفع نسخة تلقائياً عند كل دخول، وتُحدَّث «آخر نسخة» بعد كل إضافة. النسخ الأقدم من 5 أيام تُحذف تلقائياً.</div><div class="btns"><button class="btn" id="gdUp">' + IC('export') + ' رفع نسخة الآن</button>' + (isOwner() ? '<button class="btn lite" id="gdRs">' + IC('import') + ' استرجاع من Drive</button>' : '') + '</div></div>';
 }
 function cloudBoxReady() {
   if ($('#clIn')) $('#clIn').onclick = function () { showGoogle(false); };
@@ -3085,7 +3219,7 @@ function cloudBoxReady() {
   if ($('#gdRs')) $('#gdRs').onclick = function () {
     Cloud.driveList(true).then(function (l) {
       if (!l.length) return toast('لا توجد نسخ في Google Drive');
-      sheet('استرجاع من Google Drive', '<div class="list">' + l.slice(0, 40).map(function (f) { return '<div class="li" data-gf="' + esc(f.id) + '">' + ico('archive', 'g-blu', 'xs') + '<div class="grow"><b>' + fmtDT(f.createdTime) + '</b><span class="sub">' + esc(f.description || f.name) + '</span></div></div>'; }).join('') + '</div>', function (el, o) {
+      sheet('استرجاع من Google Drive', '<div class="list">' + l.slice(0, 40).map(function (f) { return '<div class="li" data-gf="' + esc(f.id) + '">' + ico('archive', 'g-blu', 'xs') + '<div class="grow"><b>' + fmtDT(f.createdTime) + '</b><span class="sub">' + (f.name === 'qestak-latest.dqb' ? '<b style="color:var(--grn)">آخر نسخة</b> · ' + fmtDT(f.modifiedTime) + ' · ' : '') + esc(f.description || f.name) + '</span></div></div>'; }).join('') + '</div>', function (el, o) {
         $$('[data-gf]', el).forEach(function (x) { x.onclick = function () { o.close(); driveRestore(x.dataset.gf); }; });
       });
     }, function (e) { toast(Cloud.gErrTxt(e), 4000); });
@@ -3123,7 +3257,7 @@ function resetData() {
       }).then(function () {
         var keys = [];
         TABLES.forEach(function (t) { if (KEEP_ALWAYS[t] || (kind === 'tx' && KEEP_MASTER[t])) return; for (var id in (DB.rows[t] || {})) keys.push([t, id]); });
-        keys.forEach(function (k) { delete DB.rows[k[0]][k[1]]; });
+        keys.forEach(function (k) { delete DB.rows[k[0]][k[1]]; delete DB._snap[k[0] + '|' + k[1]]; });
         var ks = keys.map(function (k) { return k[0] + '|' + k[1]; });
         return IDB.delMany('rows', ks).then(function () { return CLOUD_APP && Cloud.hasAccount() ? Cloud.removeKeys(ks) : 0; }).then(function () { return keys.length; });
       }).then(function (n) {
@@ -3159,17 +3293,19 @@ page('safety', function () {
 });
 
 /* سجل النشاط مع تفاصيل التعديلات (قبل/بعد) */
-var FLD = { amount: 'المبلغ', total: 'المبلغ الكلي', price: 'السعر', rate: 'النسبة', down: 'المقدمة', count: 'عدد الأقساط', freq: 'نوع القسط', date: 'التاريخ', firstDue: 'أول قسط', name: 'الاسم', phone: 'الهاتف', address: 'العنوان', guarantor: 'الكفيل', guarantorPhone: 'هاتف الكفيل', note: 'ملاحظات', discount: 'الخصم', closed: 'مغلق', shift: 'التأجيل (أيام)', items: 'المواد', blocked: 'محظور', disabled: 'موقوف', perms: 'الصلاحيات', profit: 'الربح', capital: 'رأس المال', category: 'الفئة', qty: 'الكمية', cost: 'الكلفة', sell: 'سعر البيع', buy: 'سعر الشراء', groupId: 'المجموعة', customerId: 'العميل', hash: 'كلمة المرور', user: 'اسم المستخدم', currency: 'العملة', kind: 'النوع' };
-function auditVal(k, v) { if (v == null || v === '') return '—'; if (k === 'hash') return '••••'; if (k === 'customerId') return custName(v); if (k === 'groupId') return grpName(v); if (typeof v === 'boolean') return v ? 'نعم' : 'لا'; if (typeof v === 'object') return Array.isArray(v) ? v.map(function (x) { return x && x.name || ''; }).join(' + ') || '…' : '…'; if (typeof v === 'number') return fmt(v, false); return String(v); }
+var FLD = { perms: 'الصلاحيات', tpl: 'القالب', pv: 'نظام الصلاحيات',  amount: 'المبلغ', total: 'المبلغ الكلي', price: 'السعر', rate: 'النسبة', down: 'المقدمة', count: 'عدد الأقساط', freq: 'نوع القسط', date: 'التاريخ', firstDue: 'أول قسط', name: 'الاسم', phone: 'الهاتف', address: 'العنوان', guarantor: 'الكفيل', guarantorPhone: 'هاتف الكفيل', note: 'ملاحظات', discount: 'الخصم', closed: 'مغلق', shift: 'التأجيل (أيام)', items: 'المواد', blocked: 'محظور', disabled: 'موقوف', perms: 'الصلاحيات', profit: 'الربح', capital: 'رأس المال', category: 'الفئة', qty: 'الكمية', cost: 'الكلفة', sell: 'سعر البيع', buy: 'سعر الشراء', groupId: 'المجموعة', customerId: 'العميل', hash: 'كلمة المرور', user: 'اسم المستخدم', currency: 'العملة', kind: 'النوع' };
+function auditVal(k, v) { if (v == null || v === '') return '—'; if (k === 'hash') return '••••'; if (k === 'tpl') return (PERM_TPL[v] || {}).name || 'مخصّص'; if (k === 'customerId') return custName(v); if (k === 'groupId') return grpName(v); if (typeof v === 'boolean') return v ? 'نعم' : 'لا'; if (typeof v === 'object') return Array.isArray(v) ? v.map(function (x) { return x && x.name || ''; }).join(' + ') || '…' : '…'; if (typeof v === 'number') return fmt(v, false); return String(v); }
 page('logs', function (flt) {
   if (!isOwner()) return noPerm();
   flt = flt || 'all';
-  var L = DB.list('logs').filter(function (l) { return flt === 'all' || (flt === 'audit' ? l.audit : !l.audit); }).sort(function (a, b) { return (b._c || 0) - (a._c || 0); }).slice(0, 500);
-  var h = chips('lgF', [['all', 'الكل'], ['audit', 'التعديلات والحذف'], ['act', 'العمليات']], flt) + (L.length ? '<div class="list">' + L.map(function (l) {
+  var who = Local.get('logWho', '');
+  var L = DB.list('logs').filter(function (l) { return (flt === 'all' || (flt === 'audit' ? l.audit : !l.audit)) && (!who || l.user === who); }).sort(function (a, b) { return (b._c || 0) - (a._c || 0); }).slice(0, 500);
+  var names = {}; DB.list('users').forEach(function (u) { names[u.name] = 1; });
+  var h = '<div class="field"><label>الموظف</label><select class="inp" id="lgW"><option value="">كل الموظفين</option>' + Object.keys(names).map(function (n) { return '<option' + (n === who ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select></div>' + chips('lgF', [['all', 'الكل'], ['audit', 'التعديلات والحذف'], ['act', 'العمليات']], flt) + (L.length ? '<div class="list">' + L.map(function (l) {
     var det = l.ch ? '<div class="sub" style="margin-top:4px;line-height:1.8">' + Object.keys(l.ch).slice(0, 8).map(function (k) { return '<span style="display:inline-block;margin-left:10px">' + esc(FLD[k] || k) + ': <s style="color:var(--red)">' + esc(auditVal(k, l.ch[k][0])) + '</s> ← <b style="color:var(--grn)">' + esc(auditVal(k, l.ch[k][1])) + '</b></span>'; }).join('') + '</div>' : '';
     return '<div class="li" style="cursor:default;align-items:flex-start">' + ico(l.op === 'del' ? 'trash' : l.op === 'edit' ? 'edit' : 'clock', l.op === 'del' ? 'g-red' : l.op === 'edit' ? 'g-org' : 'g-brn', 'xs') + '<div class="grow"><b>' + esc(l.action) + '</b><span class="sub">' + esc(l.user || '') + ' · ' + dshow(l.date) + ' ' + (l.time || '') + '</span>' + det + '</div></div>';
   }).join('') + '</div>' : empty('clock', 'لا يوجد نشاط'));
-  return { title: 'سجل النشاط', html: h, ready: function (root) { onChips(root, 'lgF', function (v) { Router.stack[Router.stack.length - 1].arg = v; render(); }); } };
+  return { title: 'سجل النشاط', html: h, ready: function (root) { onChips(root, 'lgF', function (v) { Router.stack[Router.stack.length - 1].arg = v; render(); }); $('#lgW').onchange = function () { Local.set('logWho', this.value); render(); }; } };
 });
 
 ;
@@ -3246,6 +3382,7 @@ function canvasToRaster(c) {
 }
 function fontsReady() { return document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve(); }
 function printReceipt(o) {
+  if (o && o.kind !== 'test' && !can('print')) return toast('ليست لديك صلاحية: الطباعة — راجع المالك', 3500);
   var pr = Local.get('printer', { type: 'none', paper: 58 });
   fontsReady().then(function () {
     var c = receiptCanvas(receiptLines(o), pr.paper);
@@ -3290,6 +3427,7 @@ function printReceiptA4(r) { reportA4(r.type === 'trust' ? 'وصل أمانة ر
 
 // تقرير A4 عام
 function reportA4(title, body) {
+  if (!can('print')) return toast('ليست لديك صلاحية: الطباعة — راجع المالك', 3500);
   var s = S();
   $('#printArea').innerHTML = '<div class="rep"><h1>' + esc(s.shopName || APP_NAME) + '</h1><div class="rh">' + esc(title) + ' — ' + dshow(today()) + (s.shopPhone ? ' — ' + esc(s.shopPhone) : '') + '</div>' + body + '<div style="text-align:center;margin-top:16px;color:#777;font-size:10px">' + esc(APP_NAME) + ' — من BYTE للحلول البرمجية</div></div>';
   setTimeout(function () { Native.printPage(title); }, 150);
@@ -3433,7 +3571,7 @@ function restoreOnNewDevice() {
 /* ---------- الدخول للبرنامج ---------- */
 function enterApp(isNew) {
   $('#auth').classList.add('hidden'); $('#auth').innerHTML = '';
-  buildIndex(); Migrate.run(); goTab('home'); backupReminder(); if (Guard.back) setTimeout(function () { sheet('تنبيه', '<div class="err" style="line-height:1.9">تاريخ الجهاز أقدم من آخر استخدام للبرنامج. صحّح التاريخ والوقت من إعدادات الجهاز حتى تُسجَّل العمليات بتواريخ صحيحة.</div>'); }, 900);
+  buildIndex(); DB._sys = true; try { Migrate.run(); } finally { DB._sys = false; } goTab('home'); if (CLOUD_APP) Cloud.driveOnLogin(); backupReminder(); if (Guard.back) setTimeout(function () { sheet('تنبيه', '<div class="err" style="line-height:1.9">تاريخ الجهاز أقدم من آخر استخدام للبرنامج. صحّح التاريخ والوقت من إعدادات الجهاز حتى تُسجَّل العمليات بتواريخ صحيحة.</div>'); }, 900);
   if (isNew) setTimeout(function () { sheet('أهلاً بك في ' + APP_NAME + ' 🎉', '<div style="line-height:2;margin-bottom:14px">تم إنشاء حسابك. البيانات محفوظة على هذا الجهاز ويُنسخ احتياطياً تلقائياً، واحرص أيضاً على نسخة خارجية من «المزيد ← النسخ الاحتياطي». ابدأ بـ:<br>1. <b>الإعدادات</b>: اكتب معلومات المحل وحدد الطابعة.<br>2. <b>العملاء</b>: أضفهم أو استوردهم من إكسل.<br>3. <b>المخزن</b>: أضف المواد (اختياري).<br>4. <b>قسط جديد</b> من الشاشة الرئيسية.</div><button class="btn" onclick="Sheets[Sheets.length-1].close();go(\'settings\')">الذهاب للإعدادات</button>'); }, 500);
 }
 function afterLicense() {
