@@ -101,7 +101,7 @@ body{font-family:'Cairo',system-ui,sans-serif;background:#081428;color:var(--ink
 .cmb-drop .pkrow{padding:11px 14px}
 .cmb-drop .pkchk{display:none}
 .dwrap{position:relative}
-.dwrap input[type=date]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2}
+.dwrap input[type=date],.dwrap input[type=time]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2}
 .dshow{display:flex;align-items:center;justify-content:space-between;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fafbfd;font-size:16px;font-weight:700;color:var(--ink);min-height:48px}
 .dwrap:focus-within .dshow{outline:2px solid var(--brand2);border-color:transparent}
 .dtxt{font-family:'Cairo',sans-serif;letter-spacing:.5px}
@@ -878,9 +878,27 @@ const pScore=p=>(p.iqd||0)+(p.usd||0)*1500; // للترتيب فقط
 const balText=p=>{const parts=CURS.filter(c=>Math.abs(p[c]||0)>=0.005).map(c=>p[c]>0?money(p[c],c):money(-p[c],c)+' له');return parts.length?parts.join(' + '):money(0,BASE());};
 const shopTitle=()=>DB.settings.shop||'دقّة للديون';
 const shopSub=()=>DB.settings.shop?(DB.settings.tag||''):'من BYTE للحلول البرمجية';
-const APP_VER='2.3.6';
+const APP_VER='2.3.7';
 const RLM='\u200F';
 const fdate=s=>{if(!s)return '—';const [y,m,d]=esc(s).split('-');return RLM+d+RLM+'/'+m+RLM+'/'+y+RLM};
+/* ---------- 2.3.7: الوقت مع التاريخ (صباحاً / مساءً) ----------
+   tm = وقت العملية كما اختاره المستخدم (HH:MM). العمليات القديمة بلا tm تأخذ وقت تسجيلها ts */
+const hmOf=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+const nowTm=()=>hmOf(new Date());
+const TMRX=/^([01]\d|2[0-3]):[0-5]\d$/;
+const TMC=new WeakMap();
+const tmOf=x=>{if(!x)return '';if(TMRX.test(x.tm||''))return x.tm;let v=TMC.get(x);if(v===undefined){const d=new Date(+x.ts);v=x.ts&&!isNaN(d)?hmOf(d):'';TMC.set(x,v);}return v;};
+const ftime=t=>{if(!TMRX.test(t||''))return '';const [a,b]=t.split(':'),n=+a;return pad(n%12||12)+':'+b+' '+(n<12?'صباحاً':'مساءً');};
+const ftxTime=x=>ftime(tmOf(x));
+const ftsTime=ts=>{const d=new Date(ts);return isNaN(d)?'':ftime(hmOf(d));};
+const nw=t=>'<span style="white-space:nowrap">'+t+'</span>';
+const fdt=x=>{const t=ftxTime(x);return nw(fdate(x.date))+(t?' · '+nw(t):'');};
+/* ترتيب العرض: الأقدم أولاً حسب التاريخ ثم الوقت */
+const byWhen=(a,b)=>String(a.date).localeCompare(String(b.date))||tmOf(a).localeCompare(tmOf(b))||(a.ts-b.ts);
+const byWhenD=(a,b)=>byWhen(b,a);
+/* وقت النافذة: إذا لم يغيّره المستخدم يُحفظ وقت الضغط على «حفظ» */
+const timeVal=()=>{const e=document.getElementById('fTime');if(!e||e.dataset.auto==='1'||!TMRX.test(e.value))return nowTm();return e.value;};
+const timeBad=(d,t)=>d===today()&&t>nowTm();
 const fdm=s=>{const [y,m,d]=esc(s||'').split('-');return RLM+d+RLM+'/'+m+RLM};
 const daysBetween=(a,b)=>Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -953,7 +971,7 @@ function renderHome(){
   setAmt(sLate,moneyP(late)); sLateSub.textContent=lateN+' حساب متأخر';
   lateRows.sort((x,y)=>String(x.a.oldestLate).localeCompare(String(y.a.oldestLate)));
   homeLate.innerHTML=lateRows.length?lateRows.slice(0,4).map(({c,a})=>custRow(c,a)).join(''):'<div class="empty">لا توجد حسابات متأخرة 👍</div>';
-  let recent=DB.tx.filter(x=>x.date===t).sort((a,b)=>b.ts-a.ts).slice(0,6);if(!recent.length)recent=[...DB.tx].sort((a,b)=>b.ts-a.ts).slice(0,4);
+  let recent=DB.tx.filter(x=>x.date===t).sort(byWhenD).slice(0,6);if(!recent.length)recent=[...DB.tx].sort(byWhenD).slice(0,4);
   debtorsN.textContent=debtors?'('+debtors+' مدين)':'';
   bellN.textContent=lateN;bellN.style.display=lateN?'grid':'none';
   homeTx.innerHTML=recent.length?recent.map(x=>txRow(x,true)).join(''):'<div class="empty">لا توجد عمليات بعد.<br>ابدأ بإضافة زبون ثم سجّل الدين.</div>';
@@ -981,8 +999,7 @@ function custRow(c,a){
 }
 function txRow(x,showName,delBtn){
   const c=cust(x.cid);const isD=x.type==='d';
-  const tm=new Date(x.ts).toLocaleTimeString('ar-IQ-u-nu-latn',{hour:'2-digit',minute:'2-digit'});
-  const meta=(x.date===today()?tm:fdate(x.date))+(isD&&x.due?' · استحقاق '+fdate(x.due):'')+(x.note?' · '+esc(x.note):'')+(EMP_ON&&x.by?' · <span class="byu">👤 '+esc(x.by)+'</span>':'');
+  const meta=fdt(x)+(isD&&x.due?' · '+nw('استحقاق '+fdate(x.due)):'')+(x.note?' · '+esc(x.note):'')+(EMP_ON&&x.by?' · <span class="byu">👤 '+esc(x.by)+'</span>':'');
   return `<div class="row" ${showName&&c?`onclick="openCust('${c.id}')"`:''}>
     <div class="tx-ic ${isD?'d':'p'}">${isD?'↑':'↓'}</div>
     <div class="info"><div class="nm">${showName?(isD?(isOpen(x)?'رصيد سابق للزبون: ':'دين للزبون: '):'تسديد من الزبون: ')+esc(c?c.name:'محذوف'):(isD?'دين':'تسديد')}</div><div class="meta">${meta}</div></div>
@@ -1015,7 +1032,7 @@ function renderTx(){
   txTitle.textContent={all:'كل العمليات',todayDebts:'ديون اليوم',debts:'كل الديون',payments:'التسديدات'}[txMode];
   const t=today();
   const rows=DB.tx.filter(x=>txMode==='all'||(txMode==='todayDebts'&&x.type==='d'&&x.date===t&&!isOpen(x))||(txMode==='debts'&&x.type==='d')||(txMode==='payments'&&x.type==='p'))
-    .sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts);
+    .sort(byWhenD);
   const sum=rows.reduce((s,x)=>s+(x.type==='d'?x.amount:-x.amount),0);
   txList.innerHTML=rows.length?
     (()=>{const D=pSum(rows.filter(x=>x.type==='d')),P=pSum(rows.filter(x=>x.type==='p')),has=p=>p.iqd||p.usd;
@@ -1041,7 +1058,7 @@ function renderCust(){
   document.querySelectorAll('#p-cust .two .btn')[1].style.display=can('payAdd')?'':'none';
   cEditBtn.style.display=can('custEdit')?'':'none';cDelBtn.style.display=can('custDel')?'':'none';
   if(c.phone){cWa.href=waLink(c.id);cWa.onclick=()=>markSent(c.id);}else{cWa.removeAttribute('href');cWa.onclick=()=>toast('أضف رقم هاتف للزبون أولاً');}
-  const rows=DB.tx.filter(x=>x.cid===c.id).sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts);
+  const rows=DB.tx.filter(x=>x.cid===c.id).sort(byWhenD);
   cTx.innerHTML=rows.length?rows.map(x=>txRow(x,false,true)).join(''):'<div class="empty">لا توجد عمليات لهذا الزبون</div>';
 }
 /* ---------- navigation ---------- */
@@ -1079,9 +1096,9 @@ function renderIn(){
   const cash=DB.cash.filter(x=>x.date===d);
   const P=pSum(pays),C=pSum(cash);
   setAmt(inTotal,moneyP(pAdd(P,C)));setAmt(inPays,moneyP(P));setAmt(inCash,moneyP(C));
-  const rows=[...pays.map(x=>({...x,k:'p'})),...cash.map(x=>({...x,k:'c'}))].sort((a,b)=>b.ts-a.ts);
+  const rows=[...pays.map(x=>({...x,k:'p'})),...cash.map(x=>({...x,k:'c'}))].sort(byWhenD);
   inList.innerHTML=rows.length?rows.map(x=>{
-    const tm=new Date(x.ts).toLocaleTimeString('ar-IQ-u-nu-latn',{hour:'2-digit',minute:'2-digit'});
+    const tm=ftsTime(x.ts);
     if(x.k==='p')return txRow(x,true);
     return `<div class="row"><div class="tx-ic p">$</div><div class="info"><div class="nm">بيع نقدي${x.note?': '+esc(x.note):''}</div><div class="meta">${tm}</div></div>
       <div class="amt green">+${money(x.amount,txCur(x))}</div>${can('cashDel')?`<button class="del" onclick="delCash('${x.id}')">✕</button>`:''}</div>`;}).join('')
@@ -1112,9 +1129,9 @@ function renderSales(){
   const days=[...Array(7)].map((_,i)=>addDays(d,-i)).map(x=>({x,...dayStats(x)}));
   const mx=Math.max(1,...days.map(v=>pScore(v.total)));
   slWeek.innerHTML=days.map(v=>`<div class="bar" style="cursor:pointer" onclick="slDate.value='${v.x}';renderSales()"><span>${fdm(v.x)}</span><div><i style="width:${pScore(v.total)/mx*100}%;background:${v.x===d?'#1f6fe0':'#8fb3ec'}"></i></div><b>${fmtP(v.total)}</b></div>`).join('');
-  const rows=[...DB.tx.filter(x=>x.date===d).map(x=>({...x,k:x.type})),...DB.cash.filter(x=>x.date===d).map(x=>({...x,k:'c'}))].sort((a,b)=>b.ts-a.ts);
+  const rows=[...DB.tx.filter(x=>x.date===d).map(x=>({...x,k:x.type})),...DB.cash.filter(x=>x.date===d).map(x=>({...x,k:'c'}))].sort(byWhenD);
   slList.innerHTML=rows.length?rows.map(x=>x.k==='c'?
-    `<div class="row"><div class="tx-ic p">$</div><div class="info"><div class="nm">بيع نقدي${x.note?': '+esc(x.note):''}</div><div class="meta">${new Date(x.ts).toLocaleTimeString('ar-IQ-u-nu-latn',{hour:'2-digit',minute:'2-digit'})}</div></div><div class="amt green">+${money(x.amount,txCur(x))}</div></div>`
+    `<div class="row"><div class="tx-ic p">$</div><div class="info"><div class="nm">بيع نقدي${x.note?': '+esc(x.note):''}</div><div class="meta">${ftsTime(x.ts)}</div></div><div class="amt green">+${money(x.amount,txCur(x))}</div></div>`
     :txRow(x,true)).join(''):'<div class="empty">لا توجد مبيعات في هذا اليوم</div>';
 }
 /* ---------- Firebase cloud sync ---------- */
@@ -1307,7 +1324,19 @@ function enhanceDate(inp){
   inp.style.display='';inp.style.width='';inp.style.marginTop='';
   upd();
 }
-function enhanceAll(root){(root||document).querySelectorAll('input[type=date]').forEach(enhanceDate);(root||document).querySelectorAll('input.money').forEach(enhanceMoney);}
+/* حقل الوقت: يُعرض دائماً بنظام 12 ساعة مع صباحاً / مساءً مهما كانت إعدادات الجهاز */
+function enhanceTime(inp){
+  if(inp.dataset.enh||!inp.parentNode)return;inp.dataset.enh=1;
+  const w=document.createElement('div');w.className='dwrap';inp.parentNode.insertBefore(w,inp);w.appendChild(inp);
+  const sh=document.createElement('div');sh.className='dshow';w.appendChild(sh);
+  const upd=()=>{sh.innerHTML=`<span class="dtxt">${ftime(VDESC.get.call(inp))||'اختر الوقت'}</span><span class="dic">🕐</span>`;};
+  Object.defineProperty(inp,'value',{get(){return VDESC.get.call(this).slice(0,5)},set(v){VDESC.set.call(this,v);upd();},configurable:true});
+  const ch=()=>{delete inp.dataset.auto;upd();};
+  inp.addEventListener('input',ch);inp.addEventListener('change',ch);
+  inp.addEventListener('click',()=>{try{inp.showPicker()}catch(e){}});
+  upd();
+}
+function enhanceAll(root){(root||document).querySelectorAll('input[type=date]').forEach(enhanceDate);(root||document).querySelectorAll('input[type=time]').forEach(enhanceTime);(root||document).querySelectorAll('input.money').forEach(enhanceMoney);}
 /* amount fields: thousands separators while typing (1,000,000) */
 const toLatin=t=>String(t??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
 const groupDigits=d=>d.replace(/\B(?=(\d{3})+(?!\d))/g,',');
@@ -1333,7 +1362,7 @@ function enhanceMoney(inp){
     try{inp.setSelectionRange(i,i);}catch(e){}
   });
 }
-new MutationObserver(m=>{for(const r of m)for(const n of r.addedNodes)if(n.nodeType===1){if(n.matches&&n.matches('input[type=date]'))enhanceDate(n);else if(n.matches&&n.matches('input.money'))enhanceMoney(n);else enhanceAll(n);}}).observe(document.documentElement,{childList:true,subtree:true});
+new MutationObserver(m=>{for(const r of m)for(const n of r.addedNodes)if(n.nodeType===1){if(n.matches&&n.matches('input[type=date]'))enhanceDate(n);else if(n.matches&&n.matches('input[type=time]'))enhanceTime(n);else if(n.matches&&n.matches('input.money'))enhanceMoney(n);else enhanceAll(n);}}).observe(document.documentElement,{childList:true,subtree:true});
 
 
 /* ---------- tweetnacl 0.14.5 (Public domain) — للتحقق من توقيع «ختم دقّة» بدون إنترنت ---------- */
@@ -2016,8 +2045,8 @@ const RF="'Cairo',Tahoma,Arial,sans-serif";
 function dayName(d){return new Date(d+'T00:00:00').toLocaleDateString('ar-IQ-u-nu-latn',{weekday:'long'});}
 function reportData(d){
   const st=dayStats(d);
-  const ops=[...DB.tx.filter(x=>x.date===d).map(x=>({ts:x.ts,kind:x.type==='d'?(isOpen(x)?'رصيد سابق':'دين (آجل)'):'تسديد',who:(cust(x.cid)||{}).name||'—',note:x.note||'',amt:x.amount,cur:txCur(x),c:x.type==='d'?'#c62828':'#1e8e57'})),
-    ...DB.cash.filter(x=>x.date===d).map(x=>({ts:x.ts,kind:'بيع نقدي',who:'—',note:x.note||'',amt:x.amount,cur:txCur(x),c:'#1e8e57'}))].sort((a,b)=>a.ts-b.ts);
+  const ops=[...DB.tx.filter(x=>x.date===d).map(x=>({ts:x.ts,tm:tmOf(x),kind:x.type==='d'?(isOpen(x)?'رصيد سابق':'دين (آجل)'):'تسديد',who:(cust(x.cid)||{}).name||'—',note:x.note||'',amt:x.amount,cur:txCur(x),c:x.type==='d'?'#c62828':'#1e8e57'})),
+    ...DB.cash.filter(x=>x.date===d).map(x=>({ts:x.ts,tm:tmOf(x),kind:'بيع نقدي',who:'—',note:x.note||'',amt:x.amount,cur:txCur(x),c:'#1e8e57'}))].sort((a,b)=>a.tm.localeCompare(b.tm)||a.ts-b.ts);
   const week=[...Array(7)].map((_,i)=>addDays(d,-i)).map(x=>({x,...dayStats(x)}));
   let debt=P0(),late=P0(),lateN=0,cred=P0();
   DB.customers.forEach(c=>{const a=analyzeC(c.id);CURS.forEach(k=>{if(a.bal[k]>0)debt[k]=r2(debt[k]+a.bal[k]);if(a.bal[k]<0)cred[k]=r2(cred[k]-a.bal[k]);late[k]=r2(late[k]+a.late[k]);});if(a.isLate)lateN++;});
@@ -2071,7 +2100,7 @@ function paintReport(g,R,FH){
   rr(PAD,y,W-2*PAD,rowH,10,'#123f86');cols.forEach(([x,t])=>T(t,x,y+36,24,'#fff',700));T('المبلغ',PAD+20,y+36,24,'#fff',700,'left');y+=rowH;
   if(!R.ops.length){T('لا توجد عمليات في هذا اليوم',W/2,y+40,26,'#8a93a6',600,'center');y+=rowH;}
   R.ops.forEach((o,i)=>{if(i%2)rr(PAD,y,W-2*PAD,rowH,0,'#f6f8fc');
-    const v=[new Date(o.ts).toLocaleTimeString('ar-IQ-u-nu-latn',{hour:'2-digit',minute:'2-digit'}),o.kind,o.who,o.note],mw=[140,195,245,250];
+    const v=[ftime(o.tm),o.kind,o.who,o.note],mw=[140,195,245,250];
     cols.forEach(([x],j)=>T(v[j],x,y+36,24,j===1?o.c:'#1b2333',j===1?700:500,'right',mw[j]));T(money(o.amt,o.cur),PAD+20,y+36,25,o.c,800,'left',200);y+=rowH;});
   g.strokeStyle='#dfe4ec';g.lineWidth=2;g.beginPath();g.moveTo(PAD,y);g.lineTo(W-PAD,y);g.stroke();
   y+=70;
@@ -2335,6 +2364,7 @@ function openSheet(kind,cid){
     <label>المبلغ *</label><input id="fAmt" class="money" type="text" inputmode="numeric" placeholder="0">
     <div class="quick" id="quickAmts" data-k="debt">${quickAmts('debt')}</div>
     <label>تاريخ الدين</label><input id="fDate" type="date" value="${t}" onchange="if(fHasDue.checked)fDue.value=addDays(this.value,${DB.settings.days})">
+    <label>وقت الدين</label><input id="fTime" type="time" data-auto="1" value="${nowTm()}">
     <label class="perm" style="border:none;margin-top:8px"><input type="checkbox" id="fHasDue" ${DB.settings.dueOn===0?'':'checked'} onchange="dueBox.style.display=this.checked?'block':'none'"> تحديد موعد سداد</label>
     <div id="dueBox" style="display:${DB.settings.dueOn===0?'none':'block'}">
     <input id="fDue" type="date" value="${addDays(t,DB.settings.days)}">
@@ -2352,6 +2382,7 @@ function openSheet(kind,cid){
     <label>المبلغ المستلم *</label><input id="fAmt" class="money" type="text" inputmode="numeric" placeholder="0">
     <div class="quick"><span onclick="payAll()">تسديد كامل المبلغ</span></div>
     <label>تاريخ التسديد</label><input id="fDate" type="date" value="${t}">
+    <label>وقت التسديد</label><input id="fTime" type="time" data-auto="1" value="${nowTm()}">
     <label>ملاحظة</label><input id="fNote" placeholder="مثال: نقداً">
     <button class="btn green" onclick="saveTx('p')">حفظ التسديد</button>
     <button class="btn ghost" onclick="closeSheet()">إلغاء</button>`;
@@ -2481,8 +2512,9 @@ function saveTx(type){
   if(!cid)return toast('اختر الزبون');
   if(!(amt>0))return toast('اكتب مبلغاً صحيحاً');
   if((fDate.value||'')>today())return toast('لا يمكن تسجيل '+(type==='d'?'دين':'تسديد')+' بتاريخ مستقبلي');
+  const tm=timeVal();if(timeBad(fDate.value||today(),tm))return toast('لا يمكن اختيار وقت لم يأتِ بعد');
   if(type==='p'&&!payCurs(cid).includes(cur))return toast('هذا الزبون ليس عليه دين بـ'+(cur==='usd'?'الدولار':'الدينار')+' — يسدّد بعملة دينه فقط');
-  const x={id:uid(),cid,type,amount:amt,cur,date:fDate.value||today(),note:fNote.value.trim(),ts:Date.now(),by:DB.settings.adminPin?userName():''};
+  const x={id:uid(),cid,type,amount:amt,cur,date:fDate.value||today(),tm,note:fNote.value.trim(),ts:Date.now(),by:DB.settings.adminPin?userName():''};
   if(type==='d'){x.due=fHasDue.checked?fDue.value:'';if(x.due&&x.due<x.date)return toast('موعد السداد لا يمكن أن يكون قبل تاريخ الدين');DB.settings.dueOn=fHasDue.checked?1:0;}
   let over=false;if(type==='p'){const b=analyze(cid,cur).bal;if(amt>b&&b>=0){over=true;toast('تنبيه: المبلغ أكبر من الرصيد');}}
   DB.tx.push(x);audit(type==='d'?'إضافة دين':'تسجيل تسديد',(cust(cid)||{}).name+' — '+money(amt,cur));save();closeSheet();
@@ -2495,6 +2527,7 @@ function openEditTx(id){
   <div class="hint" style="margin-top:-8px">${esc((cust(x.cid)||{}).name||'')} · العملة: ${txCur(x)==='usd'?'دولار ($)':'دينار (د.ع)'} · يُسجَّل التعديل في سجل العمليات</div>
   <label>المبلغ *</label><input id="fAmt" class="money" type="text" placeholder="0">
   <label>التاريخ</label><input id="fDate" type="date" value="${esc(x.date)}">
+  <label>الوقت</label><input id="fTime" type="time" value="${tmOf(x)}">
   ${isD?`<label class="perm" style="border:none;margin-top:8px"><input type="checkbox" id="fHasDue" ${x.due?'checked':''} onchange="dueBox.style.display=this.checked?'block':'none'"> موعد سداد</label>
   <div id="dueBox" style="display:${x.due?'block':'none'}"><input id="fDue" type="date" value="${esc(x.due||addDays(x.date,DB.settings.days))}"></div>`:''}
   <label>الملاحظة</label><input id="fNote" value="${esc(x.note)}">
@@ -2506,12 +2539,13 @@ function saveEditTx(id){
   const amt=+fAmt.value,date=fDate.value||x.date;
   if(!(amt>0))return toast('اكتب مبلغاً صحيحاً');
   if(date>today())return toast('لا يمكن اختيار تاريخ مستقبلي');
+  const tm=TMRX.test(fTime.value)?fTime.value:tmOf(x);if((tm!==tmOf(x)||date!==x.date)&&timeBad(date,tm))return toast('لا يمكن اختيار وقت لم يأتِ بعد');
   const due=isD?(fHasDue.checked?fDue.value:''):undefined;
   if(isD&&due&&due<date)return toast('موعد السداد لا يمكن أن يكون قبل تاريخ الدين');
-  const xc=txCur(x),old=money(x.amount,xc)+' '+x.date+(isD&&x.due?' استحقاق '+x.due:'');
-  const nx={...x,amount:amt,date,note:fNote.value.trim(),edited:Date.now(),editBy:userName()||''};if(isD)nx.due=due;
+  const xc=txCur(x),old=money(x.amount,xc)+' '+x.date+' '+ftxTime(x)+(isD&&x.due?' استحقاق '+x.due:'');
+  const nx={...x,amount:amt,date,tm,note:fNote.value.trim(),edited:Date.now(),editBy:userName()||''};if(isD)nx.due=due;
   DB.tx=DB.tx.map(t=>t.id===id?nx:t);
-  audit(isD?'تعديل دين':'تعديل تسديد',((cust(x.cid)||{}).name||'')+': '+old+' ← '+money(amt,xc)+' '+date+(isD&&due?' استحقاق '+due:''));
+  audit(isD?'تعديل دين':'تعديل تسديد',((cust(x.cid)||{}).name||'')+': '+old+' ← '+money(amt,xc)+' '+date+' '+ftime(tm)+(isD&&due?' استحقاق '+due:''));
   save();closeSheet();toast('تم حفظ التعديل');refresh();
 }
 function delTx(id){const t0=DB.tx.find(x=>x.id===id);if(!t0||!need(t0.type==='d'?'debtDel':'payDel'))return;askDelete('حذف العملية؟','لا يمكن التراجع عن الحذف.',()=>{audit(t0.type==='d'?'حذف دين':'حذف تسديد',((cust(t0.cid)||{}).name||'')+' — '+money(t0.amount,txCur(t0))+' بتاريخ '+t0.date);DB.tx=DB.tx.filter(x=>x.id!==id);save();refresh();toast('تم الحذف');});}
@@ -2577,7 +2611,7 @@ function checkIntegrity(d){
   const iss=[],fix={dup:0,orph:0,bad:0};
   if(!d||!Array.isArray(d.customers)||!Array.isArray(d.tx))return {ok:false,iss:['بنية البيانات غير صحيحة'],fix,fatal:true};
   const seen=k=>{const S=new Set();return x=>{if(!x||!x.id)return true;if(S.has(x.id))return true;S.add(x.id);return false;};};
-  [['customers','زبون'],['tx','عملية'],['cash','وارد']].forEach(([c,n])=>{const f=seen();const dup=(d[c]||[]).filter(f).length;if(dup){iss.push(dup+' '+n+' مكرر');fix.dup+=dup;}});
+  [['customers','زبون'],['tx','عملية'],['cash','وارد'],['sup','مورد'],['stx','عملية مورد']].forEach(([c,n])=>{const f=seen();const dup=(d[c]||[]).filter(f).length;if(dup){iss.push(dup+' '+n+' مكرر');fix.dup+=dup;}});
   const ids=new Set(d.customers.map(c=>c.id));
   const orph=d.tx.filter(x=>!ids.has(x.cid)).length;if(orph){iss.push(orph+' عملية لزبون محذوف (يُعاد إنشاء الزبون ولا يُحذف شيء)');fix.orph+=orph;}
   const grp={};d.customers.forEach(c=>{const k=normName(c.name);if(k)(grp[k]=grp[k]||[]).push(c.name);});
@@ -2586,6 +2620,12 @@ function checkIntegrity(d){
   const badDate=[...d.tx,...(d.cash||[])].filter(x=>!DRX.test(x.date||'')).length;if(badDate)iss.push(badDate+' عملية بتاريخ غير صحيح');
   const badType=d.tx.filter(x=>x.type!=='d'&&x.type!=='p').length;if(badType)iss.push(badType+' عملية بنوع غير معروف');
   const noName=d.customers.filter(c=>!String(c.name||'').trim()).length;if(noName)iss.push(noName+' زبون بدون اسم');
+  /* 2.3.7: الموردون وعملياتهم */
+  const sids=new Set((d.sup||[]).map(s=>s&&s.id)),st=(d.stx||[]).filter(Boolean);
+  const so=st.filter(x=>!sids.has(x.sid)).length;if(so){iss.push(so+' عملية لمورد محذوف (يُعاد إنشاء المورد ولا يُحذف شيء)');fix.orph+=so;}
+  const sa=st.filter(x=>!(Number.isFinite(+x.amount)&&+x.amount>0)).length;if(sa){iss.push(sa+' عملية مورد بمبلغ غير صحيح');fix.bad+=sa;}
+  const sd=st.filter(x=>!DRX.test(x.date||'')).length;if(sd)iss.push(sd+' عملية مورد بتاريخ غير صحيح');
+  const sy=st.filter(x=>x.type!=='b'&&x.type!=='p').length;if(sy)iss.push(sy+' عملية مورد بنوع غير معروف');
   return {ok:!iss.length,iss,fix};
 }
 function fixIntegrity(){
@@ -2595,6 +2635,10 @@ function fixIntegrity(){
   repairOrphans(true);
   DB.tx=DB.tx.filter(x=>Number.isFinite(+x.amount)&&+x.amount>0);
   DB.cash=DB.cash.filter(x=>Number.isFinite(+x.amount)&&+x.amount>0);
+  DB.sup=(DB.sup||[]).filter(f());DB.stx=(DB.stx||[]).filter(f()).filter(x=>Number.isFinite(+x.amount)&&+x.amount>0);
+  const sids=new Set(DB.sup.map(s=>s.id));
+  [...new Set(DB.stx.map(x=>x.sid).filter(s=>!sids.has(s)))].forEach(sid=>{const nid=sid||uid();if(!sid)DB.stx=DB.stx.map(x=>x.sid?x:{...x,sid:nid});
+    DB.sup.push({id:nid,name:'مورد مسترجَع '+(DB.sup.filter(s=>/^مورد مسترجَع/.test(s.name)).length+1),phone:'',note:'أُعيد إنشاؤه تلقائياً لأن له عمليات — عدّل اسمه',ts:Date.now()});audit('استرجاع مورد محذوف له عمليات','');});
 }
 /* دين أو تسديد بقي بلا زبون (حُذف الزبون من جهاز وسُجّلت له عملية من جهاز آخر بدون إنترنت):
    لا نحذف المبلغ — نعيد إنشاء الزبون باسم «زبون مسترجَع» حتى تتطابق الأرقام */
@@ -2653,7 +2697,7 @@ async function bkGet(id){
   if(m){if(m.raw==null)return null;const data=await ungz(m.raw);delete m.raw;return {...m,data};}
   return bkTx('readonly',(st,set)=>{const r=st.get(id);r.onsuccess=()=>set(r.result);});
 }
-function dataSig(){return stable({c:DB.customers,t:DB.tx,k:DB.cash});}
+function dataSig(){return stable({c:DB.customers,t:DB.tx,k:DB.cash,s:DB.sup||[],x:DB.stx||[]});}
 async function backupNow(reason,quiet){
   try{
     const data=JSON.stringify(DB),n=counts(DB),now=Date.now();
@@ -2702,7 +2746,7 @@ function bkHourly(){
   try{const last=+(localStorage.getItem(KEY+'_bklast')||0);
     if(Date.now()-last<36e5)return;
     if(localStorage.getItem(KEY+'_bksig')===fastHash(dataSig()))return;
-    if(!DB.customers.length&&!DB.tx.length&&!DB.cash.length)return;
+    if(!DB.customers.length&&!DB.tx.length&&!DB.cash.length&&!(DB.sup||[]).length&&!(DB.stx||[]).length)return;
     backupNow('تلقائي — كل ساعة',true);
   }catch(e){}
 }
@@ -2760,10 +2804,10 @@ async function testRestore(){
     let L=(await bkList()).sort((a,b)=>b.ts-a.ts);
     if(!L.length){await backupNow('لاختبار الاسترجاع',true);L=(await bkList()).sort((a,b)=>b.ts-a.ts);}
     const b=await bkGet(L[0].id),d=parseBackup(b.data),r=checkIntegrity(d),n=counts(d),cur=counts(DB);
-    const okSize=b.data.length===b.size,same=n.c===cur.c&&n.t===cur.t&&n.k===cur.k;
-    let bal=0;d.customers.forEach(c=>{const ds=d.tx.filter(x=>x.cid===c.id);bal+=ds.reduce((s,x)=>s+(x.type==='d'?+x.amount:-x.amount),0);});
+    const okSize=b.data.length===b.size,same=n.c===cur.c&&n.t===cur.t&&n.k===cur.k&&(d.sup||[]).length===(DB.sup||[]).length&&(d.stx||[]).length===(DB.stx||[]).length;
+    const own=new Set(d.customers.map(c=>c.id)),bal=P0();d.tx.forEach(x=>{if(!own.has(x.cid))return;const k=txCur(x);bal[k]=r2(bal[k]+(x.type==='d'?1:-1)*(+x.amount||0));});
     el.className='chkres '+(r.ok&&okSize?'ok':'bad');
-    el.innerHTML=(r.ok&&okSize?'✓ نجح اختبار الاسترجاع':'⚠️ في النسخة مشاكل')+`<br>آخر نسخة: ${new Date(b.ts).toLocaleString('ar-IQ-u-nu-latn')} (${esc(b.reason)})<br>تحتوي: ${cntTxt(n)}<br>مجموع الأرصدة فيها: ${money(bal)}`+
+    el.innerHTML=(r.ok&&okSize?'✓ نجح اختبار الاسترجاع':'⚠️ في النسخة مشاكل')+`<br>آخر نسخة: ${new Date(b.ts).toLocaleString('ar-IQ-u-nu-latn')} (${esc(b.reason)})<br>تحتوي: ${cntTxt(n)}<br>مجموع الأرصدة فيها: ${balText(bal)}${(d.sup||[]).length?'<br>الموردون: '+d.sup.length+' مورد · '+d.stx.length+' عملية':''}`+
       (same?'<br>مطابقة لبياناتك الحالية ✓':'<br>البيانات الحالية: '+cntTxt(cur)+' (تغيّرت بعد النسخة)')+(r.ok?'':'<br>• '+r.iss.join('<br>• '));
     audit('اختبار الاسترجاع',r.ok?'ناجح':'وُجدت مشاكل');save();
   }catch(e){el.className='chkres bad';el.textContent='⚠️ فشل الاختبار: لا يمكن قراءة النسخة';}
@@ -3218,7 +3262,7 @@ function payReceiptData(id){
 }
 function rcText(id){
   const R=payReceiptData(id);if(!R)return '';
-  return (DB.settings.rcMsg||DEF_RC).replaceAll('{الاسم}',R.c.name).replaceAll('{المبلغ}',money(R.x.amount,R.cur)).replaceAll('{التاريخ}',fdate(R.x.date).replace(/‏/g,''))
+  return (DB.settings.rcMsg||DEF_RC).replaceAll('{الاسم}',R.c.name).replaceAll('{المبلغ}',money(R.x.amount,R.cur)).replaceAll('{التاريخ}',fdate(R.x.date).replace(/‏/g,'')+(ftxTime(R.x)?' الساعة '+ftxTime(R.x):''))
     .replaceAll('{الرصيد}',R.a.owes||R.a.credit?R.rem:'لا يوجد — الحساب مسدد بالكامل ✓').replaceAll('{المحل}',shopLine());
 }
 function sendReceiptWa(id){
@@ -3229,7 +3273,7 @@ function sendReceiptWa(id){
 function openReceipt(id,fresh){
   const R=payReceiptData(id);if(!R)return;
   sheet.innerHTML=`<div class="grab"></div><div class="confirm-box"><div style="font-size:46px">${fresh?'✅':'🧾'}</div><h3>${fresh?'تم تسجيل التسديد':'وصل التسديد'}</h3>
-  <p>${esc(R.c.name)}<br><b style="font-size:22px;color:var(--green)">${money(R.x.amount,R.cur)}</b><br>الرصيد المتبقي: <b>${R.a.owes||R.a.credit?R.rem:'مسدد بالكامل ✓'}</b></p></div>
+  <p>${esc(R.c.name)}<br><b style="font-size:22px;color:var(--green)">${money(R.x.amount,R.cur)}</b><br>${fdt(R.x)}<br>الرصيد المتبقي: <b>${R.a.owes||R.a.credit?R.rem:'مسدد بالكامل ✓'}</b></p></div>
   ${R.c.phone?`<button class="btn wabig" onclick="sendReceiptWa('${id}')">${WAICON} إرسال الوصل على واتساب</button>`:`<div class="hint" style="text-align:center">لا يوجد رقم هاتف لهذا الزبون — أضفه لإرسال الوصل على واتساب</div>`}
   <button class="btn" style="background:#3e4f5b" onclick="openPrint('${id}')">🖨️ طباعة الوصل</button>
   <button class="btn ghost" onclick="closeSheet()">إغلاق</button>`;
@@ -3259,7 +3303,7 @@ function rcCanvas(id,mm){
   if(DB.settings.shopAddr)add(DB.settings.shopAddr,22,600);
   lines.push({hr:1});
   add('وصل استلام مبلغ',34,800);
-  add('التاريخ: '+fdate(R.x.date).replace(/\u200F/g,'')+'   الوقت: '+new Date(R.x.ts).toLocaleTimeString('ar-IQ-u-nu-latn',{hour:'2-digit',minute:'2-digit'}),22,600);
+  add('التاريخ: '+fdate(R.x.date).replace(/\u200F/g,'')+'   الوقت: '+ftxTime(R.x),22,600);
   lines.push({hr:1});
   add('استلمنا من: '+R.c.name,28,700,'right');
   add('المبلغ',24,600,'right',0,2);
@@ -3474,8 +3518,8 @@ function excelData(){
   ensureX();const curN=c=>c==='usd'?'دولار':'دينار';
   const cs=[['اسم الزبون','الهاتف','العنوان','المتبقي (د.ع)','المتبقي ($)','المتأخر (د.ع)','المتأخر ($)','أقرب استحقاق','ملاحظات']];
   DB.customers.map(c=>({c,a:analyzeC(c.id)})).sort((x,y)=>y.a.score-x.a.score).forEach(({c,a})=>cs.push([c.name,c.phone||'',c.addr||'',a.bal.iqd,a.bal.usd,a.late.iqd,a.late.usd,a.nextDue||'',c.note||'']));
-  const tx=[['التاريخ','الزبون','النوع','المبلغ','العملة','موعد السداد','البيان','بواسطة']];
-  [...DB.tx].sort((a,b)=>a.date.localeCompare(b.date)||a.ts-b.ts).forEach(x=>tx.push([x.date,(cust(x.cid)||{}).name||'',x.type==='d'?(isOpen(x)?'رصيد سابق':'دين'):'تسديد',+x.amount,curN(txCur(x)),x.due||'',x.note||'',x.by||'']));
+  const tx=[['التاريخ','الوقت','الزبون','النوع','المبلغ','العملة','موعد السداد','البيان','بواسطة']];
+  [...DB.tx].sort(byWhen).forEach(x=>tx.push([x.date,ftxTime(x),(cust(x.cid)||{}).name||'',x.type==='d'?(isOpen(x)?'رصيد سابق':'دين'):'تسديد',+x.amount,curN(txCur(x)),x.due||'',x.note||'',x.by||'']));
   const cash=[['التاريخ','المبلغ','العملة','البيان']];[...DB.cash].sort((a,b)=>a.date.localeCompare(b.date)).forEach(x=>cash.push([x.date,+x.amount,curN(txCur(x)),x.note||'']));
   const sp=[['المورد','الهاتف','علينا (د.ع)','علينا ($)','ملاحظات']];DB.sup.forEach(s=>{const b=supBal(s.id);sp.push([s.name,s.phone||'',b.iqd,b.usd,s.note||''])});
   const stx=[['التاريخ','المورد','النوع','المبلغ','العملة','البيان']];[...DB.stx].sort((a,b)=>a.date.localeCompare(b.date)).forEach(x=>stx.push([x.date,(supOf(x.sid)||{}).name||'',x.type==='b'?'شراء بالدين':'تسديد للمورد',+x.amount,curN(txCur(x)),x.note||'']));
@@ -3614,7 +3658,7 @@ function renderCsh(){
   cshBtnD.style.display=can('debtAdd')?'':'none';cshBtnP.style.display=can('payAdd')?'':'none';
   cshBtns.style.gridTemplateColumns=(can('debtAdd')&&can('payAdd'))?'1fr 1fr':'1fr';
   const wa=can('wa')&&a.owes&&c.phone;cshWa.style.display=wa?'flex':'none';if(wa){cshWa.href=waLink(c.id);cshWa.onclick=()=>markSent(c.id);}
-  const rows=DB.tx.filter(x=>x.cid===c.id).sort((x,y)=>y.date.localeCompare(x.date)||y.ts-x.ts).slice(0,8);
+  const rows=DB.tx.filter(x=>x.cid===c.id).sort(byWhenD).slice(0,8);
   cshTx.innerHTML=rows.length?rows.map(x=>{let h=txRow(x,false,false);if(x.type==='p'&&(can('wa')||can('print'))){const b=`<button class="del" style="color:#1e9e63" onclick="event.stopPropagation();openReceipt('${x.id}')">🧾</button>`;const k=h.lastIndexOf('</div>');h=h.slice(0,k)+b+h.slice(k);}return h;}).join(''):'<div class="empty">لا توجد عمليات لهذا الزبون</div>';
 }
 function cshPick(id){curCust=id;cshQ.value='';renderCsh();window.scrollTo(0,0);}
@@ -3681,7 +3725,7 @@ function openCshReport(id){
   if(!need('reports'))return;
   const us=users();if(!us.length)return toast('لا يوجد كاشير — أضفه من الإعدادات');
   if(id)CR.uid=id;if(!CR.uid||!us.find(u=>u.id===CR.uid))CR.uid=us[0].id;
-  const R=crData(),tm=ts=>new Date(ts).toLocaleTimeString('ar-IQ-u-nu-latn',{hour:'2-digit',minute:'2-digit'});
+  const R=crData(),tm=ts=>ftsTime(ts);
   const multi=R.f!==R.t;
   sheet.innerHTML=`<div class="grab"></div><h3>👤 حركات الكاشير</h3>
   <select id="crU" onchange="CR.uid=this.value;openCshReport()">${us.map(u=>`<option value="${u.id}" ${u.id===CR.uid?'selected':''}>${esc(u.name)}${u.active===false?' (موقوف)':''}</option>`).join('')}</select>
@@ -3721,7 +3765,7 @@ function crPages(R){
     rr(PAD,y,W-2*PAD,rowH,10,'#123f86');T('الوقت',W-PAD-20,y+35,23,'#fff',700);T('الحركة',W-PAD-230,y+35,23,'#fff',700);T('التفاصيل',W-PAD-560,y+35,23,'#fff',700);y+=rowH;
     ch.forEach((a,i)=>{if(!a){T('لا توجد حركات في هذه الفترة',W/2,y+36,25,'#8a93a6',600,'center');y+=rowH;return;}
       if(i%2)rr(PAD,y,W-2*PAD,rowH,0,'#f6f8fc');const d=new Date(a.ts);
-      T((R.f!==R.t?fdm(iso(d))+' ':'')+d.toLocaleTimeString('ar-IQ-u-nu-latn',{hour:'2-digit',minute:'2-digit'}),W-PAD-20,y+35,22,'#1b2333',600,'right',190);
+      T((R.f!==R.t?fdm(iso(d))+' ':'')+ftsTime(a.ts),W-PAD-20,y+35,22,'#1b2333',600,'right',190);
       T(a.act,W-PAD-230,y+35,23,/تسديد/.test(a.act)?'#1e8e57':/دين/.test(a.act)?'#c62828':'#1b2333',700,'right',310);
       T(a.detail||'',W-PAD-560,y+35,22,'#1b2333',500,'right',540);y+=rowH;});
     g.fillStyle='#8a93a6';g.font=`500 20px ${RF}`;g.textAlign='center';g.fillText('دقّة للديون — من BYTE للحلول البرمجية  •  صفحة '+(pi+1)+' من '+chunks.length,W/2,H-60);
