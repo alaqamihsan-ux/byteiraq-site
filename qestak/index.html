@@ -393,7 +393,7 @@ if (typeof module !== 'undefined') module.exports = DiqqaSerial;
 /* ===== دقّة قسطك — النواة: الأدوات، التخزين المحلي، المزامنة، الدخول، التفعيل ===== */
 'use strict';
 /* PLATFORM و PROG_ID و APP_VER و SEAL_PUB تُحقن عند البناء (build.js) */
-var APP_VER = "1.2.2", PLATFORM = "web", PROG_ID = +"14", APP_NAME = "دقّة قسطك", BYTE_WA = '07867492096';
+var APP_VER = "1.2.3", PLATFORM = "web", PROG_ID = +"14", APP_NAME = "دقّة قسطك", BYTE_WA = '07867492096';
 var LOCAL_ONLY = PLATFORM !== 'web';
 
 /* ---------- أدوات عامة ---------- */
@@ -3337,7 +3337,8 @@ page('logs', function (flt) {
    ثلاث طرق حسب الجهاز (تُختار تلقائياً):
    1) تطبيق الأندرويد 1.2.2 فأحدث: قائمة الهاتف مباشرة عبر الجسر.
    2) متصفح Chrome على الأندرويد: نافذة اختيار جهات الاتصال (Contact Picker).
-   3) الآيفون وتطبيق الأندرويد السابق: ملف جهات الاتصال (.vcf).
+   3) الآيفون: «تعبئة جهة الاتصال» من لوحة المفاتيح لشخص واحد كل مرة (Apple لا تسمح بغير ذلك).
+   4) تطبيق الأندرويد السابق: رسالة تحديث التطبيق (1.2.3).
    لا يُحفظ أي اسم إلا بعد أن يختاره المستخدم. */
 'use strict';
 var Contacts = {
@@ -3350,59 +3351,21 @@ var Contacts = {
       return { name: String([].concat(c.name || '')[0] || '').replace(/\s+/g, ' ').trim(), tels: tels };
     }).filter(function (c) { return c.name || c.tels.length; });
   },
+  isIos: function () { return /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); },
+  APK: 'https://byteiraq.com/qestak/DiqqaQestak.apk',
+  // لا يمكن فتح الأسماء هنا: على الأندرويد نعرض التطبيق الجديد، وعلى الحاسبة نوضّح السبب
+  noDirect: function () {
+    if (!/Android/i.test(navigator.userAgent) && !window.QestakAndroid) { toast('أسماء الهاتف تُفتح من الهاتف نفسه — افتح البرنامج على هاتفك', 4000); return; }
+    sheet('حدّث التطبيق لفتح أسماء الهاتف', '<div class="card" style="line-height:1.9">التطبيق الجديد يفتح أسماء الهاتف مباشرة: تختار الاسم فينزل اسمه ورقمه.<br>يُثبَّت فوق التطبيق الحالي، وتبقى بياناتك كما هي.</div><button class="btn org" id="ctApk">' + IC('import') + ' تحميل التطبيق الجديد</button>', function (el, o) { $('#ctApk', el).onclick = function () { o.close(); Native.open(Contacts.APK); }; });
+  },
   webPicker: function () { return !!(navigator.contacts && navigator.contacts.select && window.ContactsManager); },
-  // قارئ vCard (2.1 و 3.0 و 4.0) — ومنه الأسماء العربية بترميز quoted-printable
-  parseVcf: function (txt) {
-    var out = [], cur = null;
-    txt = String(txt || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
-    var raw = txt.split('\n'), lines = [];
-    for (var i = 0; i < raw.length; i++) {
-      var l = raw[i];
-      if (/^[^:]*QUOTED-PRINTABLE[^:]*:/i.test(l)) while (/=$/.test(l) && i + 1 < raw.length) l = l.slice(0, -1) + raw[++i].replace(/^[ \t]/, '');
-      else while (i + 1 < raw.length && /^[ \t]/.test(raw[i + 1])) l += raw[++i].slice(1);
-      lines.push(l);
-    }
-    var qp = function (s) { var b = []; for (var k = 0; k < s.length; k++) { if (s[k] === '=' && /^[0-9A-F]{2}$/i.test(s.substr(k + 1, 2))) { b.push(parseInt(s.substr(k + 1, 2), 16)); k += 2; } else { var u = new TextEncoder().encode(s[k]); for (var z = 0; z < u.length; z++) b.push(u[z]); } } return new TextDecoder().decode(new Uint8Array(b)); };
-    var un = function (s) { return s.replace(/\\n/gi, ' ').replace(/\\([,;:\\])/g, '$1').trim(); };
-    lines.forEach(function (l) {
-      var p = l.indexOf(':'); if (p < 0) return;
-      var head = l.slice(0, p), val = l.slice(p + 1), key = head.split(';')[0].replace(/^[^.]*\./, '').toUpperCase();
-      if (key === 'BEGIN' && /VCARD/i.test(val)) { cur = { fn: '', n: '', tels: [] }; return; }
-      if (!cur) return;
-      if (key === 'END') { out.push({ name: cur.fn || cur.n, tels: cur.tels }); cur = null; return; }
-      if (/QUOTED-PRINTABLE/i.test(head)) val = qp(val);
-      if (key === 'FN') cur.fn = un(val);
-      else if (key === 'N') { var a = val.split(/(?<!\\);/).map(un); cur.n = [a[3], a[1], a[2], a[0], a[4]].filter(Boolean).join(' '); }
-      else if (key === 'TEL') cur.tels.push(val.replace(/^tel:/i, '').replace(/;.*$/, ''));
-    });
-    return Contacts.norm(out);
-  },
-  // شرح اختيار الملف (الآيفون أو تطبيق الأندرويد السابق) — يعيد {list, file}
-  fromFile: function () {
-    var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-    var steps = ios
-      ? ['افتح تطبيق «جهات الاتصال» في الآيفون.', 'لشخص واحد: افتح اسمه ثم «مشاركة جهة الاتصال» ← «حفظ في الملفات».', 'لكل الأسماء: اضغط «القوائم»، ثم اضغط مطولاً على «كل جهات الاتصال» ← «تصدير» ← «حفظ في الملفات».', 'ارجع إلى هنا واضغط «اختيار الملف».']
-      : ['افتح تطبيق «جهات الاتصال» في الهاتف.', 'من الإعدادات أو «الإصلاح والإدارة» اختر «تصدير إلى ملف»، ويُحفظ ملف ينتهي بـ ‎.vcf', 'ارجع إلى هنا واضغط «اختيار الملف».'];
-    return new Promise(function (res, rej) {
-      var done = false, s = sheet('من جهات الاتصال', '<div class="card">' + steps.map(function (t, i) { return '<div class="row" style="align-items:flex-start;margin-bottom:8px"><span class="pill p-blu">' + (i + 1) + '</span><div class="grow" style="line-height:1.8">' + t + '</div></div>'; }).join('') + '</div><div id="ctErr"></div><button class="btn org" id="ctFile">' + IC('import') + ' اختيار الملف</button>', function (el, o) {
-        $('#ctFile', el).onclick = function () {
-          readFileInput(ios ? '.vcf,text/vcard,text/x-vcard' : '*/*').then(function (f) { return f.text(); }).then(function (t) {
-            if (!/BEGIN:VCARD/i.test(t)) throw new Error('هذا ليس ملف جهات اتصال (‎.vcf)');
-            var l = Contacts.parseVcf(t); if (!l.length) throw new Error('لا توجد أسماء في الملف');
-            done = true; o.close(); res({ list: l, whole: true });
-          }).catch(function (e) { $('#ctErr', el).innerHTML = '<div class="err">' + esc(e.message) + '</div>'; });
-        };
-      });
-      var c = s.close; s.close = function () { c(); if (!done) rej({ cancel: 1 }); };
-      $$('.sheet-bg').slice(-1)[0].onclick = function () { s.close(); };
-    });
-  },
   // whole=true: القائمة كاملة ويجب أن يختار المستخدم منها داخل البرنامج
   get: function (multi) {
     var p;
     if (Native.hasContacts()) p = (multi ? Native.contactsList() : Native.pickContact()).then(function (t) { return { list: Contacts.norm(JSON.parse(t || '[]')), whole: multi }; });
-    else if (Contacts.webPicker()) p = navigator.contacts.select(['name', 'tel'], { multiple: !!multi }).then(function (l) { return { list: Contacts.norm(l), whole: false }; }, function (e) { if (e && (e.name === 'InvalidStateError' || e.name === 'AbortError')) throw { cancel: 1 }; return Contacts.fromFile(); });
-    else p = Contacts.fromFile();
+    else if (Contacts.webPicker()) p = navigator.contacts.select(['name', 'tel'], { multiple: !!multi }).then(function (l) { return { list: Contacts.norm(l), whole: false }; }, function (e) { if (e && (e.name === 'InvalidStateError' || e.name === 'AbortError')) throw { cancel: 1 }; Contacts.noDirect(); throw { cancel: 1 }; });
+    else if (Contacts.isIos()) { toast('الآيفون يسمح باختيار شخص واحد كل مرة — أضفه من «عميل جديد»', 5000); p = Promise.reject({ cancel: 1 }); }
+    else { Contacts.noDirect(); p = Promise.reject({ cancel: 1 }); }
     return p.then(function (r) { if (!r.list.length) throw { cancel: 1 }; return r; });
   },
   fail: function (e) { if (e && (e.cancel || e.message === 'cancel')) return; toast((e && e.message) || 'تعذّر فتح جهات الاتصال', 4000); },
@@ -3430,7 +3393,15 @@ var Contacts = {
   // يربط زر جهات الاتصال بحقلَي الاسم والهاتف
   bind: function (btn, nameEl, telEl, after) {
     if (!btn) return;
-    btn.onclick = function () { Contacts.one(function (n, t) { if (n) nameEl.value = n; if (t) telEl.value = t; [nameEl, telEl].forEach(function (e) { e.dispatchEvent(new Event('input', { bubbles: true })); }); if (after) after(n, t); }); };
+    btn.onclick = function () {
+      // الآيفون: Apple تسمح باختيار الاسم من لوحة المفاتيح فقط — نهيّئ هذين الحقلين وحدهما ونفتح الكتابة في حقل الاسم
+      if (!Native.hasContacts() && !Contacts.webPicker() && Contacts.isIos()) {
+        $$('input[data-ct]').forEach(function (e) { e.autocomplete = 'off'; e.removeAttribute('name'); e.removeAttribute('data-ct'); });
+        [[nameEl, 'name'], [telEl, 'tel']].forEach(function (x) { x[0].autocomplete = x[1]; x[0].name = x[1]; x[0].setAttribute('data-ct', 1); });
+        nameEl.focus(); toast('اضغط «تعبئة جهة الاتصال» فوق لوحة المفاتيح، ثم «جهة اتصال أخرى» واختر الاسم', 7000); return;
+      }
+      Contacts.one(function (n, t) { if (n) nameEl.value = n; if (t) telEl.value = t; [nameEl, telEl].forEach(function (e) { e.dispatchEvent(new Event('input', { bubbles: true })); }); if (after) after(n, t); });
+    };
   },
   // عدة أشخاص: مراجعة ثم حفظ دفعة واحدة (معاملة واحدة)
   importMany: function () {
