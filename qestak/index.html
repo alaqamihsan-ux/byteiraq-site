@@ -393,7 +393,7 @@ if (typeof module !== 'undefined') module.exports = DiqqaSerial;
 /* ===== دقّة قسطك — النواة: الأدوات، التخزين المحلي، المزامنة، الدخول، التفعيل ===== */
 'use strict';
 /* PLATFORM و PROG_ID و APP_VER و SEAL_PUB تُحقن عند البناء (build.js) */
-var APP_VER = "1.2.1", PLATFORM = "web", PROG_ID = +"14", APP_NAME = "دقّة قسطك", BYTE_WA = '07867492096';
+var APP_VER = "1.2.2", PLATFORM = "web", PROG_ID = +"14", APP_NAME = "دقّة قسطك", BYTE_WA = '07867492096';
 var LOCAL_ONLY = PLATFORM !== 'web';
 
 /* ---------- أدوات عامة ---------- */
@@ -445,6 +445,10 @@ var Native = (function () {
     printerList: function () { return call('printerList', []); },
     printPage: function (title) { if (A && A.printPage) { A.printPage(title || 'تقرير'); return true; } window.print(); return true; },
     pickFile: function () { return call('pickFile', []); },
+    // 1.2.2: جهات الاتصال (تطبيق الأندرويد 1.2.2 فأحدث)
+    hasContacts: function () { return !!(A && A.pickContact && A.contactsList); },
+    pickContact: function () { return call('pickContact', []); },
+    contactsList: function () { return call('contactsList', []); },
     toastNative: function (t) { try { A && A.toast && A.toast(t); } catch (e) {} },
     version: function () { try { return A && A.appVersion ? A.appVersion() : ''; } catch (e) { return ''; } }
   };
@@ -481,6 +485,8 @@ var IDB = (function () {
     del: function (store, key) { return tx(store, 'readwrite', function (s) { s.delete(key); }); },
     delMany: function (store, keys) { return tx(store, 'readwrite', function (s) { keys.forEach(function (k) { s.delete(k); }); }); },
     clear: function (store) { return tx(store, 'readwrite', function (s) { s.clear(); }); },
+    // 1.2.2: المسح والكتابة في معاملة واحدة — إذا انقطع الاسترجاع تبقى البيانات السابقة كما هي
+    replaceRows: function (pairs) { return tx('rows', 'readwrite', function (s) { try { s.clear(); pairs.forEach(function (p) { s.put(p[1], p[0]); }); } catch (e) { s.transaction.abort(); throw e; } }); },
     // 1.2.0: السجلات وصندوق الإرسال (للسحابة) في معاملة واحدة — لا يُحفظ سجل دون أن يُجدول رفعه
     putRowsOut: function (pairs) { return tx(['rows', 'outbox'], 'readwrite', function (s) { var t = s.transaction, o = t.objectStore('outbox'); pairs.forEach(function (p) { s.put(p[1], p[0]); o.put(p[1], p[0]); }); }); }
   };
@@ -584,10 +590,11 @@ var _chT; DB.changed = function () { clearTimeout(_chT); _chT = setTimeout(funct
 DB.wipe = function () { TABLES.forEach(function (t) { DB.rows[t] = {}; }); DB.outbox = {}; DB._snap = {}; return Promise.all([IDB.clear('rows'), IDB.clear('outbox')]); };
 // كتابة مجموعة سجلات كاملة في معاملة واحدة (للاسترجاع)
 DB.replaceAll = function (rowsByTable) {
-  var pairs = [], oldKeys = []; TABLES.forEach(function (t) { for (var id in (DB.rows[t] || {})) oldKeys.push(t + '|' + id); DB.rows[t] = {}; });
+  var pairs = [], oldKeys = [], before = {}; TABLES.forEach(function (t) { before[t] = DB.rows[t]; });
+  TABLES.forEach(function (t) { for (var id in (DB.rows[t] || {})) oldKeys.push(t + '|' + id); DB.rows[t] = {}; });
   Object.keys(rowsByTable).forEach(function (t) { if (TABLES.indexOf(t) < 0) return; rowsByTable[t].forEach(function (r) { r._t = t; DB.rows[t][r.id] = r; pairs.push([t + '|' + r.id, r]); }); });
   DB.snapAll();
-  return IDB.clear('rows').then(function () { return IDB.putMany('rows', pairs); }).then(function () {
+  return IDB.replaceRows(pairs).catch(function (e) { TABLES.forEach(function (t) { DB.rows[t] = before[t] || {}; }); DB.snapAll(); DB.changed(); console.error(e); throw new Error('لم يكتمل الاسترجاع — بقيت بياناتك السابقة كما هي'); }).then(function () {
     // مع السحابة: ما ليس في النسخة يُحذف من الحساب، وكل ما فيها يُرفع
     if (window.Cloud && Cloud.enabled() && Cloud.hasAccount()) { var nk = {}; pairs.forEach(function (p) { nk[p[0]] = 1; }); return Cloud.queueAll().then(function () { return Cloud.removeKeys(oldKeys.filter(function (k) { return !nk[k]; })); }); }
   }).then(function () { DB.changed(); return pairs.length; });
@@ -1964,11 +1971,12 @@ page('invoice', function (id) {
 function editInv(id) {
   var i = DB.get('invoices', id); if (!i) return;
   formSheet('تعديل القسط', [
+    { type: 'html', html: Contacts.btn('ctGuar', 'الكفيل من جهات الاتصال') },
     { k: 'guarantor', label: 'اسم الكفيل', val: i.guarantor }, { k: 'guarantorPhone', label: 'هاتف الكفيل', val: i.guarantorPhone, type: 'tel' },
     { k: 'amount', label: 'مبلغ القسط', val: i.amount, num: true, req: true }, { k: 'count', label: 'عدد الأقساط', val: i.count, num: true, req: true },
     { k: 'freq', label: 'نوع القسط', type: 'select', val: i.freq || 'm', opts: Object.keys(FREQ).map(function (k) { return [k, FREQ[k]]; }) },
     { k: 'firstDue', label: 'تاريخ أول قسط', type: 'date', val: i.firstDue }, { k: 'note', label: 'ملاحظات', type: 'textarea', val: i.note }
-  ], function (r) { if (num(r.amount) <= 0) return 'مبلغ القسط غير صحيح'; if (num(r.amount) !== num(i.amount) && num(r.count) === num(i.count)) r.count = Math.max(1, Math.ceil((num(i.total) - num(i.down) - num(i.prevPaid)) / num(r.amount))); return tx(function () { if (i.plan && (num(r.amount) !== num(i.amount) || num(r.count) !== num(i.count) || r.freq !== i.freq || r.firstDue !== i.firstDue)) delete i.plan; Object.assign(i, r); DB.save('invoices', i); resplit(i.id); log('تعديل قسط ' + custName(i.customerId)); toast('تم الحفظ'); }); });
+  ], function (r) { if (num(r.amount) <= 0) return 'مبلغ القسط غير صحيح'; if (num(r.amount) !== num(i.amount) && num(r.count) === num(i.count)) r.count = Math.max(1, Math.ceil((num(i.total) - num(i.down) - num(i.prevPaid)) / num(r.amount))); return tx(function () { if (i.plan && (num(r.amount) !== num(i.amount) || num(r.count) !== num(i.count) || r.freq !== i.freq || r.firstDue !== i.firstDue)) delete i.plan; Object.assign(i, r); DB.save('invoices', i); resplit(i.id); log('تعديل قسط ' + custName(i.customerId)); toast('تم الحفظ'); }); }, { ready: function (el) { Contacts.bind($('#ctGuar', el), $('#f_guarantor', el), $('#f_guarantorPhone', el)); } });
 }
 function postponeInv(id) {
   var i = DB.get('invoices', id), s = invState(i);
@@ -2021,7 +2029,7 @@ page('newInvoice', function (preCust) {
     '<div class="field hidden" id="niAmtF"><label>مبلغ القسط</label><input class="inp num" id="niAmt" inputmode="decimal"></div></div>' +
     '<div class="card" id="niSum"></div>' +
     '<div class="card"><div class="field" style="display:none"><label>المجموعة</label><select class="inp" id="niGrp"><option value="">بدون مجموعة</option>' + DB.list('groups').map(function (g) { return '<option value="' + g.id + '"' + (g.id === NI.groupId ? ' selected' : '') + '>' + esc(g.name) + '</option>'; }).join('') + '</select></div>' +
-    '<div class="inrow"><div class="field"><label>اسم الكفيل</label><input class="inp" id="niG"></div><div class="field"><label>هاتف الكفيل</label><input class="inp" id="niGP" type="tel" inputmode="tel"></div></div>' +
+    Contacts.btn('niGC', 'الكفيل من جهات الاتصال') + '<div class="inrow"><div class="field"><label>اسم الكفيل</label><input class="inp" id="niG"></div><div class="field"><label>هاتف الكفيل</label><input class="inp" id="niGP" type="tel" inputmode="tel"></div></div>' +
     '<div class="field"><label>ملاحظات</label><textarea class="inp" id="niNote"></textarea></div></div>' +
     '<button class="btn org" id="niSave">' + IC('check') + ' حفظ القسط</button>';
   return {
@@ -2047,6 +2055,7 @@ page('newInvoice', function (preCust) {
       $$('#niFreq button').forEach(function (b) { b.onclick = function () { NI.freq = b.dataset.v; $$('#niFreq button').forEach(function (x) { x.classList.toggle('on', x === b); }); var nd = stepDate(NI.date || today(), NI.freq, 1); set('niFirst', nd); calc(); }; });
       $('#niDate').addEventListener('change', function () { set('niFirst', stepDate($('#niDate').value || today(), NI.freq, 1)); calc(); });
       $('#niCust').onclick = function () { pickCustomer(function (c) { NI.customerId = c.id; NI.groupId = c.groupId || NI.groupId; if (!NI.guarantor) { NI.guarantor = c.guarantor || ''; NI.guarantorPhone = c.guarantorPhone || ''; } read(); NI.customerId = c.id; render(); }); };
+      Contacts.bind($('#niGC'), $('#niG'), $('#niGP'));
       $('#niNewC').onclick = function () { read(); editCustomer(null, function (c) { NI.customerId = c.id; render(); }); };
       $('#niAddIt').onclick = function () { read(); pickItem(function (it) { if (it) { if (stockOf(it.id) - NI.items.filter(function (x) { return x.itemId === it.id; }).length <= 0) { if (!S().rules.allowNegStock) return toast('المادة غير متوفرة بالمخزن — سجّل شراءها أولاً (أو فعّل البيع بلا رصيد من الإعدادات)', 4000); toast('تنبيه: المادة غير متوفرة بالمخزن'); } NI.items.push({ itemId: it.id, name: it.name, qty: 1, price: num(it.sell), cost: num(it.buy) }); syncPrice(); drawItems(); calc(); } else formSheet('مادة غير مخزنية', [{ k: 'name', label: 'اسم المادة', req: true }, { k: 'price', label: 'السعر النقدي', num: true, req: true }, { k: 'cost', label: 'سعر الشراء (اختياري للربح)', num: true }, { k: 'qty', label: 'العدد', num: true, val: 1 }], function (r) { NI.items.push({ itemId: '', name: r.name, qty: r.qty || 1, price: r.price, cost: r.cost || '' }); syncPrice(); drawItems(); calc(); }, { btn: 'إضافة' }); }, true); };
       $('#niSave').onclick = function () {
@@ -2209,7 +2218,7 @@ page('customers', function () {
   var h = searchBox('cuQ', 'ابحث بالاسم أو الهاتف أو العنوان', CuF.q) + chips('cuF', [['all', 'الكل'], ['open', 'عليهم أقساط'], ['late', 'المتأخرون'], ['free', 'ديون حرة'], ['blocked', 'المحظورون']].concat(groups.map(function (g) { return ['g:' + g.id, g.name]; })), CuF.f) + '<div id="cuList"></div>';
   return {
     title: 'إدارة العملاء', html: h, fab: function () { editCustomer(null, function (c) { go('customer', c.id); }); },
-    actions: '<button class="act" onclick="importCustomers()">' + IC('import') + ' استيراد</button>',
+    actions: '<button class="act" onclick="importMenu()">' + IC('import') + ' استيراد</button>',
     ready: function (root) {
       var draw = function () {
         var q = CuF.q, f = CuF.f, out = [];
@@ -2238,8 +2247,10 @@ function editCustomer(id, after) {
   var c = id ? DB.get('customers', id) : {};
   var groups = DB.list('groups');
   formSheet(id ? 'تعديل العميل' : 'عميل جديد', [
+    { type: 'html', html: Contacts.btn('ctCust', 'من جهات الاتصال') },
     { k: 'name', label: 'الاسم الكامل', val: c.name, req: true }, { k: 'phone', label: 'رقم الهاتف', val: c.phone, type: 'tel', ph: '07xxxxxxxxx' }, { k: 'phone2', label: 'هاتف ثانٍ', val: c.phone2, type: 'tel' },
     { k: 'address', label: 'العنوان', val: c.address }, { k: 'work', label: 'مكان العمل', val: c.work },
+    { type: 'html', html: Contacts.btn('ctGuar', 'الكفيل من جهات الاتصال') },
     { k: 'guarantor', label: 'اسم الكفيل', val: c.guarantor }, { k: 'guarantorPhone', label: 'هاتف الكفيل', val: c.guarantorPhone, type: 'tel' },
     { k: 'note', label: 'ملاحظات', type: 'textarea', val: c.note }
   ], function (r) {
@@ -2247,7 +2258,10 @@ function editCustomer(id, after) {
     if (r.phone && DB.list('customers').some(function (x) { return x.phone === r.phone && x.id !== id; })) return 'رقم الهاتف مسجّل لعميل آخر';
     var rec = Object.assign({}, c, r); if (!rec.pin) rec.pin = pin4();
     rec = DB.save('customers', rec); log((id ? 'تعديل' : 'إضافة') + ' عميل ' + rec.name); toast('تم الحفظ'); if (after) setTimeout(function () { after(rec); }, 50);
-  });
+  }, { ready: function (el) {
+    Contacts.bind($('#ctCust', el), $('#f_name', el), $('#f_phone', el), function (n, t) { var u = t && DB.list('customers').filter(function (x) { return x.id !== id && (Contacts.phone(x.phone) === t || Contacts.phone(x.phone2) === t); })[0]; $('#ferr', el).innerHTML = u ? '<div class="warn">هذا الرقم مسجّل للعميل «' + esc(u.name) + '»</div>' : ''; });
+    Contacts.bind($('#ctGuar', el), $('#f_guarantor', el), $('#f_guarantorPhone', el));
+  } });
 }
 function pickCustomer(cb) {
   sheet('اختيار العميل', searchBox('pcQ', 'ابحث بالاسم أو الهاتف') + '<button class="btn org sm" id="pcNew" style="width:100%;margin-bottom:10px">' + IC('userp') + ' عميل جديد</button><div id="pcL"></div>', function (el, o) {
@@ -2938,6 +2952,13 @@ function readFileInput(accept) {
     inp.click();
   });
 }
+/* 1.2.2: مصدر الاستيراد — الهاتف أو ملف إكسل */
+function importMenu() {
+  sheet('استيراد العملاء', '<div class="list"><div class="li" id="imPh">' + ico('users', 'g-blu', 'xs') + '<div class="grow"><b>استيراد من الهاتف</b><span class="sub">الاسم والرقم من جهات الاتصال</span></div><span class="chev">‹</span></div><div class="li" id="imXl">' + ico('import', 'g-grn', 'xs') + '<div class="grow"><b>استيراد من ملف إكسل</b><span class="sub">xlsx أو csv</span></div><span class="chev">‹</span></div></div>', function (el, o) {
+    $('#imPh', el).onclick = function () { o.close(); Contacts.importMany(); };
+    $('#imXl', el).onclick = function () { o.close(); importCustomers(); };
+  });
+}
 /* ---------------- استيراد العملاء من إكسل ---------------- */
 function importCustomers() {
   sheet('استيراد العملاء من ملف', '<div class="card"><b>جهّز سجلك دفعة واحدة</b><div class="sub" style="margin-top:4px;line-height:1.8">حمّل القالب، املأه في إكسل (الاسم، الهاتف، العنوان، الكفيل، هاتف الكفيل، ملاحظات)، ثم احفظه كـ xlsx أو csv واختره هنا.</div></div>' +
@@ -3046,6 +3067,7 @@ function openingInv(preCust) {
     { k: 'next', label: 'تاريخ القسط القادم', type: 'date', val: addMonths(today(), 1).slice(0, 8) + '01', req: true },
     { k: 'date', label: 'تاريخ البيع الأصلي (اختياري)', type: 'date', val: '' },
     { k: 'openRate', label: 'نسبة الربح من كل دفعة % (اختياري)', num: true, ph: 'مثال: 20' },
+    { type: 'html', html: Contacts.btn('ctGuar', 'الكفيل من جهات الاتصال') },
     { k: 'guarantor', label: 'الكفيل', half: false }, { k: 'guarantorPhone', label: 'هاتف الكفيل', type: 'tel' },
     { type: 'html', html: '<div class="card" id="opSum" style="margin-top:4px"></div>' }
   ], function (r) {
@@ -3060,6 +3082,7 @@ function openingInv(preCust) {
     btn: 'حفظ القسط السابق', ready: function (el, o, get) {
       var sum = function () { var r = get(), rest = r.total - r.paid, n = r.amount > 0 ? Math.ceil(rest / r.amount) : 0; $('#opSum', el).innerHTML = '<div class="kv" style="margin:0"><span>المتبقي على العميل</span><span class="money" style="color:var(--org)">' + fmt(Math.max(0, rest)) + '</span><span>الأقساط المتبقية</span><span>' + (n > 0 ? n + ' × ' + fmt(r.amount) : '—') + '</span><span>آخر قسط</span><span>' + (n > 0 && r.next ? dshow(stepDate(r.next, r.freq, n - 1)) : '—') + '</span></div>'; };
       $$('.inp', el).forEach(function (e) { e.addEventListener('input', sum); e.addEventListener('change', sum); }); sum();
+      Contacts.bind($('#ctGuar', el), $('#f_guarantor', el), $('#f_guarantorPhone', el));
       $('#opCust', el).onclick = function () { pickCustomer(function (c) { cid = c.id; $('#opCust', el).textContent = c.name; if (!$('#f_guarantor', el).value) { $('#f_guarantor', el).value = c.guarantor || ''; $('#f_guarantorPhone', el).value = c.guarantorPhone || ''; } }); };
     }
   });
@@ -3307,6 +3330,158 @@ page('logs', function (flt) {
   }).join('') + '</div>' : empty('clock', 'لا يوجد نشاط'));
   return { title: 'سجل النشاط', html: h, ready: function (root) { onChips(root, 'lgF', function (v) { Router.stack[Router.stack.length - 1].arg = v; render(); }); $('#lgW').onchange = function () { Local.set('logWho', this.value); render(); }; } };
 });
+
+;
+/* ---- contacts.js ---- */
+/* ===== 1.2.2: جهات الاتصال — الاسم والرقم فقط =====
+   ثلاث طرق حسب الجهاز (تُختار تلقائياً):
+   1) تطبيق الأندرويد 1.2.2 فأحدث: قائمة الهاتف مباشرة عبر الجسر.
+   2) متصفح Chrome على الأندرويد: نافذة اختيار جهات الاتصال (Contact Picker).
+   3) الآيفون وتطبيق الأندرويد السابق: ملف جهات الاتصال (.vcf).
+   لا يُحفظ أي اسم إلا بعد أن يختاره المستخدم. */
+'use strict';
+var Contacts = {
+  // يوحّد الرقم: ‎+964 و 00964 → 07
+  phone: function (p) { return cleanPhone(String(p || '').replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/[^0-9]/g, '').replace(/^00/, '')).replace(/^00+/, '0'); },
+  norm: function (list) {
+    return (list || []).map(function (c) {
+      var seen = {}, tels = [];
+      [].concat(c.tels || c.tel || []).forEach(function (t) { t = Contacts.phone(t); if (t.length >= 5 && !seen[t]) { seen[t] = 1; tels.push(t); } });
+      return { name: String([].concat(c.name || '')[0] || '').replace(/\s+/g, ' ').trim(), tels: tels };
+    }).filter(function (c) { return c.name || c.tels.length; });
+  },
+  webPicker: function () { return !!(navigator.contacts && navigator.contacts.select && window.ContactsManager); },
+  // قارئ vCard (2.1 و 3.0 و 4.0) — ومنه الأسماء العربية بترميز quoted-printable
+  parseVcf: function (txt) {
+    var out = [], cur = null;
+    txt = String(txt || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+    var raw = txt.split('\n'), lines = [];
+    for (var i = 0; i < raw.length; i++) {
+      var l = raw[i];
+      if (/^[^:]*QUOTED-PRINTABLE[^:]*:/i.test(l)) while (/=$/.test(l) && i + 1 < raw.length) l = l.slice(0, -1) + raw[++i].replace(/^[ \t]/, '');
+      else while (i + 1 < raw.length && /^[ \t]/.test(raw[i + 1])) l += raw[++i].slice(1);
+      lines.push(l);
+    }
+    var qp = function (s) { var b = []; for (var k = 0; k < s.length; k++) { if (s[k] === '=' && /^[0-9A-F]{2}$/i.test(s.substr(k + 1, 2))) { b.push(parseInt(s.substr(k + 1, 2), 16)); k += 2; } else { var u = new TextEncoder().encode(s[k]); for (var z = 0; z < u.length; z++) b.push(u[z]); } } return new TextDecoder().decode(new Uint8Array(b)); };
+    var un = function (s) { return s.replace(/\\n/gi, ' ').replace(/\\([,;:\\])/g, '$1').trim(); };
+    lines.forEach(function (l) {
+      var p = l.indexOf(':'); if (p < 0) return;
+      var head = l.slice(0, p), val = l.slice(p + 1), key = head.split(';')[0].replace(/^[^.]*\./, '').toUpperCase();
+      if (key === 'BEGIN' && /VCARD/i.test(val)) { cur = { fn: '', n: '', tels: [] }; return; }
+      if (!cur) return;
+      if (key === 'END') { out.push({ name: cur.fn || cur.n, tels: cur.tels }); cur = null; return; }
+      if (/QUOTED-PRINTABLE/i.test(head)) val = qp(val);
+      if (key === 'FN') cur.fn = un(val);
+      else if (key === 'N') { var a = val.split(/(?<!\\);/).map(un); cur.n = [a[3], a[1], a[2], a[0], a[4]].filter(Boolean).join(' '); }
+      else if (key === 'TEL') cur.tels.push(val.replace(/^tel:/i, '').replace(/;.*$/, ''));
+    });
+    return Contacts.norm(out);
+  },
+  // شرح اختيار الملف (الآيفون أو تطبيق الأندرويد السابق) — يعيد {list, file}
+  fromFile: function () {
+    var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    var steps = ios
+      ? ['افتح تطبيق «جهات الاتصال» في الآيفون.', 'لشخص واحد: افتح اسمه ثم «مشاركة جهة الاتصال» ← «حفظ في الملفات».', 'لكل الأسماء: اضغط «القوائم»، ثم اضغط مطولاً على «كل جهات الاتصال» ← «تصدير» ← «حفظ في الملفات».', 'ارجع إلى هنا واضغط «اختيار الملف».']
+      : ['افتح تطبيق «جهات الاتصال» في الهاتف.', 'من الإعدادات أو «الإصلاح والإدارة» اختر «تصدير إلى ملف»، ويُحفظ ملف ينتهي بـ ‎.vcf', 'ارجع إلى هنا واضغط «اختيار الملف».'];
+    return new Promise(function (res, rej) {
+      var done = false, s = sheet('من جهات الاتصال', '<div class="card">' + steps.map(function (t, i) { return '<div class="row" style="align-items:flex-start;margin-bottom:8px"><span class="pill p-blu">' + (i + 1) + '</span><div class="grow" style="line-height:1.8">' + t + '</div></div>'; }).join('') + '</div><div id="ctErr"></div><button class="btn org" id="ctFile">' + IC('import') + ' اختيار الملف</button>', function (el, o) {
+        $('#ctFile', el).onclick = function () {
+          readFileInput(ios ? '.vcf,text/vcard,text/x-vcard' : '*/*').then(function (f) { return f.text(); }).then(function (t) {
+            if (!/BEGIN:VCARD/i.test(t)) throw new Error('هذا ليس ملف جهات اتصال (‎.vcf)');
+            var l = Contacts.parseVcf(t); if (!l.length) throw new Error('لا توجد أسماء في الملف');
+            done = true; o.close(); res({ list: l, whole: true });
+          }).catch(function (e) { $('#ctErr', el).innerHTML = '<div class="err">' + esc(e.message) + '</div>'; });
+        };
+      });
+      var c = s.close; s.close = function () { c(); if (!done) rej({ cancel: 1 }); };
+      $$('.sheet-bg').slice(-1)[0].onclick = function () { s.close(); };
+    });
+  },
+  // whole=true: القائمة كاملة ويجب أن يختار المستخدم منها داخل البرنامج
+  get: function (multi) {
+    var p;
+    if (Native.hasContacts()) p = (multi ? Native.contactsList() : Native.pickContact()).then(function (t) { return { list: Contacts.norm(JSON.parse(t || '[]')), whole: multi }; });
+    else if (Contacts.webPicker()) p = navigator.contacts.select(['name', 'tel'], { multiple: !!multi }).then(function (l) { return { list: Contacts.norm(l), whole: false }; }, function (e) { if (e && (e.name === 'InvalidStateError' || e.name === 'AbortError')) throw { cancel: 1 }; return Contacts.fromFile(); });
+    else p = Contacts.fromFile();
+    return p.then(function (r) { if (!r.list.length) throw { cancel: 1 }; return r; });
+  },
+  fail: function (e) { if (e && (e.cancel || e.message === 'cancel')) return; toast((e && e.message) || 'تعذّر فتح جهات الاتصال', 4000); },
+  // شخص واحد: يعيد (الاسم، الرقم) — وإذا كان له أكثر من رقم يُسأل المستخدم
+  one: function (cb) {
+    var number = function (c) {
+      if (c.tels.length < 2) { cb(c.name, c.tels[0] || ''); if (!c.tels.length) toast('لا يوجد رقم محفوظ لهذا الاسم'); return; }
+      sheet('اختر الرقم — ' + esc(c.name), '<div class="list">' + c.tels.map(function (t, i) { return '<div class="li" data-i="' + i + '">' + ico('phone', 'g-grn', 'xs') + '<div class="grow"><b style="direction:ltr;display:inline-block">' + esc(t) + '</b></div></div>'; }).join('') + '</div>', function (el, o) { $$('.li', el).forEach(function (li) { li.onclick = function () { o.close(); cb(c.name, c.tels[+li.dataset.i]); }; }); });
+    };
+    Contacts.get(false).then(function (r) {
+      if (r.list.length === 1) return number(r.list[0]);
+      sheet('اختر الاسم', searchBox('ctQ', 'ابحث بالاسم أو الرقم') + '<div id="ctL"></div>', function (el, o) {
+        var draw = function () {
+          var f = Contacts.filter(r.list, $('#ctQ', el).value), s = f.slice(0, 200);
+          $('#ctL', el).innerHTML = s.length ? '<div class="list">' + s.map(function (c) { return '<div class="li" data-i="' + r.list.indexOf(c) + '">' + ico('user', 'g-tea', 'xs') + '<div class="grow"><b>' + esc(c.name || '—') + '</b><span class="sub">' + esc(c.tels.join(' · ') || 'بلا رقم') + '</span></div></div>'; }).join('') + '</div>' + (f.length > 200 ? '<div class="muted" style="text-align:center">اكتب في البحث لعرض الباقي</div>' : '') : empty('users', 'لا توجد نتائج');
+          $$('.li', el).forEach(function (li) { li.onclick = function () { o.close(); number(r.list[+li.dataset.i]); }; });
+        };
+        $('#ctQ', el).oninput = draw; draw();
+      });
+    }).catch(Contacts.fail);
+  },
+  filter: function (l, q) { q = String(q || '').trim(); if (!q) return l; var d = Contacts.phone(q); return l.filter(function (c) { return c.name.toLowerCase().indexOf(q.toLowerCase()) >= 0 || (d && c.tels.some(function (t) { return t.indexOf(d) >= 0; })); }); },
+  used: function () { var m = {}; DB.list('customers').forEach(function (c) { [c.phone, c.phone2].forEach(function (p) { p = Contacts.phone(p); if (p) m[p] = c.name; }); }); return m; },
+  btn: function (id, label) { return '<button type="button" class="btn lite sm" id="' + id + '" style="width:100%;margin-bottom:10px">' + IC('users') + ' ' + label + '</button>'; },
+  // يربط زر جهات الاتصال بحقلَي الاسم والهاتف
+  bind: function (btn, nameEl, telEl, after) {
+    if (!btn) return;
+    btn.onclick = function () { Contacts.one(function (n, t) { if (n) nameEl.value = n; if (t) telEl.value = t; [nameEl, telEl].forEach(function (e) { e.dispatchEvent(new Event('input', { bubbles: true })); }); if (after) after(n, t); }); };
+  },
+  // عدة أشخاص: مراجعة ثم حفظ دفعة واحدة (معاملة واحدة)
+  importMany: function () {
+    if (!can('cust.add')) return toast('ليست لديك صلاحية إضافة عميل');
+    Contacts.get(true).then(function (r) {
+      var used = Contacts.used(), first = {}, noTel = 0, L = [];
+      r.list.forEach(function (c) {
+        if (!c.tels.length) { noTel++; return; }
+        var free = c.tels.filter(function (t) { return !used[t]; }), dup = free.length < c.tels.length;   // أي رقم مسجّل = العميل موجود
+        var key = c.tels.slice().sort().join(); if (first[key]) return; first[key] = 1;
+        L.push({ name: c.name || c.tels[0], tels: c.tels, tel: c.tels[0], dup: dup, on: !dup && !r.whole });
+      });
+      if (!L.length) return toast('لا توجد أرقام في الأسماء المختارة', 3500);
+      if (r.whole) L.sort(function (a, b) { return a.name.localeCompare(b.name, 'ar'); });
+      sheet('استيراد من الهاتف', '<div id="ctErr"></div>' + searchBox('ctQ', 'ابحث بالاسم أو الرقم') + '<div class="row" style="margin-bottom:10px"><div class="grow sub" id="ctN"></div><button class="btn lite sm" id="ctAll"></button></div>' + (noTel ? '<div class="sub" style="margin-bottom:8px">' + noTel + ' بلا رقم لم تُعرض</div>' : '') + '<div id="ctL"></div><div class="btns" style="position:sticky;bottom:0;padding-top:8px;background:var(--bg)"><button class="btn org" id="ctGo"></button></div>', function (el, o) {
+        var shown = function () { return Contacts.filter(L, $('#ctQ', el).value); };
+        var count = function () {
+          var n = L.filter(function (x) { return x.on; }).length, s = shown().filter(function (x) { return !x.dup; });
+          $('#ctN', el).textContent = 'المحدد ' + n + ' من ' + L.length; $('#ctGo', el).textContent = n ? 'إضافة ' + n + ' عميل' : 'حدّد الأسماء أولاً'; $('#ctGo', el).disabled = !n;
+          $('#ctAll', el).textContent = s.length && s.every(function (x) { return x.on; }) ? 'إلغاء التحديد' : 'تحديد الكل';
+        };
+        var draw = function () {
+          var f = shown(), s = f.slice(0, 200);
+          $('#ctL', el).innerHTML = s.length ? '<div class="list">' + s.map(function (c) {
+            var i = L.indexOf(c);
+            return '<label class="li" style="' + (c.dup ? 'opacity:.55' : '') + '"><input type="checkbox" data-c="' + i + '" style="width:22px;height:22px;accent-color:var(--org)"' + (c.on ? ' checked' : '') + (c.dup ? ' disabled' : '') + '><div class="grow"><b>' + esc(c.name) + '</b>' +
+              (c.tels.length > 1 && !c.dup ? '<select class="inp" data-t="' + i + '" style="margin-top:4px">' + c.tels.map(function (t) { return '<option' + (t === c.tel ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select>' : '<span class="sub">' + esc(c.tel) + '</span>') + '</div>' + (c.dup ? '<span class="pill p-gry">مسجّل</span>' : '') + '</label>';
+          }).join('') + '</div>' + (f.length > 200 ? '<div class="muted" style="text-align:center">يُعرض أول 200 اسم — اكتب في البحث لعرض الباقي</div>' : '') : empty('users', 'لا توجد نتائج');
+          $$('[data-c]', el).forEach(function (e) { e.onchange = function () { L[+e.dataset.c].on = e.checked; count(); }; });
+          $$('[data-t]', el).forEach(function (e) { e.onchange = function () { L[+e.dataset.t].tel = e.value; }; });
+          count();
+        };
+        $('#ctQ', el).oninput = draw;
+        $('#ctAll', el).onclick = function () { var s = shown().filter(function (x) { return !x.dup; }), all = s.every(function (x) { return x.on; }); s.forEach(function (x) { x.on = !all; }); draw(); };
+        var busy = false;
+        $('#ctGo', el).onclick = function () {
+          if (busy) return; busy = true;
+          var now = Contacts.used(), add = 0, skip = 0;
+          var ok = tx(function () {
+            L.forEach(function (x) { if (!x.on) return; if (now[x.tel]) { skip++; return; } now[x.tel] = x.name; DB.save('customers', { name: x.name, phone: x.tel, pin: pin4() }, true); add++; });
+            log('استيراد ' + add + ' عميل من جهات الاتصال'); return true;
+          });
+          if (!ok) { busy = false; return; }
+          DB.changed(); o.close(); toast('تمت إضافة ' + add + ' عميل' + (skip ? ' — تُخطّي ' + skip + ' مكرر' : ''), 3500);
+          setTimeout(function () { render(true); }, 60);
+        };
+        draw();
+      });
+    }).catch(Contacts.fail);
+  }
+};
 
 ;
 /* ---- print.js ---- */
