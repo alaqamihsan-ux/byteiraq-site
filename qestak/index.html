@@ -393,7 +393,7 @@ if (typeof module !== 'undefined') module.exports = DiqqaSerial;
 /* ===== دقّة قسطك — النواة: الأدوات، التخزين المحلي، المزامنة، الدخول، التفعيل ===== */
 'use strict';
 /* PLATFORM و PROG_ID و APP_VER و SEAL_PUB تُحقن عند البناء (build.js) */
-var APP_VER = "1.2.3", PLATFORM = "web", PROG_ID = +"14", APP_NAME = "دقّة قسطك", BYTE_WA = '07867492096';
+var APP_VER = "1.2.5", PLATFORM = "web", PROG_ID = +"14", APP_NAME = "دقّة قسطك", BYTE_WA = '07867492096';
 var LOCAL_ONLY = PLATFORM !== 'web';
 
 /* ---------- أدوات عامة ---------- */
@@ -493,7 +493,7 @@ var IDB = (function () {
 })();
 
 /* ---------- قاعدة البيانات في الذاكرة + صندوق الإرسال ---------- */
-var TABLES = ['meta', 'users', 'groups', 'customers', 'items', 'invoices', 'payments', 'freeDebts', 'books', 'pages', 'entries', 'capital', 'expenses', 'purchases', 'receipts', 'cashMoves', 'suppliers', 'supPays', 'logs'];
+var TABLES = ['meta', 'users', 'groups', 'customers', 'items', 'invoices', 'payments', 'freeDebts', 'books', 'pages', 'entries', 'capital', 'expenses', 'purchases', 'receipts', 'cashMoves', 'suppliers', 'supPays', 'logs', 'files'];
 var DB = { rows: {}, outbox: {}, listeners: [], _snap: {} };
 // 1.2.1: نسخة نصية من كل سجل كما حُفظ آخر مرة — حتى يُعرف ما تغيّر فعلاً (البرنامج أحياناً يعدّل السجل في الذاكرة قبل حفظه)
 DB.snapAll = function () { DB._snap = {}; TABLES.forEach(function (t) { var o = DB.rows[t] || {}; for (var id in o) DB._snap[t + '|' + id] = JSON.stringify(o[id]); }); };
@@ -544,7 +544,7 @@ function saveFailed(e) {
 }
 // جداول يحتاج تعديلها صلاحية المالك (مربوطة بالحفظ نفسه لا بالأزرار فقط)
 var OWNER_TABLES = { users: 1, meta: 1 };
-var AUDIT_TABLES = { suppliers: 'مورّد', supPays: 'تسديد مورّد', invoices: 'قسط', payments: 'دفعة', customers: 'عميل', freeDebts: 'دين حر', entries: 'قيد دفتر', capital: 'رأس مال', expenses: 'مصروف', purchases: 'شراء', cashMoves: 'حركة صندوق', receipts: 'وصل', users: 'مستخدم', items: 'مادة', groups: 'مجموعة' };
+var AUDIT_TABLES = { suppliers: 'مورّد', supPays: 'تسديد مورّد', invoices: 'قسط', payments: 'دفعة', customers: 'عميل', freeDebts: 'دين حر', entries: 'قيد دفتر', capital: 'رأس مال', expenses: 'مصروف', purchases: 'شراء', cashMoves: 'حركة صندوق', receipts: 'وصل', users: 'مستخدم', items: 'مادة', groups: 'مجموعة', files: 'صورة مرفقة' };
 DB.save = function (t, rec, quiet) {
   if (OWNER_TABLES[t] && Session.user && !isOwner() && !(t === 'users' && rec.id === Session.user.id)) throw new Error('هذا الإجراء للمالك فقط');
   if (!rec.id) rec.id = uid(t.slice(0, 2) + '_');
@@ -590,6 +590,9 @@ var _chT; DB.changed = function () { clearTimeout(_chT); _chT = setTimeout(funct
 DB.wipe = function () { TABLES.forEach(function (t) { DB.rows[t] = {}; }); DB.outbox = {}; DB._snap = {}; return Promise.all([IDB.clear('rows'), IDB.clear('outbox')]); };
 // كتابة مجموعة سجلات كاملة في معاملة واحدة (للاسترجاع)
 DB.replaceAll = function (rowsByTable) {
+  // 1.2.5: الصور لا تُفقد عند الاسترجاع — تبقى الصور الحالية وتُضاف إليها صور النسخة (إن وُجدت فيها)
+  var fm = {}; DB.list('files', true).concat(rowsByTable.files || []).forEach(function (f) { if (f && f.id && (!fm[f.id] || num(f._u) > num(fm[f.id]._u))) fm[f.id] = f; });
+  rowsByTable = Object.assign({}, rowsByTable, { files: Object.keys(fm).map(function (k) { return fm[k]; }) });
   var pairs = [], oldKeys = [], before = {}; TABLES.forEach(function (t) { before[t] = DB.rows[t]; });
   TABLES.forEach(function (t) { for (var id in (DB.rows[t] || {})) oldKeys.push(t + '|' + id); DB.rows[t] = {}; });
   Object.keys(rowsByTable).forEach(function (t) { if (TABLES.indexOf(t) < 0) return; rowsByTable[t].forEach(function (r) { r._t = t; DB.rows[t][r.id] = r; pairs.push([t + '|' + r.id, r]); }); });
@@ -604,7 +607,7 @@ function log(action) { DB.save('logs', { date: today(), time: timeNow(), action:
 /* ---------- الإعدادات ---------- */
 var DEF_SET = {
   shopName: '', shopPhone: '', shopAddress: '', receiptNote: 'شكراً لتعاملكم معنا',
-  rules: { noOverdraw: false, oneAday: false, noDupInvoice: false, noOldDates: false, noZero: true, confirmDelete: true, allowNegStock: false },
+  rules: { noOverdraw: false, downFirst: true, oneAday: false, noDupInvoice: false, noOldDates: false, noZero: true, confirmDelete: true, allowNegStock: false },
   autoBackupEvery: 20,
   stagnantDays: 60, graceDays: 0, simpleView: false,
   tplDue: 'السلام عليكم {الاسم}، نذكّركم بأن قسطكم البالغ {المبلغ} مستحق بتاريخ {التاريخ}. {المحل}',
@@ -675,6 +678,11 @@ var PERM_NAMES = {};
 function checkPerm(t, old, r) {
   if (!Session.user || isOwner() || DB._sys || t === 'logs' || t === 'meta' || t === 'users' || t === 'groups') return;
   var p = null;
+  if (t === 'files') {   // صور العميل: من يضيف أو يعدّل العملاء — صور التسديد: من يستلم (والحذف لمن يحذف التسديدات)
+    var pay = String((old || r).ref).indexOf('payments|') === 0;
+    if (pay ? !can(old ? 'pay.del' : 'receive') : !(can('cust.edit') || (!old && can('cust.add')))) throw permErr(pay ? (old ? 'pay.del' : 'receive') : 'cust.edit');
+    return;
+  }
   if (!old) {
     p = t === 'cashMoves' ? (r.kind === 'out' ? 'cash.out' : 'cash.in') : PERM_ADD[t];
     if (t === 'payments' && !p) p = 'receive';
@@ -740,7 +748,9 @@ var BK = {
   },
   tag: function (plain, iv) { return this.hex(DiqqaSerial.sha256(this.toBytes(this.K + '|tag|' + iv + '|' + plain))); },
   make: function (kind) {
-    var rows = {}, n = 0; TABLES.forEach(function (t) { rows[t] = DB.list(t, true); n += rows[t].length; });
+    // 1.2.5: الصور كبيرة، فتدخل في النسخ التي يأخذها المستخدم بيده وقبل التصفير فقط (النسخ التلقائية بلا صور حتى تبقى سريعة)
+    var full = !kind || { manual: 1, 'drive-manual': 1, 'before-reset': 1 }[kind];
+    var rows = {}, n = 0; TABLES.forEach(function (t) { if (t === 'files' && !full) return; rows[t] = DB.list(t, true); n += rows[t].length; });
     var plain = JSON.stringify({ app: 'diqqa-qestak', ver: APP_VER, at: new Date().toISOString(), shop: Session.shop, rows: rows });
     var iv = uid('iv'), data = this.xor(this.toBytes(plain), iv);
     return { text: JSON.stringify({ app: 'diqqa-qestak', v: 2, enc: 'dq1', kind: kind || 'manual', ver: APP_VER, at: new Date().toISOString(), shop: (Session.shop && Session.shop.name) || '', count: n, iv: iv, tag: this.tag(plain, iv), data: this.b64(data) }), count: n };
@@ -832,7 +842,7 @@ function restoreTest() {
   }).then(function (l) {
     var last = l && l[0]; if (!last) throw new Error('لا توجد نسخة احتياطية بعد — خذ نسخة من «النسخ الاحتياطي» ثم أعد الاختبار');
     return AutoBackup.read(last.name).then(function (txt) {
-      var d = BK.read(txt), v = BK.verifyRows(d), cur = 0; TABLES.forEach(function (t) { cur += DB.list(t, true).length; });
+      var d = BK.read(txt), v = BK.verifyRows(d), cur = 0; TABLES.forEach(function (t) { if (d.rows[t]) cur += DB.list(t, true).length; });
       if (v.bad) throw new Error('النسخة تحتوي ' + v.bad + ' سجل تالف');
       return { ok: true, name: last.name, at: last.at, n: v.n, cur: cur, shop: d.shop && d.shop.name };
     });
@@ -1140,7 +1150,7 @@ var Cloud = (function () {
     }
     return p.then(function () {
       if (Session.shop) acc().set({ qShop: Session.shop }, { merge: true }).catch(function () { });
-      var first = listen(); on = true; licSave();
+      var first = listen(); on = true; licSave(); pullFiles();
       // ننتظر وصول بيانات الحساب أول مرة (هاتف جديد: المستخدمون والزبائن) — بحد أقصى 20 ثانية
       return Promise.race([first, new Promise(function (r) { setTimeout(r, fresh ? 20000 : 1); })]).then(function () { return push(true); });
     }).then(function () { if (state !== 'err') setState('on'); setCfg({ last: Date.now() }); },
@@ -1175,7 +1185,9 @@ var Cloud = (function () {
     if (pushing) { if (wait) return pushing; pushT = setTimeout(function () { push(false); }, 1500); return Promise.resolve(); }
     var keys = Object.keys(DB.outbox); if (!keys.length) return Promise.resolve();
     setState('busy', 'جاري رفع ' + keys.length + ' سجل…');
-    var chunks = []; for (var i = 0; i < keys.length; i += 400) chunks.push(keys.slice(i, i + 400));
+    var chunks = []; var cz = 0, cc = [];   // 1.2.5: حد الدفعة بالعدد وبالحجم (الصور)
+    keys.forEach(function (k) { var z = k.indexOf('files|') === 0 ? String((DB.outbox[k] || {}).img || '').length + 500 : 1500; if (cc.length && (cc.length >= 400 || cz + z > 4e6)) { chunks.push(cc); cc = []; cz = 0; } cc.push(k); cz += z; });
+    if (cc.length) chunks.push(cc);
     var done = 0;
     pushing = chunks.reduce(function (pr, ch) {
       return pr.then(function () {
@@ -1231,6 +1243,16 @@ var Cloud = (function () {
       if (d.qShop && (!Session.shop || !Session.shop.id)) { Session.shop = d.qShop; Session.store(); }
     }, function () { });
     return firstP;
+  }
+  // 1.2.5: مرة واحدة بعد التحديث — صور أضافها هاتف آخر قبل أن يتحدّث هذا الهاتف (النسخة السابقة كانت تتجاهلها)
+  function pullFiles() {
+    if (Local.get('filesPull', '') === user.uid) return;
+    var who = user.uid;
+    rowsCol().where('t', '==', 'files').get().then(function (q) {
+      var put = [];
+      q.forEach(function (doc) { var d = doc.data(), r; if (d.del || !d.j) return; try { r = JSON.parse(d.j); } catch (e) { return; } var cur = (DB.rows.files || {})[d.id]; if (!cur || num(cur._u) < num(r._u)) put.push(['files|' + d.id, r]); });
+      return (put.length ? IDB.putMany('rows', put) : Promise.resolve()).then(function () { put.forEach(function (p) { p[1]._t = 'files'; DB.rows.files[p[1].id] = p[1]; DB._snap[p[0]] = JSON.stringify(p[1]); }); Local.set('filesPull', who); if (put.length) DB.changed(); });
+    }).catch(function (e) { console.error(e); });
   }
   function stop() { if (unsub) unsub(); if (unsubAcc) unsubAcc(); unsub = unsubAcc = null; on = false; }
   // حذف سجلات من الحساب (التصفير / الاسترجاع): تُكتب «محذوفة» حتى تُحذف من كل الهواتف
@@ -1489,9 +1511,12 @@ function computeInvoice(o) {
   var price = num(o.price), rate = num(o.rate), down = num(o.down), count = Math.max(1, Math.round(num(o.count) || 1));
   var total = o.totalManual ? num(o.total) : Math.round(price + price * rate / 100);
   var rest = Math.max(0, total - down);
+  // 1.2.5: «المقدمة هي القسط الأول»: العدد المكتوب يشمل المقدمة، والمتبقي يُقسَّم على ما بعدها
+  var off = o.downIn && down > 0 ? 1 : 0; count = Math.max(1, count - off);
   var amount = o.amountManual ? num(o.amount) : Math.ceil(rest / count / 250) * 250; if (!o.amountManual && amount * (count - 1) >= rest) amount = Math.max(250, Math.floor(rest / count / 250) * 250);
   if (o.amountManual && amount > 0) count = Math.max(1, Math.ceil(rest / amount));
-  return { price: price, rate: rate, total: total, down: down, count: count, amount: amount, rest: rest };
+  if (!(total > 0)) amount = 0;   // لا يُعرض مبلغ قسط قبل كتابة السعر
+  return { off: off, shown: count + off, price: price, rate: rate, total: total, down: down, count: count, amount: amount, rest: rest };
 }
 
 /* أقساط الفاتورة: [{due, amount}] — مخصّصة (inv.plan) أو محسوبة من مبلغ القسط والعدد، مع التأجيل */
@@ -1511,6 +1536,20 @@ function schedule(inv) {
     out.push({ n: i + 1, due: x.due, amount: Math.round(part), paid: Math.round(covered), state: covered >= part - 0.5 ? 'paid' : covered > 0 ? 'part' : x.due < t ? 'late' : 'open' });
   });
   return out;
+}
+
+// 1.2.5: عدد الأقساط المعروض والجدول المعروض (المقدمة قسط أول إذا اختير ذلك)
+function downOff(inv) { return inv.downIn && num(inv.down) > 0 ? 1 : 0; }
+function cntShow(inv) { return (Math.round(num(inv.count)) || 1) + downOff(inv); }
+function schedView(inv) {
+  var L = schedule(inv); if (!downOff(inv)) return L;
+  return [{ n: 1, due: inv.date, amount: num(inv.down), paid: num(inv.down), state: 'paid', isDown: 1 }].concat(L.map(function (x) { x.n++; return x; }));
+}
+// أقصى خصم مسموح: الربح الذي لم يتحقق بعد (الخصم لا يمس رأس المال). القسط المُرحَّل بلا نسبة ربح: ربحه غير معروف فلا يُقيَّد
+function maxDisc(inv) {
+  var s = invState(inv);
+  if (inv.opening) { var r = profitRatio(inv); return r > 0 ? Math.floor(s.remaining * r) : s.remaining; }
+  return Math.max(0, Math.min(s.remaining, Math.round(s.profitTotal - s.profitPaid)));
 }
 
 /* توليد جدول أقساط: المتبقي على العدد، مقرّباً (250/500/1000)، وآخر قسط يأخذ الفرق */
@@ -1882,7 +1921,7 @@ function quickReceive() {
 
 /* ---------------- المزيد (شاشة الأيقونات) ---------------- */
 var MORE = [
-  ['القسم الرئيسي', [['newInvoice', 'قسط جديد', 'plus', 'g-org', 'newInvoice'], ['openings', 'أقساط سابقة (ترحيل)', 'hist', 'g-cyn', 'newInvoice'], ['due', 'المتأخرون والمستحقون', 'late', 'g-red', 'due'], ['messages', 'رسائل واتساب', 'wa', 'g-grn', 'due'], ['schedule', 'أقساط اليوم', 'cal', 'g-ind', 'invoices'], ['calc', 'حاسبة الأقساط', 'calc', 'g-cyn', 'invoices']]],
+  ['القسم الرئيسي', [['newInvoice', 'قسط جديد', 'plus', 'g-org', 'newInvoice'], ['openings', 'أقساط سابقة (ترحيل)', 'hist', 'g-cyn', 'newInvoice'], ['due', 'المتأخرون والمستحقون', 'late', 'g-red', 'due'], ['messages', 'رسائل واتساب', 'wa', 'g-grn', 'due'], ['schedule', 'أقساط اليوم', 'cal', 'g-ind', 'invoices'], ['guarantors', 'الكفلاء', 'shield', 'g-brn', 'invoices'], ['calc', 'حاسبة الأقساط', 'calc', 'g-cyn', 'invoices']]],
   ['الأموال', [['cash', 'الخزنة والصندوق', 'cash', 'g-tea', 'cash'], ['capital', 'رأس المال والأرباح', 'coins', 'g-ylw g-org', 'capital'], ['free', 'الديون الحرة', 'dollar', 'g-pur', 'free'], ['books', 'دفاتر الديون', 'book', 'g-brn', 'books'], ['expenses', 'المصاريف', 'wallet', 'g-pnk', 'expenses'], ['stagnant', 'الديون الراكدة', 'sleep', 'g-gry', 'due']]],
   ['المخزن والوصولات', [['store', 'المخزن والمواد', 'box', 'g-blu', 'store'], ['purchases', 'المشتريات', 'bag', 'g-cyn', 'store'], ['suppliers', 'المورّدون وديونهم', 'users', 'g-brn', 'store'], ['trust', 'وصولات الأمانة', 'hand', 'g-lim', 'receipts'], ['warranty', 'وصولات الضمان', 'shield', 'g-ind', 'receipts']]],
   ['الإدارة', [['reports', 'التقارير والطباعة', 'chart', 'g-ind', 'reports'], ['blocked', 'الحسابات المحظورة', 'lock', 'g-red', 'customers'], ['deleted', 'المحذوفات', 'archive', 'g-gry', 'delete'], ['logs', 'سجل النشاط', 'clock', 'g-brn', 'owner'], ['safety', 'سلامة البيانات', 'shield', 'g-grn', 'owner'], ['settings', 'الإعدادات', 'gear', 'g-gry', 'owner'], ['sync', CLOUD_APP ? 'الحساب والنسخ الاحتياطي' : 'النسخ الاحتياطي', CLOUD_APP ? 'sync' : 'archive', 'g-blu', ''], ['about', 'حول البرنامج', 'info', 'g-org', '']]]
@@ -1954,15 +1993,15 @@ function noPerm() { return { title: 'غير مسموح', html: empty('lock', 'ل
 /* ---------------- تفاصيل القسط ---------------- */
 page('invoice', function (id) {
   var i = DB.get('invoices', id); if (!i) return { title: 'القسط', html: empty('inst', 'القسط غير موجود أو محذوف') };
-  var s = invState(i), c = DB.get('customers', i.customerId) || {}, sch = schedule(i);
+  var s = invState(i), c = DB.get('customers', i.customerId) || {}, sch = schedView(i);
   var h = '<div class="card"><div class="row">' + ico('user', 'g-tea', 's') + '<div class="grow"><div class="name">' + esc(c.name || '—') + '</div><div class="sub">' + esc(c.phone || '') + ' · فاتورة رقم ' + (i.no || '') + '</div></div>' + statusPill(s) + '</div>' +
-    '<div class="kv"><span>المادة</span><span>' + esc(invTitle(i)) + '</span><span>تاريخ البيع</span><span>' + dshow(i.date) + '</span><span>السعر النقدي</span><span class="money">' + fmt(i.price) + '</span><span>نسبة الفائدة</span><span>' + num(i.rate) + '%</span><span>المبلغ الكلي</span><span class="money">' + fmt(s.total) + '</span><span>المقدمة</span><span class="money">' + fmt(i.down) + '</span><span>القسط</span><span class="money">' + fmt(i.amount) + ' × ' + i.count + ' (' + FREQ[i.freq || 'm'] + ')</span><span>المسدّد</span><span class="money" style="color:var(--grn)">' + fmt(s.covered) + '</span>' + (s.disc ? '<span>الخصومات</span><span class="money">' + fmt(s.disc) + '</span>' : '') + '<span>المتبقي</span><span class="money" style="color:var(--org)">' + fmt(s.remaining) + '</span>' + (s.lateAmt ? '<span style="color:var(--red)">المتأخر</span><span class="money" style="color:var(--red)">' + fmt(s.lateAmt) + '</span>' : '') + '<span>القسط القادم</span><span>' + (s.closed ? '—' : dshow(s.nextDue) + ' (' + fmt(s.nextAmt) + ')') + '</span>' + (i.opening ? '<span>مسدّد قبل البرنامج</span><span class="money">' + fmt(i.prevPaid) + ' <span class="pill p-gry">رصيد مُرحَّل</span></span>' : '') + (can('reports') ? '<span>الربح الكلي</span><span class="money">' + fmt(s.profitTotal) + '</span><span>الربح المتحقق</span><span class="money">' + fmt(s.profitPaid) + '</span>' : '') + (i.guarantor ? '<span>الكفيل</span><span>' + esc(i.guarantor) + (i.guarantorPhone ? ' — ' + esc(i.guarantorPhone) : '') + '</span>' : '') + (i.note ? '<span>ملاحظات</span><span>' + esc(i.note) + '</span>' : '') + '</div>' +
+    '<div class="kv"><span>المادة</span><span>' + esc(invTitle(i)) + '</span><span>تاريخ البيع</span><span>' + dshow(i.date) + '</span><span>السعر النقدي</span><span class="money">' + fmt(i.price) + '</span><span>نسبة الفائدة</span><span>' + num(i.rate) + '%</span><span>المبلغ الكلي</span><span class="money">' + fmt(s.total) + '</span><span>المقدمة</span><span class="money">' + fmt(i.down) + '</span><span>القسط</span><span class="money">' + fmt(i.amount) + ' × ' + (i.count) + (downOff(i) ? ' + المقدمة' : '') + ' (' + FREQ[i.freq || 'm'] + ')</span><span>المسدّد</span><span class="money" style="color:var(--grn)">' + fmt(s.covered) + '</span>' + (s.disc ? '<span>الخصومات</span><span class="money">' + fmt(s.disc) + '</span>' : '') + '<span>المتبقي</span><span class="money" style="color:var(--org)">' + fmt(s.remaining) + '</span>' + (s.lateAmt ? '<span style="color:var(--red)">المتأخر</span><span class="money" style="color:var(--red)">' + fmt(s.lateAmt) + '</span>' : '') + '<span>القسط القادم</span><span>' + (s.closed ? '—' : dshow(s.nextDue) + ' (' + fmt(s.nextAmt) + ')') + '</span>' + (i.opening ? '<span>مسدّد قبل البرنامج</span><span class="money">' + fmt(i.prevPaid) + ' <span class="pill p-gry">رصيد مُرحَّل</span></span>' : '') + (can('reports') ? '<span>الربح الكلي</span><span class="money">' + fmt(s.profitTotal) + '</span><span>الربح المتحقق</span><span class="money">' + fmt(s.profitPaid) + '</span>' : '') + (i.guarantor ? '<span>الكفيل</span><span>' + esc(i.guarantor) + (i.guarantorPhone ? ' — ' + esc(i.guarantorPhone) : '') + '</span>' + guarKv(i) : '') + (i.note ? '<span>ملاحظات</span><span>' + esc(i.note) + '</span>' : '') + '</div>' +
     '<div class="bar' + (s.status === 'late' ? ' red' : '') + '"><i style="width:' + s.pct + '%"></i></div><div class="sub" style="margin-top:4px">تم تسديد ' + s.pct + '%</div></div>';
   if (!s.closed && can('receive')) h += '<button class="btn" style="margin-bottom:10px" onclick="go(\'receive\',\'' + i.id + '\')">' + IC('cash') + ' استلام القسط</button>';
-  h += '<div class="grid3" style="margin-bottom:6px">' + mini('sendInvMsg', 'واتساب', 'wa', 'g-grn') + mini('printStatement', 'كشف حساب', 'print', 'g-blu') + mini('shareStatement', 'إرسال الكشف', 'export', 'g-ind') + (can('newInvoice') && !s.closed ? mini('addItemToInv', 'مادة إضافية', 'plus', 'g-org') + mini('postponeInv', 'تمديد الموعد', 'cal', 'g-pur') + mini('editInv', 'تعديل', 'edit', 'g-gry') : '') + (can('delete') ? mini('closeOrDelInv', s.closed ? 'حذف' : 'إغلاق/حذف', 'trash', 'g-red') : '') + '</div>';
+  h += '<div class="grid3" style="margin-bottom:6px">' + mini('sendInvMsg', 'واتساب', 'wa', 'g-grn') + mini('printStatement', 'كشف حساب', 'print', 'g-blu') + mini('shareStatement', 'إرسال الكشف', 'export', 'g-ind') + (canClear(i) ? mini('clearanceMenu', 'براءة ذمة', 'shield', 'g-tea') : '') + (can('newInvoice') && !s.closed ? mini('addItemToInv', 'مادة إضافية', 'plus', 'g-org') + mini('postponeInv', 'تمديد الموعد', 'cal', 'g-pur') + mini('editInv', 'تعديل', 'edit', 'g-gry') : '') + (can('delete') ? mini('closeOrDelInv', s.closed ? 'حذف' : 'إغلاق/حذف', 'trash', 'g-red') : '') + '</div>';
   h += '<div class="sec">جدول الأقساط</div><div class="list">' + sch.map(function (x) {
     var p = x.state === 'paid' ? '<span class="pill p-grn">مسدّد</span>' : x.state === 'part' ? '<span class="pill p-ylw">جزئي ' + fmt(x.paid, false) + '</span>' : x.state === 'late' ? '<span class="pill p-red">متأخر</span>' : '<span class="pill p-gry">قادم</span>';
-    return '<div class="li" style="cursor:default"><b style="width:28px;text-align:center;color:var(--ink3)">' + x.n + '</b><div class="grow"><b>' + dshow(x.due) + '</b></div><span class="money">' + fmt(x.amount) + '</span>' + p + '</div>';
+    return '<div class="li" style="cursor:default"><b style="width:28px;text-align:center;color:var(--ink3)">' + x.n + '</b><div class="grow"><b>' + dshow(x.due) + '</b>' + (x.isDown ? '<span class="sub">المقدمة</span>' : '') + '</div><span class="money">' + fmt(x.amount) + '</span>' + p + '</div>';
   }).join('') + '</div>';
   h += '<div class="sec">التسديدات (' + s.pays.length + ')</div>' + (s.pays.length ? s.pays.slice().reverse().map(payCard).join('') : '<div class="card muted" style="text-align:center">لا توجد تسديدات بعد</div>');
   return { title: 'تفاصيل القسط', html: h };
@@ -1973,10 +2012,11 @@ function editInv(id) {
   formSheet('تعديل القسط', [
     { type: 'html', html: Contacts.btn('ctGuar', 'الكفيل من جهات الاتصال') },
     { k: 'guarantor', label: 'اسم الكفيل', val: i.guarantor }, { k: 'guarantorPhone', label: 'هاتف الكفيل', val: i.guarantorPhone, type: 'tel' },
-    { k: 'amount', label: 'مبلغ القسط', val: i.amount, num: true, req: true }, { k: 'count', label: 'عدد الأقساط', val: i.count, num: true, req: true },
+    { k: 'guarantorId', label: 'رقم بطاقة الكفيل', val: i.guarantorId }, { k: 'guarantorAddr', label: 'عنوان الكفيل', val: i.guarantorAddr },
+    { k: 'amount', label: 'مبلغ القسط', val: i.amount, num: true, req: true }, { k: 'count', label: downOff(i) ? 'عدد الأقساط (مع المقدمة)' : 'عدد الأقساط', val: cntShow(i), num: true, req: true },
     { k: 'freq', label: 'نوع القسط', type: 'select', val: i.freq || 'm', opts: Object.keys(FREQ).map(function (k) { return [k, FREQ[k]]; }) },
-    { k: 'firstDue', label: 'تاريخ أول قسط', type: 'date', val: i.firstDue }, { k: 'note', label: 'ملاحظات', type: 'textarea', val: i.note }
-  ], function (r) { if (num(r.amount) <= 0) return 'مبلغ القسط غير صحيح'; if (num(r.amount) !== num(i.amount) && num(r.count) === num(i.count)) r.count = Math.max(1, Math.ceil((num(i.total) - num(i.down) - num(i.prevPaid)) / num(r.amount))); return tx(function () { if (i.plan && (num(r.amount) !== num(i.amount) || num(r.count) !== num(i.count) || r.freq !== i.freq || r.firstDue !== i.firstDue)) delete i.plan; Object.assign(i, r); DB.save('invoices', i); resplit(i.id); log('تعديل قسط ' + custName(i.customerId)); toast('تم الحفظ'); }); }, { ready: function (el) { Contacts.bind($('#ctGuar', el), $('#f_guarantor', el), $('#f_guarantorPhone', el)); } });
+    { k: 'firstDue', label: downOff(i) ? 'تاريخ القسط الثاني' : 'تاريخ أول قسط', type: 'date', val: i.firstDue }, { k: 'note', label: 'ملاحظات', type: 'textarea', val: i.note }
+  ], function (r) { if (num(r.amount) <= 0) return 'مبلغ القسط غير صحيح'; r.count = Math.max(1, Math.round(num(r.count)) - downOff(i)); if (num(r.amount) !== num(i.amount) && num(r.count) === num(i.count)) r.count = Math.max(1, Math.ceil((num(i.total) - num(i.down) - num(i.prevPaid)) / num(r.amount))); return tx(function () { if (i.plan && (num(r.amount) !== num(i.amount) || num(r.count) !== num(i.count) || r.freq !== i.freq || r.firstDue !== i.firstDue)) delete i.plan; Object.assign(i, r); DB.save('invoices', i); resplit(i.id); log('تعديل قسط ' + custName(i.customerId)); toast('تم الحفظ'); }); }, { ready: function (el) { Contacts.bind($('#ctGuar', el), $('#f_guarantor', el), $('#f_guarantorPhone', el)); } });
 }
 function postponeInv(id) {
   var i = DB.get('invoices', id), s = invState(i);
@@ -2016,26 +2056,27 @@ var NI = null;
 page('newInvoice', function (preCust) {
   if (!can('newInvoice')) return noPerm();
   var s = S();
-  if (!NI || NI._for !== (preCust || '')) NI = { _for: preCust || '', customerId: preCust || '', items: [], price: 0, rate: Local.get('lastRate', 0), down: 0, count: 10, freq: 'm', date: today(), firstDue: addMonths(today(), 1), amountManual: false, amount: 0, guarantor: '', guarantorPhone: '', note: '', groupId: '' };
-  if (preCust && !NI.groupId) { var pc = DB.get('customers', preCust); if (pc) { NI.groupId = pc.groupId || ''; NI.guarantor = pc.guarantor || ''; NI.guarantorPhone = pc.guarantorPhone || ''; } }
+  if (!NI || NI._for !== (preCust || '')) NI = { _for: preCust || '', customerId: preCust || '', items: [], price: 0, rate: Local.get('lastRate', 0), down: 0, count: 10, freq: 'm', date: today(), firstDue: addMonths(today(), 1), amountManual: false, amount: 0, guarantor: '', guarantorPhone: '', guarantorId: '', guarantorAddr: '', downIn: !!s.rules.downFirst, note: '', groupId: '' };
+  if (preCust && !NI.groupId) { var pc = DB.get('customers', preCust); if (pc) { NI.groupId = pc.groupId || ''; NI.guarantor = pc.guarantor || ''; NI.guarantorPhone = pc.guarantorPhone || ''; NI.guarantorId = pc.guarantorId || ''; NI.guarantorAddr = pc.guarantorAddr || ''; } }
   var h = '<div class="li" style="background:#fff;border-radius:14px;margin-bottom:12px" onclick="openingInv(NI && NI.customerId)">' + ico('hist', 'g-cyn', 'xs') + '<div class="grow"><b>قسط سابق (ترحيل رصيد)</b><span class="sub">قسط ساري من قبل البرنامج — لا يدخل الصندوق ولا المخزن</span></div><span class="chev">‹</span></div>' +
     '<div id="niErr"></div><div class="card"><div class="field"><label>العميل *</label><div class="row"><button class="inp" id="niCust" style="text-align:right;flex:1">' + (NI.customerId ? esc(custName(NI.customerId)) : '<span class="muted">اختر العميل…</span>') + '</button><button class="btn sm org" id="niNewC">' + IC('userp') + '</button></div></div>' +
     '<div class="field"><label>المواد</label><div id="niItems"></div><button class="btn lite sm" id="niAddIt" style="width:100%;margin-top:6px">' + IC('plus') + ' إضافة مادة</button></div></div>' +
     '<div class="card"><div class="inrow"><div class="field"><label>السعر النقدي *</label><input class="inp num" id="niPrice" inputmode="decimal"></div><div class="field"><label>نسبة الفائدة %</label><input class="inp num" id="niRate" inputmode="decimal"></div></div>' +
     '<div class="inrow"><div class="field"><label>المقدمة</label><input class="inp num" id="niDown" inputmode="decimal"></div><div class="field"><label>عدد الأقساط</label><input class="inp num" id="niCount" inputmode="numeric"></div></div>' +
+    '<div class="li hidden" id="niDownF" style="padding:6px 2px;margin-bottom:8px"><div class="grow"><b>المقدمة هي القسط الأول</b><span class="sub">عدد الأقساط يشمل المقدمة</span></div><label class="switch"><input type="checkbox" id="niDownIn"><span></span></label></div>' +
     '<div class="seg" id="niFreq">' + Object.keys(FREQ).map(function (k) { return '<button data-v="' + k + '" class="' + (NI.freq === k ? 'on' : '') + '">' + FREQ[k] + '</button>'; }).join('') + '</div>' +
-    '<div class="inrow"><div class="field"><label>تاريخ البيع</label><input class="inp" type="date" id="niDate"></div><div class="field"><label>تاريخ أول قسط</label><input class="inp" type="date" id="niFirst"></div></div>' +
+    '<div class="inrow"><div class="field"><label>تاريخ البيع</label><input class="inp" type="date" id="niDate"></div><div class="field"><label id="niFirstL">تاريخ أول قسط</label><input class="inp" type="date" id="niFirst"></div></div>' +
     '<div class="li" style="padding:6px 2px"><div class="grow"><b>تحديد مبلغ القسط يدوياً</b><span class="sub">ويُحسب عدد الأقساط تلقائياً</span></div><label class="switch"><input type="checkbox" id="niMan"><span></span></label></div>' +
     '<div class="field hidden" id="niAmtF"><label>مبلغ القسط</label><input class="inp num" id="niAmt" inputmode="decimal"></div></div>' +
     '<div class="card" id="niSum"></div>' +
     '<div class="card"><div class="field" style="display:none"><label>المجموعة</label><select class="inp" id="niGrp"><option value="">بدون مجموعة</option>' + DB.list('groups').map(function (g) { return '<option value="' + g.id + '"' + (g.id === NI.groupId ? ' selected' : '') + '>' + esc(g.name) + '</option>'; }).join('') + '</select></div>' +
-    Contacts.btn('niGC', 'الكفيل من جهات الاتصال') + '<div class="inrow"><div class="field"><label>اسم الكفيل</label><input class="inp" id="niG"></div><div class="field"><label>هاتف الكفيل</label><input class="inp" id="niGP" type="tel" inputmode="tel"></div></div>' +
+    Contacts.btn('niGC', 'الكفيل من جهات الاتصال') + '<div class="inrow"><div class="field"><label>اسم الكفيل</label><input class="inp" id="niG"></div><div class="field"><label>هاتف الكفيل</label><input class="inp" id="niGP" type="tel" inputmode="tel"></div></div><div class="inrow"><div class="field"><label>رقم بطاقة الكفيل</label><input class="inp" id="niGI"></div><div class="field"><label>عنوان الكفيل</label><input class="inp" id="niGA"></div></div>' +
     '<div class="field"><label>ملاحظات</label><textarea class="inp" id="niNote"></textarea></div></div>' +
     '<button class="btn org" id="niSave">' + IC('check') + ' حفظ القسط</button>';
   return {
     title: 'إضافة قسط جديد', html: h, ready: function (root) {
       var set = function (id, v, n) { var e = $('#' + id); e.value = n ? (v ? fmt(v, false) : '') : (v || ''); };
-      set('niPrice', NI.price, 1); set('niRate', NI.rate, 1); set('niDown', NI.down, 1); set('niCount', NI.count, 1); set('niDate', NI.date); set('niFirst', NI.firstDue); set('niG', NI.guarantor); set('niGP', NI.guarantorPhone); set('niNote', NI.note); set('niAmt', NI.amount, 1);
+      set('niPrice', NI.price, 1); set('niRate', NI.rate, 1); set('niDown', NI.down, 1); set('niCount', NI.count, 1); set('niDate', NI.date); set('niFirst', NI.firstDue); set('niG', NI.guarantor); set('niGP', NI.guarantorPhone); set('niGI', NI.guarantorId); set('niGA', NI.guarantorAddr); $('#niDownIn').checked = NI.downIn; set('niNote', NI.note); set('niAmt', NI.amount, 1);
       $('#niMan').checked = NI.amountManual; $('#niAmtF').classList.toggle('hidden', !NI.amountManual);
       $$('.inp.num', root).forEach(liveNum);
       var drawItems = function () {
@@ -2043,18 +2084,19 @@ page('newInvoice', function (preCust) {
         $$('#niItems [data-k]').forEach(function (b) { b.onclick = function () { NI.items.splice(+b.dataset.k, 1); syncPrice(); drawItems(); calc(); }; });
       };
       var syncPrice = function () { if (NI.items.length) { NI.price = NI.items.reduce(function (a, x) { return a + num(x.price) * (num(x.qty) || 1); }, 0); set('niPrice', NI.price, 1); } };
-      var read = function () { NI.price = num($('#niPrice').value); NI.rate = num($('#niRate').value); NI.down = num($('#niDown').value); NI.count = Math.round(num($('#niCount').value)) || 1; NI.date = $('#niDate').value || today(); NI.firstDue = $('#niFirst').value; NI.amountManual = $('#niMan').checked; NI.amount = num($('#niAmt').value); NI.guarantor = $('#niG').value.trim(); NI.guarantorPhone = $('#niGP').value.trim(); NI.note = $('#niNote').value.trim(); NI.groupId = $('#niGrp').value; };
+      var read = function () { NI.price = num($('#niPrice').value); NI.rate = num($('#niRate').value); NI.down = num($('#niDown').value); NI.count = Math.round(num($('#niCount').value)) || 1; NI.date = $('#niDate').value || today(); NI.firstDue = $('#niFirst').value; NI.amountManual = $('#niMan').checked; NI.amount = num($('#niAmt').value); NI.guarantor = $('#niG').value.trim(); NI.guarantorPhone = $('#niGP').value.trim(); NI.guarantorId = $('#niGI').value.trim(); NI.guarantorAddr = $('#niGA').value.trim(); NI.downIn = $('#niDownIn').checked; NI.note = $('#niNote').value.trim(); NI.groupId = $('#niGrp').value; };
       var calc = function () {
-        read(); var r = computeInvoice(NI); if (NI.amountManual) set('niCount', r.count, 1);
+        read(); var r = computeInvoice(NI); if (NI.amountManual) set('niCount', r.shown, 1);
+        $('#niDownF').classList.toggle('hidden', !(NI.down > 0)); $('#niFirstL').textContent = r.off ? 'تاريخ القسط الثاني' : 'تاريخ أول قسط';
         var cost = invCost({ items: NI.items, price: r.price });
-        $('#niSum').innerHTML = '<div class="kv" style="margin:0"><span>المبلغ الكلي بعد الفائدة</span><span class="money" style="font-size:1.15em">' + fmt(r.total) + '</span><span>المتبقي بعد المقدمة</span><span class="money">' + fmt(r.rest) + '</span><span>القسط</span><span class="money" style="color:var(--org);font-size:1.15em">' + fmt(r.amount) + ' × ' + r.count + '</span><span>آخر قسط بتاريخ</span><span>' + (NI.firstDue ? dshow(stepDate(NI.firstDue, NI.freq, r.count - 1)) : '—') + '</span>' + (can('reports') ? '<span>الربح المتوقع</span><span class="money" style="color:var(--grn)">' + fmt(r.total - cost) + '</span>' : '') + '</div>';
+        $('#niSum').innerHTML = '<div class="kv" style="margin:0"><span>المبلغ الكلي بعد الفائدة</span><span class="money" style="font-size:1.15em">' + fmt(r.total) + '</span><span>المتبقي بعد المقدمة</span><span class="money">' + fmt(r.rest) + '</span><span>القسط</span><span class="money" style="color:var(--org);font-size:1.15em">' + fmt(r.amount) + ' × ' + r.count + (r.off ? ' + المقدمة' : '') + '</span><span>آخر قسط بتاريخ</span><span>' + (NI.firstDue ? dshow(stepDate(NI.firstDue, NI.freq, r.count - 1)) : '—') + '</span>' + (can('reports') ? '<span>الربح المتوقع</span><span class="money" style="color:var(--grn)">' + fmt(r.total - cost) + '</span>' : '') + '</div>';
       };
       drawItems(); calc();
-      ['niPrice', 'niRate', 'niDown', 'niCount', 'niAmt', 'niDate', 'niFirst', 'niG', 'niGP', 'niNote', 'niGrp'].forEach(function (id) { $('#' + id).addEventListener('input', calc); $('#' + id).addEventListener('change', calc); });
+      ['niPrice', 'niRate', 'niDown', 'niCount', 'niAmt', 'niDate', 'niFirst', 'niG', 'niGP', 'niGI', 'niGA', 'niDownIn', 'niNote', 'niGrp'].forEach(function (id) { $('#' + id).addEventListener('input', calc); $('#' + id).addEventListener('change', calc); });
       $('#niMan').onchange = function () { $('#niAmtF').classList.toggle('hidden', !this.checked); if (this.checked && !num($('#niAmt').value)) set('niAmt', computeInvoice(NI).amount, 1); calc(); };
       $$('#niFreq button').forEach(function (b) { b.onclick = function () { NI.freq = b.dataset.v; $$('#niFreq button').forEach(function (x) { x.classList.toggle('on', x === b); }); var nd = stepDate(NI.date || today(), NI.freq, 1); set('niFirst', nd); calc(); }; });
       $('#niDate').addEventListener('change', function () { set('niFirst', stepDate($('#niDate').value || today(), NI.freq, 1)); calc(); });
-      $('#niCust').onclick = function () { pickCustomer(function (c) { NI.customerId = c.id; NI.groupId = c.groupId || NI.groupId; if (!NI.guarantor) { NI.guarantor = c.guarantor || ''; NI.guarantorPhone = c.guarantorPhone || ''; } read(); NI.customerId = c.id; render(); }); };
+      $('#niCust').onclick = function () { pickCustomer(function (c) { NI.customerId = c.id; NI.groupId = c.groupId || NI.groupId; if (!NI.guarantor) { NI.guarantor = c.guarantor || ''; NI.guarantorPhone = c.guarantorPhone || ''; NI.guarantorId = c.guarantorId || ''; NI.guarantorAddr = c.guarantorAddr || ''; } set('niG', NI.guarantor); set('niGP', NI.guarantorPhone); set('niGI', NI.guarantorId); set('niGA', NI.guarantorAddr); read(); NI.customerId = c.id; render(); }); };
       Contacts.bind($('#niGC'), $('#niG'), $('#niGP'));
       $('#niNewC').onclick = function () { read(); editCustomer(null, function (c) { NI.customerId = c.id; render(); }); };
       $('#niAddIt').onclick = function () { read(); pickItem(function (it) { if (it) { if (stockOf(it.id) - NI.items.filter(function (x) { return x.itemId === it.id; }).length <= 0) { if (!S().rules.allowNegStock) return toast('المادة غير متوفرة بالمخزن — سجّل شراءها أولاً (أو فعّل البيع بلا رصيد من الإعدادات)', 4000); toast('تنبيه: المادة غير متوفرة بالمخزن'); } NI.items.push({ itemId: it.id, name: it.name, qty: 1, price: num(it.sell), cost: num(it.buy) }); syncPrice(); drawItems(); calc(); } else formSheet('مادة غير مخزنية', [{ k: 'name', label: 'اسم المادة', req: true }, { k: 'price', label: 'السعر النقدي', num: true, req: true }, { k: 'cost', label: 'سعر الشراء (اختياري للربح)', num: true }, { k: 'qty', label: 'العدد', num: true, val: 1 }], function (r) { NI.items.push({ itemId: '', name: r.name, qty: r.qty || 1, price: r.price, cost: r.cost || '' }); syncPrice(); drawItems(); calc(); }, { btn: 'إضافة' }); }, true); };
@@ -2064,6 +2106,7 @@ page('newInvoice', function (preCust) {
         if (!NI.customerId) return err('اختر العميل');
         if (!(r.price > 0)) return err('اكتب السعر النقدي');
         if (r.down > r.total) return err('المقدمة أكبر من المبلغ الكلي');
+        if (r.off && r.rest > 0 && !NI.amountManual && NI.count < 2) return err('المقدمة محسوبة قسطاً أول، فاكتب عدد الأقساط 2 أو أكثر');
         if (!(r.amount > 0)) return err('مبلغ القسط غير صحيح');
         if (!NI.firstDue) return err('حدد تاريخ أول قسط');
         if (rules.noOldDates && NI.date < today()) return err('لا يُسمح بتواريخ قديمة (من الإعدادات)');
@@ -2072,7 +2115,8 @@ page('newInvoice', function (preCust) {
         if (rules.noDupInvoice && DB.list('invoices').some(function (x) { return x.customerId === NI.customerId && !invState(x).closed; })) return err('لهذا العميل قسط مفتوح (منع الأقساط المكررة مفعّل)');
         var need = {}; NI.items.forEach(function (x) { if (x.itemId) need[x.itemId] = (need[x.itemId] || 0) + (num(x.qty) || 1); });
         if (!rules.allowNegStock) for (var iid in need) if (stockOf(iid) < need[iid]) return err('الكمية المطلوبة من «' + esc(itemName(iid)) + '» أكبر من رصيد المخزن (' + stockOf(iid) + ')');
-        var inv = { userId: Session.user.id, userName: Session.user.name, no: nextNo('invoices'), customerId: NI.customerId, groupId: NI.groupId, items: NI.items.length ? NI.items : [{ itemId: '', name: NI.note ? NI.note.slice(0, 30) : 'قسط', qty: 1, price: r.price, cost: '' }], price: r.price, rate: r.rate, total: r.total, down: r.down, count: r.count, amount: r.amount, freq: NI.freq, date: NI.date, time: timeNow(), firstDue: NI.firstDue, guarantor: NI.guarantor, guarantorPhone: NI.guarantorPhone, note: NI.note, shift: 0 };
+        var inv = { userId: Session.user.id, userName: Session.user.name, no: nextNo('invoices'), customerId: NI.customerId, groupId: NI.groupId, items: NI.items.length ? NI.items : [{ itemId: '', name: NI.note ? NI.note.slice(0, 30) : 'قسط', qty: 1, price: r.price, cost: '' }], price: r.price, rate: r.rate, total: r.total, down: r.down, count: r.count, amount: r.amount, freq: NI.freq, date: NI.date, time: timeNow(), firstDue: NI.firstDue, guarantor: NI.guarantor, guarantorPhone: NI.guarantorPhone, guarantorId: NI.guarantorId, guarantorAddr: NI.guarantorAddr, note: NI.note, shift: 0 };
+        if (r.off) inv.downIn = 1;
         if (!tx(function () { inv = DB.save('invoices', inv); log('قسط جديد ' + custName(inv.customerId) + ' ' + fmt(inv.total)); return true; })) return;
         Local.set('lastRate', r.rate); NI = null;
         toast('تم حفظ القسط'); go('invoice', inv.id, true);
@@ -2095,7 +2139,7 @@ page('receive', function (id) {
     '<div class="chips" id="rcQ">' + [[Math.min(num(i.amount), s.remaining), 'القسط'], [s.lateAmt > num(i.amount) ? s.lateAmt : 0, 'كل المتأخر'], [s.remaining, 'كل المتبقي']].filter(function (x) { return x[0] > 0; }).map(function (x) { return '<button class="chip" data-v="' + x[0] + '">' + x[1] + ' ' + fmt(x[0], false) + '</button>'; }).join('') + '</div>' +
     '<div class="inrow"><div class="field"><label>تاريخ الدفعة</label><input class="inp" type="date" id="rcDate" value="' + today() + '"></div><div class="field"><label>تاريخ الاستحقاق القادم</label><input class="inp" type="date" id="rcNext"></div></div>' +
     '<div class="li" style="padding:6px 2px"><div class="grow"><b>إضافة ملاحظات</b></div><label class="switch"><input type="checkbox" id="rcNoteOn"><span></span></label></div><div class="field hidden" id="rcNoteF"><textarea class="inp" id="rcNote" placeholder="ملاحظات"></textarea></div>' +
-    '<div class="li" style="padding:6px 2px"><div class="grow"><b>إضافة خصم</b><span class="sub">يُخصم من المتبقي بدون استلام نقدي</span></div><label class="switch"><input type="checkbox" id="rcDiscOn"><span></span></label></div><div class="hidden" id="rcDiscF"><div class="inrow"><div class="field"><label>مبلغ الخصم</label><input class="inp num" id="rcDisc" inputmode="decimal"></div><div class="field"><label>ملاحظة الخصم</label><input class="inp" id="rcDiscN"></div></div></div>' +
+    '<div class="li" style="padding:6px 2px"><div class="grow"><b>إضافة خصم</b><span class="sub">يُخصم من المتبقي بدون استلام نقدي' + (can('see.profit') ? ' — أقصى خصم ' + fmt(maxDisc(i)) : '') + '</span></div><label class="switch"><input type="checkbox" id="rcDiscOn"><span></span></label></div><div class="hidden" id="rcDiscF"><div class="inrow"><div class="field"><label>مبلغ الخصم</label><input class="inp num" id="rcDisc" inputmode="decimal"></div><div class="field"><label>ملاحظة الخصم</label><input class="inp" id="rcDiscN"></div></div></div>' +
     '<div id="rcAfter" class="sub" style="margin:6px 4px"></div></div>' +
     '<button class="btn" id="rcSave">' + IC('check') + ' تأكيد استلام القسط</button>';
   return {
@@ -2133,6 +2177,8 @@ function receiveSave(i, o) {
   if (rules.noZero && amt <= 0 && disc <= 0) return { err: 'اكتب المبلغ المستلم' };
   if (amt < 0 || disc < 0) return { err: 'المبلغ غير صحيح' };
   if (amt + disc > s.remaining + 0.5) return { err: 'المبلغ أكبر من المتبقي (' + fmt(s.remaining) + ')' };
+  var mx = maxDisc(i);
+  if (disc > mx + 0.5) return { err: can('see.profit') ? 'الخصم أكبر من الربح المتبقي في هذا القسط (' + fmt(mx) + '). لإغلاقه بأقل من ذلك استعمل «إغلاق القسط (تسوية)» حتى تُسجَّل الخسارة' : 'الخصم أكبر من المسموح لهذا القسط — راجع المالك' };
   if (rules.noOldDates && date < today()) return { err: 'لا يُسمح بتواريخ قديمة' };
   if (futureErr(date)) return { err: futureErr(date) };
   if (rules.oneAday && s.pays.some(function (p) { return p.date === date; })) return { err: 'تم استلام دفعة لهذا القسط في نفس اليوم' };
@@ -2156,11 +2202,13 @@ function receiveSave(i, o) {
 function afterReceipt(o) {
   var st = invState(o.inv);
   sheet('', '<div style="text-align:center;margin:4px 0 14px">' + ico('check', 'g-grn') .replace('class="ico', 'style="margin:0 auto 10px" class="ico') + '<div class="name">تم استلام ' + fmt(o.amount) + '</div><div class="sub">المتبقي ' + fmt(st.remaining) + (st.closed ? ' — اكتمل القسط 🎉' : '') + '</div></div>' +
-    '<div class="list"><div class="li" id="ar1">' + ico('print', 'g-blu', 'xs') + '<div class="grow"><b>طباعة الوصل</b><span class="sub">على الطابعة الحرارية</span></div></div><div class="li" id="ar2">' + ico('wa', 'g-grn', 'xs') + '<div class="grow"><b>مشاركة الوصل على واتساب</b><span class="sub">صورة الوصل للعميل</span></div></div><div class="li" id="ar3">' + ico('receipt', 'g-tea', 'xs') + '<div class="grow"><b>رسالة تأكيد الدفع</b><span class="sub">رسالة نصية على واتساب</span></div></div></div><button class="btn lite" id="ar4">إغلاق</button>', function (el, sh) {
+    '<div class="list"><div class="li" id="ar1">' + ico('print', 'g-blu', 'xs') + '<div class="grow"><b>طباعة الوصل</b><span class="sub">على الطابعة الحرارية</span></div></div><div class="li" id="ar2">' + ico('wa', 'g-grn', 'xs') + '<div class="grow"><b>مشاركة الوصل على واتساب</b><span class="sub">صورة الوصل للعميل</span></div></div><div class="li" id="ar3">' + ico('receipt', 'g-tea', 'xs') + '<div class="grow"><b>رسالة تأكيد الدفع</b><span class="sub">رسالة نصية على واتساب</span></div></div>' + (o.pay ? '<div class="li" id="ar5">' + ico('import', 'g-pur', 'xs') + '<div class="grow"><b>إرفاق صورة</b><span class="sub">صورة الحوالة أو الوصل الورقي</span></div></div>' : '') + (canClear(o.inv) ? '<div class="li" id="ar6">' + ico('shield', 'g-tea', 'xs') + '<div class="grow"><b>وصل براءة ذمة</b><span class="sub">اكتمل القسط</span></div></div>' : '') + '</div><button class="btn lite" id="ar4">إغلاق</button>', function (el, sh) {
       $('#ar1', el).onclick = function () { printReceipt(o); };
       $('#ar2', el).onclick = function () { shareReceipt(o); };
       $('#ar3', el).onclick = function () { var c = DB.get('customers', o.inv.customerId) || {}; sendWA(c.phone, fillTpl(S().tplPaid, msgVars(o.inv, { 'المبلغ': fmt(o.amount), 'التاريخ': dshow(o.date) }))); };
       $('#ar4', el).onclick = sh.close;
+      if ($('#ar5', el)) $('#ar5', el).onclick = function () { Files.add('payments', o.pay.id); };
+      if ($('#ar6', el)) $('#ar6', el).onclick = function () { clearanceMenu(o.inv.id); };
     });
 }
 
@@ -2169,12 +2217,13 @@ var PayF = { q: '', r: 'today', from: '', to: '' };
 function payCard(p) {
   var i = DB.get('invoices', p.invoiceId) || (DB.rows.invoices || {})[p.invoiceId] || {};
   return '<div class="card tap" onclick="payMenu(\'' + p.id + '\')"><div class="row sp"><div class="grow"><div class="name ell">' + esc(custName(p.customerId)) + '</div><div class="sub ell">' + esc(invTitle(i)) + ' · وصل ' + (p.no || '') + '</div></div><span class="money" style="color:var(--grn);font-size:1.1em">' + fmt(p.amount) + '</span></div>' +
-    '<div class="kv"><span>تاريخ الدفع</span><span>' + dshow(p.date) + ' ' + (p.time || '') + '</span>' + (can('see.profit') ? '<span>ربح الدفعة</span><span class="money">' + fmt(p.profit) + ' (' + (p.rate || 0) + '%)</span><span>رأس مال الدفعة</span><span class="money">' + fmt(p.capital) + '</span>' : '') + (p.discount ? '<span>الخصم</span><span class="money">' + fmt(p.discount) + (p.discNote ? ' — ' + esc(p.discNote) : '') + '</span>' : '') + (p.note ? '<span>الملاحظات</span><span>' + esc(p.note) + '</span>' : '') + (p.userName ? '<span>المستلم</span><span>' + esc(p.userName) + '</span>' : '') + '</div></div>';
+    '<div class="kv"><span>تاريخ الدفع</span><span>' + dshow(p.date) + ' ' + (p.time || '') + '</span>' + (can('see.profit') ? '<span>ربح الدفعة</span><span class="money">' + fmt(p.profit) + ' (' + (p.rate || 0) + '%)</span><span>رأس مال الدفعة</span><span class="money">' + fmt(p.capital) + '</span>' : '') + (p.discount ? '<span>الخصم</span><span class="money">' + fmt(p.discount) + (p.discNote ? ' — ' + esc(p.discNote) : '') + '</span>' : '') + (Files.of('payments', p.id).length ? '<span>المرفقات</span><span>' + Files.of('payments', p.id).length + ' صورة</span>' : '') + (p.note ? '<span>الملاحظات</span><span>' + esc(p.note) + '</span>' : '') + (p.userName ? '<span>المستلم</span><span>' + esc(p.userName) + '</span>' : '') + '</div></div>';
 }
 function payMenu(id) {
   var p = DB.get('payments', id); if (!p) return;
   var inv = DB.get('invoices', p.invoiceId);
-  sheet('وصل رقم ' + (p.no || ''), '<div class="list"><div class="li" id="pm1">' + ico('print', 'g-blu', 'xs') + '<div class="grow"><b>طباعة الوصل</b></div></div><div class="li" id="pm2">' + ico('wa', 'g-grn', 'xs') + '<div class="grow"><b>مشاركة الوصل على واتساب</b></div></div>' + (inv ? '<div class="li" id="pm3">' + ico('inst', 'g-tea', 'xs') + '<div class="grow"><b>فتح القسط</b></div></div>' : '') + (can('delete') && (isOwner() || p.userId === Session.user.id) ? '<div class="li" id="pm4">' + ico('trash', 'g-red', 'xs') + '<div class="grow"><b style="color:var(--red)">حذف التسديد</b></div></div>' : '') + '</div>', function (el, o) {
+  sheet('وصل رقم ' + (p.no || ''), '<div class="list"><div class="li" id="pm1">' + ico('print', 'g-blu', 'xs') + '<div class="grow"><b>طباعة الوصل</b></div></div><div class="li" id="pm2">' + ico('wa', 'g-grn', 'xs') + '<div class="grow"><b>مشاركة الوصل على واتساب</b></div></div>' + (inv ? '<div class="li" id="pm3">' + ico('inst', 'g-tea', 'xs') + '<div class="grow"><b>فتح القسط</b></div></div>' : '') + (can('delete') && (isOwner() || p.userId === Session.user.id) ? '<div class="li" id="pm4">' + ico('trash', 'g-red', 'xs') + '<div class="grow"><b style="color:var(--red)">حذف التسديد</b></div></div>' : '') + '</div>' + Files.box('payments', id), function (el, o) {
+    Files.bind(el);
     var ctx = { kind: 'pay', inv: inv || {}, pay: p, amount: p.amount, date: p.date };
     $('#pm1', el).onclick = function () { printReceipt(ctx); };
     $('#pm2', el).onclick = function () { shareReceipt(ctx); };
@@ -2252,6 +2301,7 @@ function editCustomer(id, after) {
     { k: 'address', label: 'العنوان', val: c.address }, { k: 'work', label: 'مكان العمل', val: c.work },
     { type: 'html', html: Contacts.btn('ctGuar', 'الكفيل من جهات الاتصال') },
     { k: 'guarantor', label: 'اسم الكفيل', val: c.guarantor }, { k: 'guarantorPhone', label: 'هاتف الكفيل', val: c.guarantorPhone, type: 'tel' },
+    { k: 'guarantorId', label: 'رقم بطاقة الكفيل', val: c.guarantorId }, { k: 'guarantorAddr', label: 'عنوان الكفيل', val: c.guarantorAddr },
     { k: 'note', label: 'ملاحظات', type: 'textarea', val: c.note }
   ], function (r) {
     r.phone = cleanPhone(r.phone); r.phone2 = cleanPhone(r.phone2);
@@ -2287,9 +2337,10 @@ page('customer', function (id) {
     '<div class="li" onclick="printCustStatement(\'' + id + '\')">' + ico('print', 'g-blu', 'xs') + '<div class="grow"><b>كشف حساب العميل</b></div><span class="chev">‹</span></div>' +
     '<div class="li" onclick="toggleBlock(\'' + id + '\')">' + ico('lock', 'g-red', 'xs') + '<div class="grow"><b>' + (c.blocked ? 'إلغاء الحظر' : 'حظر الحساب') + '</b><span class="sub">المحظور لا يُضاف له قسط جديد</span></div></div>' +
     (can('delete') ? '<div class="li" onclick="delCustomer(\'' + id + '\')">' + ico('trash', 'g-red', 'xs') + '<div class="grow"><b style="color:var(--red)">حذف الحساب</b></div></div>' : '') + '</div>';
-  if (c.guarantor || c.work || c.note || c.phone2) h += '<div class="card"><div class="kv" style="margin:0">' + (c.phone2 ? '<span>هاتف ثانٍ</span><span>' + esc(c.phone2) + '</span>' : '') + (c.work ? '<span>مكان العمل</span><span>' + esc(c.work) + '</span>' : '') + (c.guarantor ? '<span>الكفيل</span><span>' + esc(c.guarantor) + ' ' + esc(c.guarantorPhone || '') + '</span>' : '') + (c.groupId ? '<span>المجموعة</span><span>' + esc(grpName(c.groupId)) + '</span>' : '') + (c.note ? '<span>ملاحظات</span><span>' + esc(c.note) + '</span>' : '') + '</div></div>';
+  if (c.guarantor || c.work || c.note || c.phone2) h += '<div class="card"><div class="kv" style="margin:0">' + (c.phone2 ? '<span>هاتف ثانٍ</span><span>' + esc(c.phone2) + '</span>' : '') + (c.work ? '<span>مكان العمل</span><span>' + esc(c.work) + '</span>' : '') + (c.guarantor ? '<span>الكفيل</span><span>' + esc(c.guarantor) + ' ' + esc(c.guarantorPhone || '') + '</span>' + guarKv(c) : '') + (c.groupId ? '<span>المجموعة</span><span>' + esc(grpName(c.groupId)) + '</span>' : '') + (c.note ? '<span>ملاحظات</span><span>' + esc(c.note) + '</span>' : '') + '</div></div>';
+  h += Files.box('customers', id);
   h += '<div class="sec">الأقساط (' + invs.length + ')</div>' + (invs.length ? invs.sort(function (a, b) { return b.date.localeCompare(a.date); }).map(function (i) { return invCard(i); }).join('') : '<div class="card muted" style="text-align:center">لا توجد أقساط</div>');
-  return { title: 'حساب العميل', html: h };
+  return { title: 'حساب العميل', html: h, ready: function (root) { Files.bind(root); } };
 });
 function toggleBlock(id) { var c = DB.get('customers', id); c.blocked = !c.blocked; DB.save('customers', c); log((c.blocked ? 'حظر ' : 'إلغاء حظر ') + c.name); toast(c.blocked ? 'تم الحظر' : 'تم إلغاء الحظر'); }
 function delCustomer(id) {
@@ -2315,12 +2366,171 @@ function editGroup(id) {
     id ? { del: function (o) { o.close(); confirmBox('حذف المجموعة؟ العملاء يبقون بدون مجموعة.', 'حذف', true).then(function (y) { if (y) DB.remove('groups', id); }); } } : {});
 }
 
+/* ===== 1.2.5: الصور المرفقة (العميل والتسديد) =====
+   كل صورة سجل مستقل في جدول files تُصغَّر قبل الحفظ (نحو 150 كيلوبايت) وتصل إلى كل هواتف المحل بالمزامنة */
+function shrinkImage(file, max, limit, png) {
+  return new Promise(function (res, rej) {
+    var u = URL.createObjectURL(file), im = new Image();
+    im.onerror = function () { URL.revokeObjectURL(u); rej(new Error('الملف ليس صورة صالحة')); };
+    im.onload = function () {
+      URL.revokeObjectURL(u);
+      if (!im.naturalWidth || !im.naturalHeight) return rej(new Error('الملف ليس صورة صالحة'));
+      var k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), q = 0.8, out;
+      for (var n = 0; n < 12; n++) {
+        var c = document.createElement('canvas'), x = c.getContext('2d'); c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+        x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+        if (png && n === 0) { out = c.toDataURL('image/png'); if (out.length <= limit) return res(out); }
+        out = c.toDataURL('image/jpeg', q); if (out.length <= limit) return res(out);
+        if (q > 0.5) q -= 0.12; else k *= 0.8;
+      }
+      rej(new Error('تعذّر تصغير الصورة'));
+    };
+    im.src = u;
+  });
+}
+var Files = {
+  MAX: 8,
+  of: function (t, id) { var ref = t + '|' + id; return DB.list('files').filter(function (f) { return f.ref === ref && f.img; }).sort(function (a, b) { return (a._c || 0) - (b._c || 0); }); },
+  canAdd: function (t) { return t === 'payments' ? can('receive') : can('cust.edit') || can('cust.add'); },
+  canDel: function (t) { return t === 'payments' ? can('pay.del') : can('cust.edit'); },
+  inner: function (t, id) {
+    var L = Files.of(t, id);
+    return '<div style="display:flex;flex-wrap:wrap;gap:8px">' + L.map(function (f) { return '<img src="' + f.img + '" data-fv="' + f.id + '" alt="' + esc(f.name || 'صورة مرفقة') + '" style="width:76px;height:76px;object-fit:cover;border-radius:14px;border:1px solid #E3E3E8;cursor:pointer">'; }).join('') +
+      (Files.canAdd(t) && L.length < Files.MAX ? '<button type="button" data-fa="1" class="btn lite sm" style="width:auto;min-width:76px;height:76px;border-radius:14px">' + IC('plus') + ' صورة</button>' : (L.length ? '' : '<span class="sub">لا توجد صور</span>')) + '</div>';
+  },
+  box: function (t, id) { return '<div class="sec">الصور والمرفقات</div><div class="card" data-files="' + t + '|' + id + '">' + Files.inner(t, id) + '</div>'; },
+  bind: function (root) {
+    $$('[data-files]', root).forEach(function (b) {
+      var p = b.dataset.files.split('|');
+      $$('[data-fv]', b).forEach(function (x) { x.onclick = function () { Files.view(x.dataset.fv); }; });
+      var a = $('[data-fa]', b); if (a) a.onclick = function () { Files.add(p[0], p[1]); };
+    });
+  },
+  redraw: function (ref) { $$('[data-files="' + ref + '"]').forEach(function (b) { var p = ref.split('|'); b.innerHTML = Files.inner(p[0], p[1]); Files.bind(b.parentNode); }); },
+  add: function (t, id) {
+    if (!Files.canAdd(t)) return toast('ليست لديك صلاحية إضافة الصور');
+    if (Files.of(t, id).length >= Files.MAX) return toast('الحد الأقصى ' + Files.MAX + ' صور');
+    readFileInput('image/*').then(function (f) { toast('جاري تجهيز الصورة…'); return shrinkImage(f, 1280, 200000).then(function (img) {
+      formSheet('إضافة صورة', [{ type: 'html', html: '<img src="' + img + '" alt="معاينة الصورة" style="display:block;max-width:100%;max-height:38vh;margin:0 auto 12px;border-radius:14px">' }, { k: 'name', label: 'الوصف (اختياري)', ph: t === 'payments' ? 'مثال: صورة الحوالة' : 'مثال: البطاقة الوطنية' }], function (r) {
+        return tx(function () { DB.save('files', { ref: t + '|' + id, name: r.name, img: img, date: today(), userName: Session.user.name }); toast('تم حفظ الصورة'); setTimeout(function () { Files.redraw(t + '|' + id); }, 60); });
+      });
+    }); }).catch(function (e) { if (e && e.message && e.message !== 'لم يُختر ملف') toast(e.message, 4000); });
+  },
+  view: function (fid) {
+    var f = DB.get('files', fid); if (!f) return; var t = f.ref.split('|')[0];
+    sheet(esc(f.name || 'صورة مرفقة'), '<img src="' + f.img + '" alt="' + esc(f.name || 'صورة مرفقة') + '" style="display:block;max-width:100%;margin:0 auto 10px;border-radius:14px"><div class="sub" style="text-align:center;margin-bottom:12px">' + dshow(f.date) + (f.userName ? ' · ' + esc(f.userName) : '') + '</div><div class="btns">' + (Files.canDel(t) ? '<button class="btn red" id="fvD" style="flex:0 0 52px">' + IC('trash') + '</button>' : '') + '<button class="btn" id="fvS">' + IC('export') + ' مشاركة الصورة</button></div>', function (el, o) {
+      $('#fvS', el).onclick = function () { Files.share(f); };
+      if ($('#fvD', el)) $('#fvD', el).onclick = function () { confirmBox('حذف هذه الصورة نهائياً؟ لا يمكن استرجاعها.', 'حذف', true).then(function (y) {
+        if (!y) return; o.close();
+        // يُحذف محتوى الصورة أيضاً حتى لا تبقى تشغل مساحة
+        if (tx(function () { DB.save('files', Object.assign({}, f, { img: '', _d: 1, _dAt: Date.now(), _dBy: Session.user.id })); return true; })) { toast('تم الحذف'); setTimeout(function () { Files.redraw(f.ref); }, 60); }
+      }); };
+    });
+  },
+  share: function (f) {
+    var b64 = f.img.split(',')[1];
+    if (Native.on) return Native.shareImage(b64, '', '').catch(function (e) { toast(e.message); });
+    fetch(f.img).then(function (r) { return r.blob(); }).then(function (bl) {
+      var file = new File([bl], 'image.jpg', { type: 'image/jpeg' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) return navigator.share({ files: [file] }).catch(function () { });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = 'صورة.jpg'; a.click();
+    });
+  }
+};
+
+/* ===== 1.2.5: شعار المحل على الوصولات والتقارير ===== */
+var ShopLogo = {
+  _src: '', _im: null, _p: null,
+  ready: function () {
+    var src = S().logo || ''; if (src === ShopLogo._src && ShopLogo._p) return ShopLogo._p;
+    ShopLogo._src = src; ShopLogo._im = null;
+    return ShopLogo._p = !src ? Promise.resolve() : new Promise(function (res) { var im = new Image(); im.onload = function () { if (ShopLogo._src === src) ShopLogo._im = im; res(); }; im.onerror = function () { res(); }; im.src = src; });
+  },
+  img: function () { return (S().logo || '') === ShopLogo._src && ShopLogo._im && ShopLogo._im.naturalWidth ? ShopLogo._im : null; }
+};
+function shopLogoBox() {
+  var b = $('#lgBox'); if (!b) return; var l = S().logo;
+  b.innerHTML = '<div class="row">' + (l ? '<img src="' + l + '" alt="شعار المحل" style="max-width:120px;max-height:64px;border-radius:10px;border:1px solid #E3E3E8;background:#fff;padding:4px">' : '<div class="grow sub">لم يُضف شعار</div>') + '<button type="button" class="btn lite sm" id="lgAdd">' + IC('import') + (l ? ' تغيير' : ' اختيار صورة') + '</button>' + (l ? '<button type="button" class="btn lite sm" id="lgDel" aria-label="حذف الشعار" style="color:var(--red)">' + IC('trash') + '</button>' : '') + '</div>';
+  $('#lgAdd').onclick = function () { readFileInput('image/*').then(function (f) { return shrinkImage(f, 420, 90000, true); }).then(function (img) { saveS({ logo: img }); log('تغيير شعار المحل'); ShopLogo.ready(); toast('تم حفظ الشعار'); shopLogoBox(); }).catch(function (e) { if (e && e.message !== 'لم يُختر ملف') toast(e.message, 4000); }); };
+  if ($('#lgDel')) $('#lgDel').onclick = function () { confirmBox('حذف شعار المحل من الوصولات؟', 'حذف', true).then(function (y) { if (y) { saveS({ logo: '' }); toast('تم حذف الشعار'); shopLogoBox(); } }); };
+}
+
+/* ===== 1.2.5: وصل براءة الذمة ===== */
+// يصدر فقط عند سداد القسط كاملاً (الإغلاق بتسوية أو بإرجاع المادة ليس سداداً)
+function canClear(i) { i = i && i.id && DB.get('invoices', i.id); return !!i && !i.returned && invState(i).remaining <= 0; }
+function clearDate(i) { var s = invState(i); return s.lastPay || i.closedAt || i.date; }
+function clearText(i) { var s = S(), c = DB.get('customers', i.customerId) || {}; return 'يشهد ' + (s.shopName || (Session.shop && Session.shop.name) || 'المحل') + ' بأن ' + (c.name || 'العميل') + ' سدّد كامل ما بذمته عن هذا القسط، ولم يبقَ عليه أي مبلغ يخصه. وتخص هذه البراءة الفاتورة رقم ' + (i.no || '') + ' وحدها.'; }
+function clearanceMenu(id) {
+  var i = DB.get('invoices', id); if (!canClear(i)) return toast('براءة الذمة تصدر بعد سداد القسط كاملاً');
+  var o = { kind: 'clear', inv: i };
+  sheet('وصل براءة ذمة', '<div class="list"><div class="li" id="cr1">' + ico('print', 'g-blu', 'xs') + '<div class="grow"><b>طباعة حرارية</b></div></div><div class="li" id="cr2">' + ico('print', 'g-ind', 'xs') + '<div class="grow"><b>طباعة A4</b><span class="sub">مع مكان توقيع الطرفين</span></div></div><div class="li" id="cr3">' + ico('wa', 'g-grn', 'xs') + '<div class="grow"><b>مشاركة على واتساب</b></div></div></div>', function (el) {
+    $('#cr1', el).onclick = function () { printReceipt(o); };
+    $('#cr2', el).onclick = function () { reportA4('وصل براءة ذمة', clearHtml(DB.get('invoices', id))); };
+    $('#cr3', el).onclick = function () { shareReceipt(o); };
+  });
+}
+function clearHtml(i) {
+  var s = invState(i), c = DB.get('customers', i.customerId) || {};
+  return '<table style="margin:10px 0"><tr><th>العميل</th><td>' + esc(c.name || '') + '</td><th>الهاتف</th><td>' + esc(c.phone || '') + '</td></tr><tr><th>رقم الفاتورة</th><td>' + (i.no || '') + '</td><th>تاريخ البيع</th><td>' + dshow(i.date) + '</td></tr><tr><th>المادة</th><td colspan="3">' + esc(invTitle(i)) + '</td></tr><tr><th>المبلغ الكلي</th><td>' + fmt(s.total) + '</td><th>الخصم</th><td>' + fmt(s.disc) + '</td></tr><tr><th>المسدّد</th><td>' + fmt(s.total - s.disc) + '</td><th>المتبقي</th><td><b>' + fmt(0) + '</b></td></tr><tr><th>تاريخ الاكتمال</th><td colspan="3">' + dshow(clearDate(i)) + '</td></tr></table>' +
+    '<p style="font-size:15px;line-height:2.1;margin:22px 4px">' + esc(clearText(i)) + '</p><div style="display:flex;justify-content:space-between;margin:46px 20px 60px;font-weight:700"><span>توقيع وختم المحل</span><span>توقيع العميل</span></div>';
+}
+
+/* ===== 1.2.5: الكفلاء وكشف حساب الكفيل ===== */
+function guarKv(x) { return (x.guarantorId ? '<span>بطاقة الكفيل</span><span>' + esc(x.guarantorId) + '</span>' : '') + (x.guarantorAddr ? '<span>عنوان الكفيل</span><span>' + esc(x.guarantorAddr) + '</span>' : ''); }
+// الكفيل يُعرف بهاتفه، وإن لم يُكتب هاتفه فباسمه (ويُضم إلى صاحب الهاتف إذا كان الاسم لشخص واحد فقط)
+function guarantorList() {
+  var nm = function (n) { return String(n || '').replace(/\s+/g, ' ').trim(); }, G = {}, byName = {};
+  var L = DB.list('invoices').filter(function (i) { return nm(i.guarantor); });
+  L.forEach(function (i) { var p = Contacts.phone(i.guarantorPhone); if (p) (byName[nm(i.guarantor)] || (byName[nm(i.guarantor)] = {}))[p] = 1; });
+  L.sort(function (a, b) { return (a._c || 0) - (b._c || 0); }).forEach(function (i) {
+    var n = nm(i.guarantor), p = Contacts.phone(i.guarantorPhone), same = Object.keys(byName[n] || {});
+    if (!p && same.length === 1) p = same[0];
+    var k = p ? 'p' + p : 'n' + n, g = G[k] || (G[k] = { key: k, name: n, phone: p, id: '', addr: '', invs: [], open: 0, remaining: 0, late: 0 }), s = invState(i);
+    g.name = n; if (i.guarantorId) g.id = i.guarantorId; if (i.guarantorAddr) g.addr = i.guarantorAddr;
+    g.invs.push(i); if (!s.closed) { g.open++; g.remaining += s.remaining; g.late += s.lateAmt; }
+  });
+  return Object.keys(G).map(function (k) { return G[k]; }).sort(function (a, b) { return b.late - a.late || b.remaining - a.remaining || a.name.localeCompare(b.name, 'ar'); });
+}
+var GuQ = '';
+page('guarantors', function () {
+  if (!can('invoices')) return noPerm();
+  return { title: 'الكفلاء', html: searchBox('guQ', 'ابحث باسم الكفيل أو هاتفه', GuQ) + '<div id="guL"></div>', ready: function () {
+    var all = guarantorList();
+    var draw = function () {
+      var out = all.filter(function (g) { return !GuQ || g.name.indexOf(GuQ) >= 0 || g.phone.indexOf(GuQ) >= 0; });
+      $('#guL').innerHTML = out.length ? '<div class="list">' + out.slice(0, 300).map(function (g) { return '<div class="li" data-g="' + esc(g.key) + '">' + ico('shield', g.late ? 'g-red' : 'g-brn', 'xs') + '<div class="grow"><b>' + esc(g.name) + '</b><span class="sub">' + (g.phone ? esc(g.phone) + ' · ' : '') + (g.open ? 'أقساط سارية: ' + g.open : 'لا أقساط سارية') + '</span></div><span class="money"' + (g.late ? ' style="color:var(--red)"' : '') + '>' + hm(g.remaining) + '</span></div>'; }).join('') + '</div>' : empty('shield', GuQ ? 'لا توجد نتائج' : 'لا يوجد كفلاء — اكتب اسم الكفيل عند إضافة القسط');
+      $$('#guL [data-g]').forEach(function (x) { x.onclick = function () { go('guarantor', x.dataset.g); }; });
+    };
+    $('#guQ').oninput = function () { GuQ = this.value.trim(); draw(); }; draw();
+  } };
+});
+function guarantorBy(key) { return guarantorList().filter(function (g) { return g.key === key; })[0]; }
+page('guarantor', function (key) {
+  if (!can('invoices')) return noPerm();
+  var g = guarantorBy(key); if (!g) return { title: 'الكفيل', html: empty('shield', 'الكفيل غير موجود') };
+  var h = '<div class="card" style="text-align:center">' + ico('shield', 'g-brn').replace('class="ico', 'style="margin:0 auto 8px" class="ico') + '<div class="name" style="font-size:1.25em">' + esc(g.name) + '</div><div class="sub">' + esc(g.phone || 'بدون هاتف') + (g.addr ? ' · ' + esc(g.addr) : '') + '</div>' + (g.id ? '<div class="sub">رقم البطاقة: ' + esc(g.id) + '</div>' : '') +
+    '<div class="grid3" style="margin-top:14px">' + (g.phone ? '<div class="app" id="guCall">' + ico('phone', 'g-grn', 's') + '<span>اتصال</span></div><div class="app" id="guWa">' + ico('wa', 'g-grn', 's') + '<span>واتساب</span></div>' : '') + '<div class="app" id="guPr">' + ico('print', 'g-blu', 's') + '<span>كشف حساب</span></div></div></div>' +
+    '<div class="grid2"><div class="card" style="margin:0"><div class="sub">المتبقي على من كفلهم</div><div class="money big">' + hm(g.remaining) + '</div></div><div class="card" style="margin:0"><div class="sub">المتأخر</div><div class="money big" style="color:' + (g.late ? 'var(--red)' : 'var(--ink3)') + '">' + hm(g.late) + '</div></div></div>' +
+    '<div class="sec">الأقساط التي كفلها (' + g.invs.length + ')</div>' + g.invs.slice().reverse().map(function (i) { return invCard(i); }).join('');
+  return { title: 'حساب الكفيل', html: h, ready: function () {
+    if ($('#guCall')) $('#guCall').onclick = function () { Native.open('tel:' + g.phone); };
+    if ($('#guWa')) $('#guWa').onclick = function () { sendWA(g.phone, ''); };
+    $('#guPr').onclick = function () { printGuarantor(key); };
+  } };
+});
+function printGuarantor(key) {
+  var g = guarantorBy(key); if (!g) return; var T = 0, C = 0;
+  var rows = g.invs.map(function (i) { var s = invState(i); T += s.total; C += s.covered; return '<tr><td>' + (i.no || '') + '</td><td>' + esc(custName(i.customerId)) + '</td><td>' + esc(invTitle(i)) + '</td><td>' + dshow(i.date) + '</td><td>' + fmt(s.total) + '</td><td>' + fmt(s.covered) + '</td><td>' + (s.closed ? fmt(0) : fmt(s.remaining)) + '</td><td>' + (s.closed ? '—' : fmt(s.lateAmt)) + '</td><td>' + (s.closed ? (s.remaining > 0 ? 'مغلق بتسوية' : 'مكتمل') : dshow(s.nextDue)) + '</td></tr>'; }).join('');
+  reportA4('كشف حساب الكفيل — ' + g.name, '<table style="margin-bottom:10px"><tr><th>الكفيل</th><td>' + esc(g.name) + '</td><th>الهاتف</th><td>' + esc(g.phone) + '</td></tr><tr><th>رقم البطاقة</th><td>' + esc(g.id) + '</td><th>العنوان</th><td>' + esc(g.addr) + '</td></tr></table><table><thead><tr><th>الفاتورة</th><th>العميل</th><th>المادة</th><th>تاريخ البيع</th><th>المبلغ الكلي</th><th>المسدّد والخصم</th><th>المتبقي</th><th>المتأخر</th><th>القسط القادم</th></tr></thead><tbody>' + rows + '</tbody><tfoot><tr><td colspan="4">المجموع</td><td>' + fmt(T) + '</td><td>' + fmt(C) + '</td><td>' + fmt(g.remaining) + '</td><td>' + fmt(g.late) + '</td><td></td></tr></tfoot></table>');
+}
+
+
 /* ---------------- حاسبة الأقساط ---------------- */
 function calcSheet() {
-  formSheet('حاسبة الأقساط', [{ k: 'price', label: 'السعر النقدي', num: true }, { k: 'rate', label: 'نسبة الفائدة %', num: true, val: Local.get('lastRate', 0) }, { k: 'down', label: 'المقدمة', num: true }, { k: 'count', label: 'عدد الأقساط', num: true, val: 10 }, { type: 'html', html: '<div class="card" id="cRes" style="background:var(--priL)"></div>' }], function () { return false; }, {
+  formSheet('حاسبة الأقساط', [{ k: 'price', label: 'السعر النقدي', num: true }, { k: 'rate', label: 'نسبة الفائدة %', num: true, val: Local.get('lastRate', 0) }, { k: 'down', label: 'المقدمة', num: true }, { k: 'count', label: 'عدد الأقساط', num: true, val: 10 }, { k: 'downIn', label: 'المقدمة هي القسط الأول', type: 'switch', val: S().rules.downFirst }, { type: 'html', html: '<div class="card" id="cRes" style="background:var(--priL)"></div>' }], function () { return false; }, {
     btn: 'إغلاق', ready: function (el, o, get) {
-      var f = function () { var r = computeInvoice(get()); $('#cRes', el).innerHTML = '<div class="kv" style="margin:0"><span>المبلغ الكلي</span><span class="money">' + fmt(r.total) + '</span><span>المتبقي بعد المقدمة</span><span class="money">' + fmt(r.rest) + '</span><span>القسط</span><span class="money" style="color:var(--org);font-size:1.2em">' + fmt(r.amount) + ' × ' + r.count + '</span><span>الربح</span><span class="money">' + fmt(r.total - r.price) + '</span></div>'; };
-      $$('.inp', el).forEach(function (e) { e.addEventListener('input', f); }); f();
+      var f = function () { var r = computeInvoice(get()); $('#cRes', el).innerHTML = '<div class="kv" style="margin:0"><span>المبلغ الكلي</span><span class="money">' + fmt(r.total) + '</span><span>المتبقي بعد المقدمة</span><span class="money">' + fmt(r.rest) + '</span><span>القسط</span><span class="money" style="color:var(--org);font-size:1.2em">' + fmt(r.amount) + ' × ' + r.count + (r.off ? ' + المقدمة' : '') + '</span><span>الربح</span><span class="money">' + fmt(r.total - r.price) + '</span></div>'; };
+      $$('.inp', el).forEach(function (e) { e.addEventListener('input', f); }); $('#f_downIn', el).onchange = f; f();
       $('#fsave', el).onclick = o.close;
     }
   });
@@ -2910,9 +3120,9 @@ page('deleted', function (tbl) {
 page('settings', function () {
   if (!isOwner()) return noPerm();
   var s = S(), pr = Local.get('printer', { type: 'none', paper: 58, addr: '', name: '' });
-  var R = [['oneAday', 'منع استلام أكثر من دفعة لنفس الزبون في نفس اليوم', 'يمنع تكرار الاستلام بالخطأ'], ['allowNegStock', 'السماح بالبيع بدون رصيد في المخزن', 'عند الإطفاء: لا تُباع مادة رصيدها صفر'], ['noDupInvoice', 'منع الأقساط المكررة لنفس العميل', 'لا يُضاف قسط جديد لعميل لديه قسط مفتوح'], ['noOldDates', 'منع استلام مبالغ بتواريخ قديمة', 'لا يُقبل تاريخ قبل اليوم'], ['noZero', 'منع استلام مبلغ بقيمة صفر', ''], ['confirmDelete', 'تأكيد قبل الحذف', '']];
+  var R = [['downFirst', 'المقدمة هي القسط الأول', 'الوضع الافتراضي لكل قسط جديد، ويمكن تغييره في كل قسط'], ['oneAday', 'منع استلام أكثر من دفعة لنفس الزبون في نفس اليوم', 'يمنع تكرار الاستلام بالخطأ'], ['allowNegStock', 'السماح بالبيع بدون رصيد في المخزن', 'عند الإطفاء: لا تُباع مادة رصيدها صفر'], ['noDupInvoice', 'منع الأقساط المكررة لنفس العميل', 'لا يُضاف قسط جديد لعميل لديه قسط مفتوح'], ['noOldDates', 'منع استلام مبالغ بتواريخ قديمة', 'لا يُقبل تاريخ قبل اليوم'], ['noZero', 'منع استلام مبلغ بقيمة صفر', ''], ['confirmDelete', 'تأكيد قبل الحذف', '']];
   var h = '<div class="list" style="margin-bottom:12px"><div class="li" onclick="go(\'employees\')">' + ico('userp', 'g-nav', 'xs') + '<div class="grow"><b>الموظفون والصلاحيات</b><span class="sub">' + DB.list('users').length + ' مستخدم — كاشير، محاسب، أو صلاحيات مخصّصة</span></div><span class="chev">‹</span></div></div>' +
-    '<div class="sec">معلومات المحل (تظهر في الوصولات)</div><div class="card">' + fld('shopName', 'اسم المحل', s.shopName) + fld('shopPhone', 'هاتف المحل', s.shopPhone) + fld('shopAddress', 'العنوان', s.shopAddress) + fld('receiptNote', 'عبارة أسفل الوصل', s.receiptNote) + '</div>' +
+    '<div class="sec">معلومات المحل (تظهر في الوصولات)</div><div class="card">' + fld('shopName', 'اسم المحل', s.shopName) + fld('shopPhone', 'هاتف المحل', s.shopPhone) + fld('shopAddress', 'العنوان', s.shopAddress) + fld('receiptNote', 'عبارة أسفل الوصل', s.receiptNote) + '<div class="field" style="margin:0"><label>شعار المحل (يظهر أعلى الوصل والتقارير)</label><div id="lgBox"></div></div></div>' +
     '<div class="sec">الإعدادات العامة</div><div class="list">' + R.map(function (r) { return '<div class="li" style="cursor:default"><div class="grow"><b>' + r[1] + '</b>' + (r[2] ? '<span class="sub">' + r[2] + '</span>' : '') + '</div><label class="switch"><input type="checkbox" data-rule="' + r[0] + '"' + (s.rules[r[0]] ? ' checked' : '') + '><span></span></label></div>'; }).join('') + '</div>' +
     '<div class="card"><div class="inrow">' + fld('graceDays', 'أيام السماح قبل اعتبار القسط متأخراً', s.graceDays, 1) + fld('stagnantDays', 'مدة الدين الراكد (يوم)', s.stagnantDays, 1) + '</div></div>' +
     '<div class="sec">نصوص رسائل واتساب</div><div class="card"><div class="sub" style="margin-bottom:8px">المتغيرات: {الاسم} {المبلغ} {التاريخ} {المتأخر} {الأيام} {المتبقي} {المادة} {المحل}</div>' + fld('tplDue', 'رسالة التذكير بالقسط', s.tplDue, 0, 1) + fld('tplLate', 'رسالة المتأخرين', s.tplLate, 0, 1) + fld('tplPaid', 'رسالة تأكيد الدفع', s.tplPaid, 0, 1) + fld('tplDebt', 'رسالة رصيد الدين', s.tplDebt, 0, 1) + '</div>' +
@@ -2925,7 +3135,7 @@ page('settings', function () {
   return {
     title: 'الإعدادات', html: h, ready: function () {
       $$('.inp.num[data-n]').forEach(liveNum);
-      $('#prType').value = pr.type;
+      $('#prType').value = pr.type; shopLogoBox();
       var vis = function () { var t = $('#prType').value; $('#prBtF').classList.toggle('hidden', t !== 'bt' && t !== 'win'); $('#prNetF').classList.toggle('hidden', t !== 'net'); };
       $('#prType').onchange = vis; vis();
       var paper = pr.paper || 58;
@@ -3068,14 +3278,14 @@ function openingInv(preCust) {
     { k: 'date', label: 'تاريخ البيع الأصلي (اختياري)', type: 'date', val: '' },
     { k: 'openRate', label: 'نسبة الربح من كل دفعة % (اختياري)', num: true, ph: 'مثال: 20' },
     { type: 'html', html: Contacts.btn('ctGuar', 'الكفيل من جهات الاتصال') },
-    { k: 'guarantor', label: 'الكفيل', half: false }, { k: 'guarantorPhone', label: 'هاتف الكفيل', type: 'tel' },
+    { k: 'guarantor', label: 'الكفيل', half: false }, { k: 'guarantorPhone', label: 'هاتف الكفيل', type: 'tel' }, { k: 'guarantorId', label: 'رقم بطاقة الكفيل' }, { k: 'guarantorAddr', label: 'عنوان الكفيل' },
     { type: 'html', html: '<div class="card" id="opSum" style="margin-top:4px"></div>' }
   ], function (r) {
     if (!cid) return 'اختر العميل'; if (r.date && futureErr(r.date)) return 'تاريخ البيع الأصلي في المستقبل';
     var rest = r.total - r.paid;
     if (r.paid < 0 || rest <= 0) return 'المسدّد يجب أن يكون أقل من المبلغ الكلي';
     if (r.openRate < 0 || r.openRate > 100) return 'نسبة الربح بين 0 و100';
-    var inv = openingRecord({ customerId: cid, item: r.item, total: r.total, paid: r.paid, amount: r.amount, freq: r.freq, next: r.next, date: r.date, openRate: r.openRate, guarantor: r.guarantor, guarantorPhone: r.guarantorPhone });
+    var inv = openingRecord({ customerId: cid, item: r.item, total: r.total, paid: r.paid, amount: r.amount, freq: r.freq, next: r.next, date: r.date, openRate: r.openRate, guarantor: r.guarantor, guarantorPhone: r.guarantorPhone, guarantorId: r.guarantorId, guarantorAddr: r.guarantorAddr });
     if (!tx(function () { inv = DB.save('invoices', inv); log('ترحيل قسط سابق ' + custName(cid) + ' — المتبقي ' + fmt(rest)); return true; })) return false;
     NI = null; toast('تم ترحيل القسط'); setTimeout(function () { go('invoice', inv.id, Router.stack[Router.stack.length - 1].name === 'newInvoice'); }, 50);
   }, {
@@ -3083,7 +3293,7 @@ function openingInv(preCust) {
       var sum = function () { var r = get(), rest = r.total - r.paid, n = r.amount > 0 ? Math.ceil(rest / r.amount) : 0; $('#opSum', el).innerHTML = '<div class="kv" style="margin:0"><span>المتبقي على العميل</span><span class="money" style="color:var(--org)">' + fmt(Math.max(0, rest)) + '</span><span>الأقساط المتبقية</span><span>' + (n > 0 ? n + ' × ' + fmt(r.amount) : '—') + '</span><span>آخر قسط</span><span>' + (n > 0 && r.next ? dshow(stepDate(r.next, r.freq, n - 1)) : '—') + '</span></div>'; };
       $$('.inp', el).forEach(function (e) { e.addEventListener('input', sum); e.addEventListener('change', sum); }); sum();
       Contacts.bind($('#ctGuar', el), $('#f_guarantor', el), $('#f_guarantorPhone', el));
-      $('#opCust', el).onclick = function () { pickCustomer(function (c) { cid = c.id; $('#opCust', el).textContent = c.name; if (!$('#f_guarantor', el).value) { $('#f_guarantor', el).value = c.guarantor || ''; $('#f_guarantorPhone', el).value = c.guarantorPhone || ''; } }); };
+      $('#opCust', el).onclick = function () { pickCustomer(function (c) { cid = c.id; $('#opCust', el).textContent = c.name; if (!$('#f_guarantor', el).value) { $('#f_guarantor', el).value = c.guarantor || ''; $('#f_guarantorPhone', el).value = c.guarantorPhone || ''; $('#f_guarantorId', el).value = c.guarantorId || ''; $('#f_guarantorAddr', el).value = c.guarantorAddr || ''; } }); };
     }
   });
 }
@@ -3091,7 +3301,7 @@ function openingRecord(o) {
   var rest = num(o.total) - num(o.paid), amount = num(o.amount), count = Math.max(1, Math.ceil(rest / amount));
   return { no: nextNo('invoices'), opening: true, customerId: o.customerId, groupId: '', items: [{ itemId: '', name: o.item || 'قسط سابق', qty: 1, price: num(o.total), cost: '' }],
     price: num(o.total), rate: 0, total: num(o.total), down: 0, prevPaid: num(o.paid), count: count, amount: amount, freq: o.freq || 'm', date: o.date || today(), time: timeNow(),
-    firstDue: o.next, openRate: num(o.openRate), guarantor: o.guarantor || '', guarantorPhone: cleanPhone(o.guarantorPhone), note: 'رصيد مُرحَّل من قبل البرنامج', shift: 0 };
+    firstDue: o.next, openRate: num(o.openRate), guarantor: o.guarantor || '', guarantorPhone: cleanPhone(o.guarantorPhone), guarantorId: o.guarantorId || '', guarantorAddr: o.guarantorAddr || '', note: 'رصيد مُرحَّل من قبل البرنامج', shift: 0 };
 }
 page('openings', function () {
   if (!can('newInvoice')) return noPerm();
@@ -3279,7 +3489,7 @@ function resetData() {
         if (CLOUD_APP && Cloud.cfg().drive) return Cloud.driveUpload('before-reset', false).catch(function () { });
       }).then(function () {
         var keys = [];
-        TABLES.forEach(function (t) { if (KEEP_ALWAYS[t] || (kind === 'tx' && KEEP_MASTER[t])) return; for (var id in (DB.rows[t] || {})) keys.push([t, id]); });
+        TABLES.forEach(function (t) { if (KEEP_ALWAYS[t] || (kind === 'tx' && KEEP_MASTER[t])) return; for (var id in (DB.rows[t] || {})) { if (t === 'files' && kind === 'tx' && String(DB.rows[t][id].ref).indexOf('customers|') === 0) continue; keys.push([t, id]); } });
         keys.forEach(function (k) { delete DB.rows[k[0]][k[1]]; delete DB._snap[k[0] + '|' + k[1]]; });
         var ks = keys.map(function (k) { return k[0] + '|' + k[1]; });
         return IDB.delMany('rows', ks).then(function () { return CLOUD_APP && Cloud.hasAccount() ? Cloud.removeKeys(ks) : 0; }).then(function () { return keys.length; });
@@ -3369,12 +3579,38 @@ var Contacts = {
     return p.then(function (r) { if (!r.list.length) throw { cancel: 1 }; return r; });
   },
   fail: function (e) { if (e && (e.cancel || e.message === 'cancel')) return; toast((e && e.message) || 'تعذّر فتح جهات الاتصال', 4000); },
+  pickTel: function (c, cb) {
+    if (c.tels.length < 2) { cb(c.name, c.tels[0] || ''); if (!c.tels.length) toast('لا يوجد رقم محفوظ لهذا الاسم'); return; }
+    sheet('اختر الرقم — ' + esc(c.name), '<div class="list">' + c.tels.map(function (t, i) { return '<div class="li" data-i="' + i + '">' + ico('phone', 'g-grn', 'xs') + '<div class="grow"><b style="direction:ltr;display:inline-block">' + esc(t) + '</b></div></div>'; }).join('') + '</div>', function (el, o) { $$('.li', el).forEach(function (li) { li.onclick = function () { o.close(); cb(c.name, c.tels[+li.dataset.i]); }; }); });
+  },
+  // 1.2.5 الآيفون: صفحات الويب لا تفتح الأسماء، لكن اختصاراً من تطبيق «الاختصارات» يفتحها وينسخ الاسم والرقم، ثم نلصقهما هنا
+  SC: 'قسطك',
+  parse: function (t) {
+    var tels = [], name = '';
+    String(t || '').split(/[\n\r,،]+/).forEach(function (l) { l = l.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim(); if (!l) return; if (/^[+0-9٠-٩\s().\-]{7,}$/.test(l)) { tels.push(l); return; } if (!name) name = l; });
+    return Contacts.norm([{ name: name, tels: tels }])[0] || null;
+  },
+  iosPick: function (nameEl, telEl, after) {
+    var fill = function (n, t) { if (n) nameEl.value = n; if (t) telEl.value = t; [nameEl, telEl].forEach(function (e) { e.dispatchEvent(new Event('input', { bubbles: true })); }); if (after) after(n, t); };
+    var known = Local.get('iosSc', 0);
+    sheet('اختيار اسم من الهاتف', '<button class="btn org" id="isOpen" style="margin-bottom:8px">' + IC('users') + ' 1. فتح الأسماء</button><button class="btn" id="isPaste">' + IC('import') + ' 2. لصق الاسم والرقم</button><div id="isErr" style="margin-top:8px"></div>' +
+      '<div class="sub" style="line-height:1.8;margin:8px 2px">اختر الاسم، ثم ارجع إلى البرنامج واضغط الزر الثاني.</div>' +
+      '<details class="card" style="line-height:1.95"' + (known ? '' : ' open') + '><summary style="font-weight:800">تجهيز الاختصار (مرة واحدة فقط)</summary><div class="sub" style="margin-top:8px">1. افتح تطبيق «الاختصارات» (Shortcuts) واضغط +<br>2. أضف إجراء اختيار جهة اتصال (Select Contacts).<br>3. أضف إجراء «نص» (Text)، وضع فيه المتغير Contacts مرتين في سطرين: اضغط الأول واختر Name، والثاني واختر Phone Numbers.<br>4. أضف إجراء «نسخ إلى الحافظة» (Copy to Clipboard).<br>5. سمِّ الاختصار: <b>' + Contacts.SC + '</b></div></details>' +
+      '<button class="btn lite sm" id="isKb" style="width:100%">بدون اختصار: التعبئة من لوحة المفاتيح</button>', function (el, o) {
+      var take = function (t) { var c = Contacts.parse(t); if (!c || !c.tels.length) return bad('لم أجد اسماً ورقماً في المنسوخ. اضغط «فتح الأسماء» واختر الاسم أولاً.'); Local.set('iosSc', 1); o.close(); Contacts.pickTel(c, fill); };
+      var bad = function (m) { $('#isErr', el).innerHTML = '<div class="err">' + m + '</div><textarea class="inp" id="isTx" placeholder="أو ألصق الاسم والرقم هنا"></textarea>'; $('#isTx', el).oninput = function () { var c = Contacts.parse(this.value); if (c && c.name && c.tels.length) take(this.value); }; };
+      $('#isOpen', el).onclick = function () { location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent(Contacts.SC); };
+      $('#isPaste', el).onclick = function () { if (!navigator.clipboard || !navigator.clipboard.readText) return bad('ألصق الاسم والرقم في المربع.'); navigator.clipboard.readText().then(take, function () { bad('لم يُسمح باللصق. ألصق الاسم والرقم في المربع.'); }); };
+      $('#isKb', el).onclick = function () { o.close();
+        $$('input[data-ct]').forEach(function (e) { e.autocomplete = 'off'; e.removeAttribute('name'); e.removeAttribute('data-ct'); });
+        [[nameEl, 'name'], [telEl, 'tel']].forEach(function (x) { x[0].autocomplete = x[1]; x[0].name = x[1]; x[0].setAttribute('data-ct', 1); });
+        nameEl.focus(); toast('اضغط «تعبئة جهة الاتصال» فوق لوحة المفاتيح، ثم «جهة اتصال أخرى» واختر الاسم', 7000);
+      };
+    });
+  },
   // شخص واحد: يعيد (الاسم، الرقم) — وإذا كان له أكثر من رقم يُسأل المستخدم
   one: function (cb) {
-    var number = function (c) {
-      if (c.tels.length < 2) { cb(c.name, c.tels[0] || ''); if (!c.tels.length) toast('لا يوجد رقم محفوظ لهذا الاسم'); return; }
-      sheet('اختر الرقم — ' + esc(c.name), '<div class="list">' + c.tels.map(function (t, i) { return '<div class="li" data-i="' + i + '">' + ico('phone', 'g-grn', 'xs') + '<div class="grow"><b style="direction:ltr;display:inline-block">' + esc(t) + '</b></div></div>'; }).join('') + '</div>', function (el, o) { $$('.li', el).forEach(function (li) { li.onclick = function () { o.close(); cb(c.name, c.tels[+li.dataset.i]); }; }); });
-    };
+    var number = function (c) { Contacts.pickTel(c, cb); };
     Contacts.get(false).then(function (r) {
       if (r.list.length === 1) return number(r.list[0]);
       sheet('اختر الاسم', searchBox('ctQ', 'ابحث بالاسم أو الرقم') + '<div id="ctL"></div>', function (el, o) {
@@ -3396,9 +3632,7 @@ var Contacts = {
     btn.onclick = function () {
       // الآيفون: Apple تسمح باختيار الاسم من لوحة المفاتيح فقط — نهيّئ هذين الحقلين وحدهما ونفتح الكتابة في حقل الاسم
       if (!Native.hasContacts() && !Contacts.webPicker() && Contacts.isIos()) {
-        $$('input[data-ct]').forEach(function (e) { e.autocomplete = 'off'; e.removeAttribute('name'); e.removeAttribute('data-ct'); });
-        [[nameEl, 'name'], [telEl, 'tel']].forEach(function (x) { x[0].autocomplete = x[1]; x[0].name = x[1]; x[0].setAttribute('data-ct', 1); });
-        nameEl.focus(); toast('اضغط «تعبئة جهة الاتصال» فوق لوحة المفاتيح، ثم «جهة اتصال أخرى» واختر الاسم', 7000); return;
+        return Contacts.iosPick(nameEl, telEl, after);
       }
       Contacts.one(function (n, t) { if (n) nameEl.value = n; if (t) telEl.value = t; [nameEl, telEl].forEach(function (e) { e.dispatchEvent(new Event('input', { bubbles: true })); }); if (after) after(n, t); });
     };
@@ -3468,6 +3702,7 @@ function receiptCanvas(lines, paper) {
   var ops = [], y = pad;
   lines.forEach(function (l) {
     if (l.t === 'logo') { ops.push({ t: 'logo', y: y }); y += 66 * k; }
+    else if (l.t === 'img') { var r0 = Math.min(200 * k / l.im.naturalWidth, 90 * k / l.im.naturalHeight), iw = l.im.naturalWidth * r0, ih = l.im.naturalHeight * r0; ops.push({ t: 'img', y: y, im: l.im, w: iw, h: ih }); y += ih + 12 * k; }
     else if (l.t === 'sep') { ops.push({ t: 'sep', y: y + 6 * k }); y += 14 * k; }
     else if (l.t === 'kv') { var f = F(l.big ? 20 : 17, l.big ? 900 : 600), vs = wrap(l.v, F(l.big ? 20 : 17, 900), W * 0.58); vs.forEach(function (v, i) { ops.push({ t: 'kv', y: y, k: i ? '' : l.k, v: v, f: f, fv: F(l.big ? 20 : 17, 900) }); y += (l.big ? 30 : 26) * k; }); }
     else { var sz = l.t === 'title' ? 26 : l.t === 'big' ? 30 : l.t === 'small' ? 14 : 17, wt = l.t === 'small' ? 600 : l.t === 'center' ? 700 : 900, fnt = F(sz, wt); wrap(l.v, fnt, W - 2 * pad).forEach(function (s) { ops.push({ t: 'c', y: y, v: s, f: fnt, box: l.box }); y += sz * 1.55 * k; }); }
@@ -3477,6 +3712,7 @@ function receiptCanvas(lines, paper) {
   x.direction = 'rtl'; x.textBaseline = 'top';
   ops.forEach(function (o) {
     if (o.t === 'logo') { var s = 52 * k, lx = (W - s) / 2; roundRect(x, lx, o.y, s, s, 14 * k); x.fill(); x.fillStyle = '#fff'; x.font = '900 ' + Math.round(38 * k) + 'px Cairo, Tahoma'; x.textAlign = 'center'; x.fillText('د', W / 2, o.y + 2 * k); x.fillStyle = '#000'; }
+    else if (o.t === 'img') x.drawImage(o.im, (W - o.w) / 2, o.y, o.w, o.h);
     else if (o.t === 'sep') { x.setLineDash([6 * k, 5 * k]); x.lineWidth = 2 * k; x.beginPath(); x.moveTo(pad, o.y); x.lineTo(W - pad, o.y); x.stroke(); x.setLineDash([]); }
     else if (o.t === 'kv') { x.font = o.f; x.textAlign = 'right'; x.fillText(o.k, W - pad, o.y); x.font = o.fv; x.textAlign = 'left'; x.direction = 'rtl'; x.fillText(o.v, pad, o.y); }
     else { x.font = o.f; x.textAlign = 'center'; if (o.box) { var tw = x.measureText(o.v).width + 24 * k; roundRect(x, (W - tw) / 2, o.y - 3 * k, tw, parseInt(o.f.split(' ')[1]) * 1.45, 10 * k); x.fill(); x.fillStyle = '#fff'; x.fillText(o.v, W / 2, o.y); x.fillStyle = '#000'; } else x.fillText(o.v, W / 2, o.y); }
@@ -3487,7 +3723,7 @@ function roundRect(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcT
 
 // محتوى الوصل حسب نوعه
 function receiptLines(o) {
-  var s = S(), L = [{ t: 'logo' }, { t: 'title', v: s.shopName || (Session.shop && Session.shop.name) || APP_NAME }];
+  var s = S(), L = [ShopLogo.img() ? { t: 'img', im: ShopLogo.img() } : { t: 'logo' }, { t: 'title', v: s.shopName || (Session.shop && Session.shop.name) || APP_NAME }];
   if (s.shopPhone) L.push({ t: 'small', v: s.shopPhone + (s.shopAddress ? ' — ' + s.shopAddress : '') });
   L.push({ t: 'sep' });
   if (o.kind === 'test') { L.push({ t: 'center', v: 'طباعة تجريبية ناجحة ✓', box: 1 }, { t: 'small', v: APP_NAME + ' — ' + fmtDT() }); }
@@ -3511,6 +3747,11 @@ function receiptLines(o) {
   } else if (o.kind === 'warranty') {
     var w = o.rec, exp = w.months ? addMonths(w.date, +w.months) : '';
     L.push({ t: 'center', v: 'وصل ضمان', box: 1 }, { t: 'kv', k: 'رقم الوصل', v: String(w.no) }, { t: 'kv', k: 'العميل', v: w.name }, { t: 'kv', k: 'الجهاز', v: w.item }, w.serial ? { t: 'kv', k: 'التسلسلي', v: w.serial } : { t: 'small', v: '' }, { t: 'kv', k: 'تاريخ البيع', v: dshow(w.date) }, { t: 'kv', k: 'مدة الضمان', v: (w.months || 0) + ' شهر' }, { t: 'kv', k: 'ينتهي في', v: dshow(exp), big: 1 }, { t: 'sep' }, { t: 'small', v: w.terms || '' });
+  } else if (o.kind === 'clear') {
+    var i3 = o.inv, s3 = invState(i3), c3 = DB.get('customers', i3.customerId) || {};
+    L.push({ t: 'center', v: 'وصل براءة ذمة', box: 1 }, { t: 'kv', k: 'رقم الفاتورة', v: String(i3.no || '') }, { t: 'kv', k: 'التاريخ', v: dshow(today()) }, { t: 'sep' }, { t: 'kv', k: 'العميل', v: c3.name || '' }, { t: 'kv', k: 'المادة', v: invTitle(i3) }, { t: 'kv', k: 'تاريخ البيع', v: dshow(i3.date) }, { t: 'kv', k: 'المبلغ الكلي', v: fmt(s3.total) });
+    if (s3.disc) L.push({ t: 'kv', k: 'الخصم', v: fmt(s3.disc) });
+    L.push({ t: 'kv', k: 'المسدّد', v: fmt(s3.total - s3.disc) }, { t: 'kv', k: 'المتبقي', v: fmt(0), big: 1 }, { t: 'kv', k: 'تاريخ الاكتمال', v: dshow(clearDate(i3)) }, { t: 'sep' }, { t: 'center', v: clearText(i3) }, { t: 'sep' }, { t: 'kv', k: 'توقيع وختم المحل', v: '................' });
   } else if (o.kind === 'statement') {
     var i2 = o.inv, s2 = invState(i2), c2 = DB.get('customers', i2.customerId) || {};
     L.push({ t: 'center', v: 'كشف حساب قسط', box: 1 }, { t: 'kv', k: 'العميل', v: c2.name || '' }, { t: 'kv', k: 'المادة', v: invTitle(i2) }, { t: 'kv', k: 'تاريخ البيع', v: dshow(i2.date) }, { t: 'kv', k: 'المبلغ الكلي', v: fmt(s2.total) }, { t: 'kv', k: 'المقدمة', v: fmt(i2.down) }, { t: 'sep' });
@@ -3526,7 +3767,7 @@ function canvasToRaster(c) {
   var s = '', ch = 0x8000; for (var j = 0; j < out.length; j += ch) s += String.fromCharCode.apply(null, out.subarray(j, j + ch));
   return btoa(s);
 }
-function fontsReady() { return document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve(); }
+function fontsReady() { return Promise.all([document.fonts && document.fonts.ready ? document.fonts.ready : 0, ShopLogo.ready()]); }
 function printReceipt(o) {
   if (o && o.kind !== 'test' && !can('print')) return toast('ليست لديك صلاحية: الطباعة — راجع المالك', 3500);
   var pr = Local.get('printer', { type: 'none', paper: 58 });
@@ -3556,9 +3797,9 @@ function shareReceipt(o) {
 function printStatement(id) { var i = DB.get('invoices', id); reportA4('كشف حساب قسط — ' + custName(i.customerId), statementHtml(i)); }
 function shareStatement(id) { shareReceipt({ kind: 'statement', inv: DB.get('invoices', id) }); }
 function statementHtml(i) {
-  var s = invState(i), c = DB.get('customers', i.customerId) || {}, sch = schedule(i);
-  return '<table style="margin-bottom:10px"><tr><th>العميل</th><td>' + esc(c.name) + '</td><th>الهاتف</th><td>' + esc(c.phone || '') + '</td></tr><tr><th>المادة</th><td>' + esc(invTitle(i)) + '</td><th>تاريخ البيع</th><td>' + dshow(i.date) + '</td></tr><tr><th>المبلغ الكلي</th><td>' + fmt(s.total) + '</td><th>المقدمة</th><td>' + fmt(i.down) + '</td></tr><tr><th>المسدّد</th><td>' + fmt(s.covered) + '</td><th>المتبقي</th><td><b>' + fmt(s.remaining) + '</b></td></tr>' + (i.guarantor ? '<tr><th>الكفيل</th><td colspan="3">' + esc(i.guarantor) + ' ' + esc(i.guarantorPhone || '') + '</td></tr>' : '') + '</table>' +
-    '<h3>جدول الأقساط</h3><table><thead><tr><th>#</th><th>تاريخ الاستحقاق</th><th>المبلغ</th><th>المسدّد</th><th>الحالة</th></tr></thead><tbody>' + sch.map(function (x) { return '<tr><td>' + x.n + '</td><td>' + dshow(x.due) + '</td><td>' + fmt(x.amount) + '</td><td>' + fmt(x.paid) + '</td><td>' + { paid: 'مسدّد', part: 'جزئي', late: 'متأخر', open: 'قادم' }[x.state] + '</td></tr>'; }).join('') + '</tbody></table>' +
+  var s = invState(i), c = DB.get('customers', i.customerId) || {}, sch = schedView(i);
+  return '<table style="margin-bottom:10px"><tr><th>العميل</th><td>' + esc(c.name) + '</td><th>الهاتف</th><td>' + esc(c.phone || '') + '</td></tr><tr><th>المادة</th><td>' + esc(invTitle(i)) + '</td><th>تاريخ البيع</th><td>' + dshow(i.date) + '</td></tr><tr><th>المبلغ الكلي</th><td>' + fmt(s.total) + '</td><th>المقدمة</th><td>' + fmt(i.down) + '</td></tr><tr><th>المسدّد</th><td>' + fmt(s.covered) + '</td><th>المتبقي</th><td><b>' + fmt(s.remaining) + '</b></td></tr>' + (i.guarantor ? '<tr><th>الكفيل</th><td colspan="3">' + esc(i.guarantor) + ' ' + esc(i.guarantorPhone || '') + (i.guarantorId ? ' — بطاقة ' + esc(i.guarantorId) : '') + (i.guarantorAddr ? ' — ' + esc(i.guarantorAddr) : '') + '</td></tr>' : '') + '</table>' +
+    '<h3>جدول الأقساط</h3><table><thead><tr><th>#</th><th>تاريخ الاستحقاق</th><th>المبلغ</th><th>المسدّد</th><th>الحالة</th></tr></thead><tbody>' + sch.map(function (x) { return '<tr><td>' + x.n + (x.isDown ? ' (المقدمة)' : '') + '</td><td>' + dshow(x.due) + '</td><td>' + fmt(x.amount) + '</td><td>' + fmt(x.paid) + '</td><td>' + { paid: 'مسدّد', part: 'جزئي', late: 'متأخر', open: 'قادم' }[x.state] + '</td></tr>'; }).join('') + '</tbody></table>' +
     '<h3>الدفعات</h3><table><thead><tr><th>رقم الوصل</th><th>التاريخ</th><th>المبلغ</th><th>الخصم</th><th>ملاحظات</th></tr></thead><tbody>' + s.pays.map(function (p) { return '<tr><td>' + (p.no || '') + '</td><td>' + dshow(p.date) + '</td><td>' + fmt(p.amount) + '</td><td>' + (p.discount ? fmt(p.discount) : '') + '</td><td>' + esc(p.note || '') + '</td></tr>'; }).join('') + '</tbody><tfoot><tr><td colspan="2">المجموع</td><td>' + fmt(s.paid) + '</td><td>' + fmt(s.disc) + '</td><td></td></tr></tfoot></table>';
 }
 function printCustStatement(cid) {
@@ -3569,13 +3810,14 @@ function printFreeStatement(cid) {
   var c = DB.get('customers', cid), M = DB.list('freeDebts').filter(function (d) { return d.customerId === cid; }).sort(function (a, b) { return a.date.localeCompare(b.date); }), bal = { IQD: 0, USD: 0 };
   reportA4('كشف الديون الحرة — ' + c.name, '<table><thead><tr><th>التاريخ</th><th>النوع</th><th>المبلغ</th><th>الرصيد</th><th>البيان</th></tr></thead><tbody>' + M.map(function (d) { var cu = d.currency || 'IQD'; bal[cu] += d.kind === 'pay' ? -num(d.amount) : num(d.amount); return '<tr><td>' + dshow(d.date) + '</td><td>' + (d.kind === 'pay' ? 'تسديد' : 'دين') + '</td><td>' + fmt(d.amount, cu) + '</td><td>' + fmt(bal[cu], cu) + '</td><td>' + esc(d.note || '') + '</td></tr>'; }).join('') + '</tbody><tfoot><tr><td colspan="5">الرصيد: ' + fmt(bal.IQD) + (bal.USD ? ' — ' + fmt(bal.USD, 'USD') : '') + '</td></tr></tfoot></table>');
 }
-function printReceiptA4(r) { reportA4(r.type === 'trust' ? 'وصل أمانة رقم ' + r.no : 'وصل ضمان رقم ' + r.no, '<div style="text-align:center;margin:20px 0"><img src="' + receiptCanvas(receiptLines({ kind: r.type, rec: r }), 80).toDataURL() + '" style="width:110mm"></div>'); }
+function printReceiptA4(r) { fontsReady().then(function () { printReceiptA4_(r); }); }
+function printReceiptA4_(r) { reportA4(r.type === 'trust' ? 'وصل أمانة رقم ' + r.no : 'وصل ضمان رقم ' + r.no, '<div style="text-align:center;margin:20px 0"><img src="' + receiptCanvas(receiptLines({ kind: r.type, rec: r }), 80).toDataURL() + '" style="width:110mm"></div>'); }
 
 // تقرير A4 عام
 function reportA4(title, body) {
   if (!can('print')) return toast('ليست لديك صلاحية: الطباعة — راجع المالك', 3500);
   var s = S();
-  $('#printArea').innerHTML = '<div class="rep"><h1>' + esc(s.shopName || APP_NAME) + '</h1><div class="rh">' + esc(title) + ' — ' + dshow(today()) + (s.shopPhone ? ' — ' + esc(s.shopPhone) : '') + '</div>' + body + '<div style="text-align:center;margin-top:16px;color:#777;font-size:10px">' + esc(APP_NAME) + ' — من BYTE للحلول البرمجية</div></div>';
+  $('#printArea').innerHTML = '<div class="rep">' + (s.logo ? '<div style="text-align:center"><img src="' + s.logo + '" style="max-height:22mm;max-width:60mm"></div>' : '') + '<h1>' + esc(s.shopName || APP_NAME) + '</h1><div class="rh">' + esc(title) + ' — ' + dshow(today()) + (s.shopPhone ? ' — ' + esc(s.shopPhone) : '') + '</div>' + body + '<div style="text-align:center;margin-top:16px;color:#777;font-size:10px">' + esc(APP_NAME) + ' — من BYTE للحلول البرمجية</div></div>';
   setTimeout(function () { Native.printPage(title); }, 150);
 }
 function printReport(type) {
