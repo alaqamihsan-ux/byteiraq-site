@@ -66,6 +66,7 @@ svg{width:1.3em;height:1.3em;flex-shrink:0}
 .big{font-size:1.6em}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 @media(min-width:700px){.grid2.wide{grid-template-columns:repeat(4,1fr)}.cards2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cards2 .card{margin:0}}
 
 /* بطاقات الإحصاء الملونة (الرئيسية) */
@@ -401,7 +402,7 @@ if (typeof module !== 'undefined') module.exports = DiqqaSerial;
 /* ===== دقّة قسطك — النواة: الأدوات، التخزين المحلي، المزامنة، الدخول، التفعيل ===== */
 'use strict';
 /* PLATFORM و PROG_ID و APP_VER و SEAL_PUB تُحقن عند البناء (build.js) */
-var APP_VER = "1.2.7", PLATFORM = "web", PROG_ID = +"14", APP_NAME = "دقّة قسطك", BYTE_WA = '07867492096';
+var APP_VER = "1.2.8", PLATFORM = "web", PROG_ID = +"14", APP_NAME = "دقّة قسطك", BYTE_WA = '07867492096';
 var LOCAL_ONLY = PLATFORM !== 'web';
 
 /* ---------- أدوات عامة ---------- */
@@ -1374,7 +1375,13 @@ var Cloud = (function () {
   }
   window.addEventListener('online', function () { if (driveOk() && cfg().drivePending) driveSoon(); });
 
+  // 1.2.8: رابط متابعة الحساب للزبون — مستند للعرض فقط في qlinks/{الرمز}، صاحبه حساب المحل
+  function linkReady() { return !!(on && user && fdb); }
+  function linkPut(t, json) { return fdb.collection('qlinks').doc(t).set({ owner: user.uid, at: Date.now(), j: json }); }
+  function linkDel(t) { return fdb.collection('qlinks').doc(t).delete(); }
+
   return {
+    linkReady: linkReady, linkPut: linkPut, linkDel: linkDel,
     enabled: enabled, hasAccount: hasAccount, cfg: cfg, isOn: function () { return on; }, stateHtml: stateHtml,
     signIn: signIn, start: start, boot: boot, kick: kick, push: push, stop: stop, removeKeys: removeKeys, queueAll: queueAll,
     licSave: licSave, saveShop: function () { if (on && user && Session.shop) acc().set({ qShop: Session.shop }, { merge: true }).catch(function () { }); }, licRestore: licRestore, gErrTxt: gErrTxt, fbErr: fbErr,
@@ -2216,7 +2223,7 @@ function afterReceipt(o) {
     '<div class="list"><div class="li" id="ar1">' + ico('print', 'g-blu', 'xs') + '<div class="grow"><b>طباعة الوصل</b><span class="sub">على الطابعة الحرارية</span></div></div><div class="li" id="ar2">' + ico('wa', 'g-grn', 'xs') + '<div class="grow"><b>مشاركة الوصل على واتساب</b><span class="sub">صورة الوصل للعميل</span></div></div><div class="li" id="ar3">' + ico('receipt', 'g-tea', 'xs') + '<div class="grow"><b>رسالة تأكيد الدفع</b><span class="sub">رسالة نصية على واتساب</span></div></div>' + (o.pay ? '<div class="li" id="ar5">' + ico('import', 'g-pur', 'xs') + '<div class="grow"><b>إرفاق صورة</b><span class="sub">صورة الحوالة أو الوصل الورقي</span></div></div>' : '') + (canClear(o.inv) ? '<div class="li" id="ar6">' + ico('shield', 'g-tea', 'xs') + '<div class="grow"><b>وصل براءة ذمة</b><span class="sub">اكتمل القسط</span></div></div>' : '') + '</div><button class="btn lite" id="ar4">إغلاق</button>', function (el, sh) {
       $('#ar1', el).onclick = function () { printReceipt(o); };
       $('#ar2', el).onclick = function () { shareReceipt(o); };
-      $('#ar3', el).onclick = function () { var c = DB.get('customers', o.inv.customerId) || {}; sendWA(c.phone, fillTpl(S().tplPaid, msgVars(o.inv, { 'المبلغ': fmt(o.amount), 'التاريخ': dshow(o.date) }))); };
+      $('#ar3', el).onclick = function () { var c = DB.get('customers', o.inv.customerId) || {}; sendWA(c.phone, tplMsg(S().tplPaid, o.inv, { 'المبلغ': fmt(o.amount), 'التاريخ': dshow(o.date) })); };
       $('#ar4', el).onclick = sh.close;
       if ($('#ar5', el)) $('#ar5', el).onclick = function () { Files.add('payments', o.pay.id); };
       if ($('#ar6', el)) $('#ar6', el).onclick = function () { clearanceMenu(o.inv.id); };
@@ -2341,7 +2348,7 @@ page('customer', function (id) {
   var c = DB.get('customers', id); if (!c) return { title: 'العميل', html: empty('user', 'العميل غير موجود') };
   var sm = custSummary(id), invs = DB.list('invoices').filter(function (i) { return i.customerId === id; }), fbI = freeBalance(id, 'IQD'), fbU = freeBalance(id, 'USD');
   var h = '<div class="card" style="text-align:center">' + ico('user', c.blocked ? 'g-gry' : 'g-tea').replace('class="ico', 'style="margin:0 auto 8px" class="ico') + '<div class="name" style="font-size:1.25em">' + esc(c.name) + '</div><div class="sub">' + esc(c.phone || 'بدون هاتف') + (c.address ? ' · ' + esc(c.address) : '') + '</div>' + (c.blocked ? '<div style="margin-top:6px"><span class="pill p-red">حساب محظور</span></div>' : '') +
-    '<div class="grid3" style="margin-top:14px">' + (c.phone ? '<div class="app" onclick="Native.open(\'tel:' + esc(c.phone) + '\')">' + ico('phone', 'g-grn', 's') + '<span>اتصال</span></div><div class="app" onclick="sendWA(\'' + esc(c.phone) + '\',\'\')">' + ico('wa', 'g-grn', 's') + '<span>واتساب</span></div>' : '') + '<div class="app" onclick="editCustomer(\'' + id + '\')">' + ico('edit', 'g-gry', 's') + '<span>تعديل</span></div></div></div>';
+    '<div class="' + (c.phone && CLOUD_APP ? 'grid4' : 'grid3') + '" style="margin-top:14px">' + (c.phone ? '<div class="app" onclick="Native.open(\'tel:' + esc(c.phone) + '\')">' + ico('phone', 'g-grn', 's') + '<span>اتصال</span></div><div class="app" onclick="sendWA(\'' + esc(c.phone) + '\',\'\')">' + ico('wa', 'g-grn', 's') + '<span>واتساب</span></div>' : '') + (CLOUD_APP ? '<div class="app" onclick="linkMenu(\'' + id + '\')">' + ico('link', 'g-blu', 's') + '<span>رابط الحساب</span></div>' : '') + '<div class="app" onclick="editCustomer(\'' + id + '\')">' + ico('edit', 'g-gry', 's') + '<span>تعديل</span></div></div></div>';
   h += '<div class="grid2"><div class="card" style="margin:0"><div class="sub">المتبقي من الأقساط</div><div class="money big">' + hm(sm.remaining) + '</div></div><div class="card" style="margin:0"><div class="sub">المتأخر</div><div class="money big" style="color:' + (sm.late ? 'var(--red)' : 'var(--ink3)') + '">' + hm(sm.late) + '</div></div></div>';
   h += '<div class="list" style="margin-top:12px">' +
     (can('newInvoice') && !c.blocked ? '<div class="li" onclick="NI=null;go(\'newInvoice\',\'' + id + '\')">' + ico('plus', 'g-org', 'xs') + '<div class="grow"><b>قسط جديد لهذا العميل</b></div><span class="chev">‹</span></div>' : '') +
@@ -2655,7 +2662,7 @@ function sendWA(phone, text) {
 function sendInvMsg(id) {
   var i = DB.get('invoices', id), s = invState(i), c = DB.get('customers', i.customerId) || {};
   if (!c.phone) return toast('لا يوجد رقم هاتف لهذا العميل');
-  sendWA(c.phone, fillTpl(s.status === 'late' ? S().tplLate : S().tplDue, msgVars(i)));
+  sendWA(c.phone, tplMsg(s.status === 'late' ? S().tplLate : S().tplDue, i));
   i.lastMsg = today(); DB.save('invoices', i, true);
 }
 
@@ -3231,7 +3238,7 @@ page('settings', function () {
     '<div class="sec">معلومات المحل (تظهر في الوصولات)</div><div class="card">' + fld('shopName', 'اسم المحل', s.shopName) + fld('shopPhone', 'هاتف المحل', s.shopPhone) + fld('shopAddress', 'العنوان', s.shopAddress) + fld('receiptNote', 'عبارة أسفل الوصل', s.receiptNote) + '<div class="field" style="margin:0"><label>شعار المحل (يظهر أعلى الوصل والتقارير)</label><div id="lgBox"></div></div></div>' +
     '<div class="sec">الإعدادات العامة</div><div class="list">' + R.map(function (r) { return '<div class="li" style="cursor:default"><div class="grow"><b>' + r[1] + '</b>' + (r[2] ? '<span class="sub">' + r[2] + '</span>' : '') + '</div><label class="switch"><input type="checkbox" data-rule="' + r[0] + '"' + (s.rules[r[0]] ? ' checked' : '') + '><span></span></label></div>'; }).join('') + '</div>' +
     '<div class="card"><div class="inrow">' + fld('graceDays', 'أيام السماح قبل اعتبار القسط متأخراً', s.graceDays, 1) + fld('stagnantDays', 'مدة الدين الراكد (يوم)', s.stagnantDays, 1) + '</div></div>' +
-    '<div class="sec">نصوص رسائل واتساب</div><div class="card"><div class="sub" style="margin-bottom:8px">المتغيرات: {الاسم} {المبلغ} {التاريخ} {المتأخر} {الأيام} {المتبقي} {المادة} {المحل}</div>' + fld('tplDue', 'رسالة التذكير بالقسط', s.tplDue, 0, 1) + fld('tplLate', 'رسالة المتأخرين', s.tplLate, 0, 1) + fld('tplPaid', 'رسالة تأكيد الدفع', s.tplPaid, 0, 1) + fld('tplDebt', 'رسالة رصيد الدين', s.tplDebt, 0, 1) + '</div>' +
+    '<div class="sec">نصوص رسائل واتساب</div><div class="card"><div class="sub" style="margin-bottom:8px">المتغيرات: {الاسم} {المبلغ} {التاريخ} {المتأخر} {الأيام} {المتبقي} {المادة} {الرابط} {المحل}</div>' + fld('tplDue', 'رسالة التذكير بالقسط', s.tplDue, 0, 1) + fld('tplLate', 'رسالة المتأخرين', s.tplLate, 0, 1) + fld('tplPaid', 'رسالة تأكيد الدفع', s.tplPaid, 0, 1) + fld('tplDebt', 'رسالة رصيد الدين', s.tplDebt, 0, 1) + '</div>' +
     '<button class="btn" id="setSave" style="margin-bottom:16px">' + IC('check') + ' حفظ الإعدادات</button>' +
     '<div class="sec">إعدادات الطباعة (لهذا الجهاز)</div><div class="card"><div class="field"><label>نوع الطابعة</label><select class="inp" id="prType">' + (PLATFORM === 'desktop' ? '<option value="none">نافذة الطباعة (اختيار الطابعة كل مرة)</option><option value="win">طابعة محددة — طباعة مباشرة</option>' : '<option value="none">بدون طابعة (مشاركة صورة)</option><option value="bt">بلوتوث (حرارية)</option><option value="sunmi">مدمجة (سونمي)</option><option value="net">واي فاي / شبكة (منفذ 9100)</option><option value="system">طباعة أندرويد / ويندوز</option>') + '</select></div>' +
     '<div class="field" id="prBtF"><label>الطابعة</label><div class="row"><select class="inp" id="prAddr" style="flex:1"><option value="' + esc(pr.addr) + '">' + esc(pr.name || pr.addr || 'اختر…') + '</option></select><button class="btn sm lite" id="prScan">' + IC('bt') + '</button></div></div>' +
@@ -3892,10 +3899,11 @@ function shareReceipt(o) {
     if (o.inv) phone = (DB.get('customers', o.inv.customerId) || {}).phone || '';
     if (o.rec) phone = o.rec.phone || '';
     var b64 = c.toDataURL('image/png').split(',')[1];
-    if (Native.on) return Native.shareImage(b64, '', waPhone(phone)).catch(function (e) { toast(e.message); });
+    var lk = o.inv ? Links.url(DB.get('customers', o.inv.customerId)) : '', txt = lk ? 'لمتابعة حسابك ووصولاتك: ' + lk : '';
+    if (Native.on) return Native.shareImage(b64, txt, waPhone(phone)).catch(function (e) { toast(e.message); });
     c.toBlob(function (bl) {
       var f = new File([bl], 'receipt.png', { type: 'image/png' });
-      if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f] }).catch(function () { });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share(txt ? { files: [f], text: txt } : { files: [f] }).catch(function () { });
       else { var a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = 'وصل.png'; a.click(); }
     });
   });
@@ -4186,6 +4194,135 @@ function earlyPaysHtml(i) {
   return h;
 }
 
+/* ===== 1.2.8: رابط متابعة الحساب للزبون =====
+   لكل زبون رابط ثابت عشوائي (لا يُخمَّن). البرنامج يرفع إلى السحابة نسخة «للعرض فقط» من حساب هذا الزبون وحده:
+   أقساطه، جدولها، دفعاته ووصولاته — بلا ربح ولا كلفة ولا رأس مال ولا أي زبون آخر — ويحدّثها كلما تغيّر حسابه.
+   لا يغيّر أي مبلغ أو ربح أو صندوق. الزبون يفتح الرابط من أي هاتف بلا تطبيق ولا دخول. */
+var LINK_BASE = 'https://byteiraq.com/qestak/c.html#';
+var Links = {
+  st: {},       // حالة كل رابط: { ok, at, err }
+  url: function (c) { return c && c.link && !c._d ? LINK_BASE + c.link : ''; },
+  token: function () {
+    var A = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789', a = new Uint8Array(24), s = '';
+    (window.crypto || window.msCrypto).getRandomValues(a);
+    for (var i = 0; i < a.length; i++) s += A[a[i] % A.length];
+    return s;
+  },
+  // دفعات القسط كما يراها الزبون، مع المتبقي بعد كل دفعة
+  pays: function (i, st) {
+    var out = [], left = num(i.total), add = function (k, no, date, time, amt, disc) { left = Math.max(0, left - num(amt) - num(disc)); out.push({ k: k, no: no || '', d: date || '', t: time || '', a: num(amt), x: num(disc), r: Math.round(left) }); };
+    if (num(i.down) > 0) add('down', '', i.date, i.time, i.down, 0);
+    if (num(i.prevPaid) > 0) { var L = prevPaysOf(i); if (L) L.forEach(function (p) { add('prev', '', p.date, '', p.amount, 0); }); else add('prev', '', '', '', i.prevPaid, 0); }
+    st.pays.forEach(function (p) { add('pay', p.no, p.date, p.time, p.amount, p.discount); });
+    return out;
+  },
+  snap: function (c, invs) {
+    var s = S(), logo = s.logo && /^data:image\//.test(s.logo) && s.logo.length < 160000 ? s.logo : '';
+    return {
+      v: 1, shop: { name: s.shopName || (Session.shop && Session.shop.name) || '', phone: s.shopPhone || '', addr: s.shopAddress || '', note: s.receiptNote || '', logo: logo },
+      cust: { name: c.name || '', phone: c.phone || '' },
+      invs: invs.map(function (i) {
+        var st = invState(i);
+        return { no: i.no || '', item: invTitle(i), date: i.date || '', total: num(i.total), down: num(i.down), prev: num(i.prevPaid), covered: Math.round(st.covered), disc: Math.round(st.disc),
+          rem: st.closed ? 0 : st.remaining, closed: st.closed ? (st.remaining > 0 ? 'settled' : 'done') : '', freq: FREQ[i.freq || 'm'] || '',
+          sched: st.closed ? [] : schedView(i).map(function (x) { return [x.n, x.due, x.amount, x.paid, x.isDown ? 1 : 0]; }),
+          pays: Links.pays(i, st) };
+      })
+    };
+  },
+  byCust: function () { var m = {}; DB.list('invoices').forEach(function (i) { (m[i.customerId] || (m[i.customerId] = [])).push(i); }); for (var k in m) m[k].sort(function (a, b) { return String(a.date || '').localeCompare(String(b.date || '')) || (a._c || 0) - (b._c || 0); }); return m; },
+  // رفع حساب زبون واحد إذا تغيّر منذ آخر رفع (force: يرفع حتى لو لم يتغيّر)
+  publish: function (c, invs, force) {
+    var json = JSON.stringify(Links.snap(c, invs || [])), h = sha(json), key = 'lk_' + c.link;
+    if (!force && Local.get(key, '') === h) return Promise.resolve(false);
+    if (!Cloud.linkReady()) { Links.st[c.link] = { ok: false, err: 'wait' }; return Promise.resolve(false); }
+    return Cloud.linkPut(c.link, json).then(function () { Local.set(key, h); Links.st[c.link] = { ok: true, at: Date.now() }; return true; },
+      function (e) { Links.st[c.link] = { ok: false, err: /permission/i.test((e && (e.code || e.message)) || '') ? 'rules' : 'net' }; throw e; });
+  },
+  // كل الروابط: ترفع ما تغيّر، وتحذف من السحابة روابط الزبائن المحذوفين والروابط الموقوفة
+  syncAll: function () {
+    if (!CLOUD_APP || !Session.user || !Cloud.linkReady()) return Promise.resolve();
+    var m = Links.byCust(), jobs = [];
+    DB.list('customers', true).forEach(function (c) {
+      if (!c.link) return;
+      if (c._d) { if (Local.get('lk_' + c.link, '')) Links.drop(c.link); return; }
+      jobs.push(function () { return Links.publish(c, m[c.id]).catch(function () { }); });
+    });
+    (Local.get('lkDel', []) || []).forEach(function (t) { jobs.push(function () { return Links.drop(t); }); });
+    return jobs.reduce(function (p, f) { return p.then(f); }, Promise.resolve());
+  },
+  drop: function (t) {
+    var L = Local.get('lkDel', []) || []; if (L.indexOf(t) < 0) { L.push(t); Local.set('lkDel', L); }
+    if (!Cloud.linkReady()) return Promise.resolve();
+    return Cloud.linkDel(t).then(function () { Local.set('lkDel', (Local.get('lkDel', []) || []).filter(function (x) { return x !== t; })); try { localStorage.removeItem('q_lk_' + t); } catch (e) { } }, function () { });
+  },
+  _t: null,
+  soon: function (ms) { clearTimeout(Links._t); Links._t = setTimeout(function () { Links.syncAll(); }, ms || 3000); }
+};
+DB.listeners.push(function () { if (CLOUD_APP) Links.soon(); });
+setInterval(function () { if (CLOUD_APP) Links.syncAll(); }, 5 * 60000);
+window.addEventListener('online', function () { if (CLOUD_APP) Links.soon(1500); });
+
+// نص رسالة واتساب مع رابط الحساب: مكان {الرابط} إن وُجد في النص، وإلا يُضاف في آخر الرسالة
+function tplMsg(tpl, inv, extra) {
+  var c = DB.get('customers', inv.customerId) || {}, u = Links.url(c), v = msgVars(inv, extra);
+  v['الرابط'] = u;
+  var t = fillTpl(tpl, v);
+  if (u && String(tpl || '').indexOf('{الرابط}') < 0) t += '\nلمتابعة حسابك ووصولاتك: ' + u;
+  return t.replace(/\n{3,}/g, '\n\n').trim();
+}
+function linkMsg(c) {
+  var s = S();
+  return 'السلام عليكم ' + (c.name || '') + '،\nيمكنكم متابعة حسابكم وأقساطكم ووصولاتكم في أي وقت من هذا الرابط:\n' + Links.url(c) + (s.shopName ? '\n' + s.shopName : '');
+}
+function linkStHtml(c) {
+  var x = Links.st[c.link] || {};
+  if (x.ok) return '<div class="ok" style="margin:0">' + IC('check') + ' الرابط يعمل — يتحدّث تلقائياً مع كل دفعة</div>';
+  if (x.err === 'rules') return '<div class="err" style="margin:0">لم يُفعَّل الرابط على السحابة بعد — راسل BYTE لتفعيل روابط الزبائن</div>';
+  if (x.err === 'net') return '<div class="warn" style="margin:0">لا يوجد اتصال الآن — يُفعَّل الرابط تلقائياً عند الاتصال بالإنترنت</div>';
+  if (x.err === 'wait') return '<div class="warn" style="margin:0">بانتظار الاتصال بالسحابة — يُفعَّل الرابط تلقائياً</div>';
+  return '<div class="sub">جاري تفعيل الرابط…</div>';
+}
+function linkMenu(cid) {
+  var c = DB.get('customers', cid); if (!c) return;
+  if (!CLOUD_APP) return toast('رابط الحساب متاح في نسخة الهاتف المرتبطة بحساب Google');
+  if (!Cloud.hasAccount()) return sheet('رابط متابعة الحساب', '<div class="warn" style="line-height:1.9">رابط الحساب يحتاج أن يكون المحل مسجّلاً بحساب Google، لأن الزبون يقرأ حسابه من السحابة.</div><button class="btn" onclick="Sheets[Sheets.length-1].close();go(\'sync\')">' + IC('user') + ' الدخول بحساب Google</button>');
+  if (!can('wa')) return toast('ليست لديك صلاحية: إرسال رسائل واتساب — راجع المالك', 3500);
+  if (!c.link) {
+    var r = JSON.parse(JSON.stringify(c)); r.link = Links.token();
+    if (!tx(function () { DB.save('customers', r); log('إنشاء رابط متابعة الحساب للعميل ' + c.name); return true; })) return;
+    c = DB.get('customers', cid);
+  }
+  var u = Links.url(c);
+  sheet('رابط متابعة الحساب', '<div class="sub" style="line-height:1.8;margin-bottom:10px">رابط ثابت لـ«' + esc(c.name) + '» يرى منه حسابه وأقساطه ووصولاته ويحفظ كشف حسابه PDF. يتحدّث تلقائياً، ولا يظهر فيه الربح ولا الكلفة ولا أي زبون آخر.</div>' +
+    '<input class="inp num" id="lkU" readonly value="' + esc(u) + '" style="direction:ltr;text-align:left;margin-bottom:10px;font-size:.85em">' +
+    '<div id="lkSt" style="margin-bottom:12px">' + linkStHtml(c) + '</div>' +
+    '<button class="btn grn" id="lkWa" style="margin-bottom:10px">' + IC('wa') + ' إرسال الرابط على واتساب</button>' +
+    '<div class="btns" style="margin-bottom:10px"><button class="btn lite" id="lkCp">' + IC('link') + ' نسخ الرابط</button>' + (can('cust.edit') ? '<button class="btn lite" id="lkOff" style="color:var(--red)">' + IC('trash') + ' إيقاف الرابط</button>' : '') + '</div>',
+    function (el, o) {
+      var paint = function () { var b = $('#lkSt', el); if (b) b.innerHTML = linkStHtml(DB.get('customers', cid) || c); };
+      Links.publish(c, Links.byCust()[cid], true).then(paint, paint);
+      $('#lkWa', el).onclick = function () {
+        if (c.phone) return sendWA(c.phone, linkMsg(c));
+        if (navigator.share) return navigator.share({ text: linkMsg(c) }).catch(function () { });
+        toast('لا يوجد رقم هاتف لهذا العميل — انسخ الرابط وأرسله', 3500);
+      };
+      $('#lkCp', el).onclick = function () {
+        var done = function () { toast('تم نسخ الرابط'); }, inp = $('#lkU', el);
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(done, function () { inp.select(); try { document.execCommand('copy'); done(); } catch (e) { } });
+        else { inp.select(); try { document.execCommand('copy'); done(); } catch (e) { } }
+      };
+      if ($('#lkOff', el)) $('#lkOff', el).onclick = function () {
+        confirmBox('إيقاف رابط «' + esc(c.name) + '»؟ لن يفتح الرابط القديم عند الزبون، ويمكنك إرسال رابط جديد في أي وقت.', 'إيقاف', true).then(function (y) {
+          if (!y) return; var t = c.link, r2 = JSON.parse(JSON.stringify(DB.get('customers', cid)));
+          r2.link = '';
+          if (!tx(function () { DB.save('customers', r2); log('إيقاف رابط متابعة الحساب للعميل ' + c.name); return true; })) return;
+          Links.drop(t); o.close(); toast('تم إيقاف الرابط');
+        });
+      };
+    });
+}
+
 // تقرير A4 عام
 function reportA4(title, body) {
   if (!can('print')) return toast('ليست لديك صلاحية: الطباعة — راجع المالك', 3500);
@@ -4334,7 +4471,7 @@ function restoreOnNewDevice() {
 /* ---------- الدخول للبرنامج ---------- */
 function enterApp(isNew) {
   $('#auth').classList.add('hidden'); $('#auth').innerHTML = '';
-  buildIndex(); DB._sys = true; try { Migrate.run(); } finally { DB._sys = false; } goTab('home'); if (CLOUD_APP) Cloud.driveOnLogin(); backupReminder(); if (Guard.back) setTimeout(function () { sheet('تنبيه', '<div class="err" style="line-height:1.9">تاريخ الجهاز أقدم من آخر استخدام للبرنامج. صحّح التاريخ والوقت من إعدادات الجهاز حتى تُسجَّل العمليات بتواريخ صحيحة.</div>'); }, 900);
+  buildIndex(); DB._sys = true; try { Migrate.run(); } finally { DB._sys = false; } goTab('home'); if (CLOUD_APP) { Cloud.driveOnLogin(); Links.soon(8000); } backupReminder(); if (Guard.back) setTimeout(function () { sheet('تنبيه', '<div class="err" style="line-height:1.9">تاريخ الجهاز أقدم من آخر استخدام للبرنامج. صحّح التاريخ والوقت من إعدادات الجهاز حتى تُسجَّل العمليات بتواريخ صحيحة.</div>'); }, 900);
   if (isNew) setTimeout(function () { sheet('أهلاً بك في ' + APP_NAME + ' 🎉', '<div style="line-height:2;margin-bottom:14px">تم إنشاء حسابك. البيانات محفوظة على هذا الجهاز ويُنسخ احتياطياً تلقائياً، واحرص أيضاً على نسخة خارجية من «المزيد ← النسخ الاحتياطي». ابدأ بـ:<br>1. <b>الإعدادات</b>: اكتب معلومات المحل وحدد الطابعة.<br>2. <b>العملاء</b>: أضفهم أو استوردهم من إكسل.<br>3. <b>المخزن</b>: أضف المواد (اختياري).<br>4. <b>قسط جديد</b> من الشاشة الرئيسية.</div><button class="btn" onclick="Sheets[Sheets.length-1].close();go(\'settings\')">الذهاب للإعدادات</button>'); }, 500);
 }
 function afterLicense() {
