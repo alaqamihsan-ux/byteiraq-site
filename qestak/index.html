@@ -179,6 +179,7 @@ textarea.inp{min-height:76px;resize:vertical}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;background:var(--bg);border-radius:24px 24px 0 0;max-height:92vh;overflow:auto;transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);padding:8px 16px calc(18px + var(--safeB));max-width:760px;margin:0 auto}
 .sheet.on{transform:none}
 .sheet .grab{width:40px;height:5px;border-radius:3px;background:#C7C7CC;margin:4px auto 10px}
+.sheet .btns.stick{position:sticky;bottom:calc(-18px - var(--safeB));z-index:3;background:var(--bg);margin:6px -16px calc(-18px - var(--safeB)) !important;padding:10px 16px calc(14px + var(--safeB));box-shadow:0 -6px 14px rgba(0,0,0,.07)}
 .sheet h2{margin:0 0 12px;font-size:1.2em;font-weight:900;text-align:center}
 .toast{position:fixed;top:calc(var(--safeT) + 12px);left:50%;transform:translate(-50%,-140%);background:rgba(28,28,30,.92);color:#fff;padding:10px 18px;border-radius:16px;font-weight:700;z-index:90;transition:transform .3s,opacity .3s;opacity:0;pointer-events:none;max-width:90vw;text-align:center}
 .toast.on{transform:translate(-50%,0);opacity:1}
@@ -402,7 +403,7 @@ if (typeof module !== 'undefined') module.exports = DiqqaSerial;
 /* ===== دقّة قسطك — النواة: الأدوات، التخزين المحلي، المزامنة، الدخول، التفعيل ===== */
 'use strict';
 /* PLATFORM و PROG_ID و APP_VER و SEAL_PUB تُحقن عند البناء (build.js) */
-var APP_VER = "1.2.9", PLATFORM = "web", PROG_ID = +"14", APP_NAME = "دقّة قسطك", BYTE_WA = '07867492096';
+var APP_VER = "1.2.10", PLATFORM = "web", PROG_ID = +"14", APP_NAME = "دقّة قسطك", BYTE_WA = '07867492096';
 var LOCAL_ONLY = PLATFORM !== 'web';
 
 /* ---------- أدوات عامة ---------- */
@@ -1797,7 +1798,7 @@ function formSheet(title, fields, onSave, opts) {
     else inp = '<input class="inp' + (f.num ? ' num' : '') + '" id="' + id + '" type="' + (f.type || 'text') + '"' + (f.num ? ' inputmode="decimal"' : '') + ' value="' + esc(f.num && v !== '' ? fmt(v, false) : v) + '" placeholder="' + esc(f.ph || '') + '"' + (f.ro ? ' readonly' : '') + '>';
     return '<div class="field"' + (f.half ? ' style="flex:1"' : '') + '><label>' + f.label + (f.req ? ' <span style="color:var(--red)">*</span>' : '') + '</label>' + inp + '</div>';
   }).join('');
-  return sheet(title, '<div id="ferr"></div>' + h + '<div class="btns" style="margin-top:6px">' + (opts.del ? '<button class="btn red" id="fdel" style="flex:0 0 52px">' + IC('trash') + '</button>' : '') + '<button class="btn ' + (opts.btnCls || '') + '" id="fsave">' + (opts.btn || 'حفظ') + '</button></div>', function (el, o) {
+  return sheet(title, '<div id="ferr"></div>' + h + '<div class="btns' + (opts.stick ? ' stick' : '') + '" style="margin-top:6px">' + (opts.del ? '<button class="btn red" id="fdel" style="flex:0 0 52px">' + IC('trash') + '</button>' : '') + '<button class="btn ' + (opts.btnCls || '') + '" id="fsave">' + (opts.btn || 'حفظ') + '</button></div>', function (el, o) {
     $$('.inp.num', el).forEach(liveNum);
     var get = function () {
       var r = {};
@@ -1808,10 +1809,10 @@ function formSheet(title, fields, onSave, opts) {
     $('#fsave', el).onclick = function () {
       if (busy) return;
       var r = get(), miss = fields.filter(function (f) { return f.req && (r[f.k] === '' || (f.num && !r[f.k])); })[0];
-      if (miss) { $('#ferr', el).innerHTML = '<div class="err">يرجى إدخال: ' + miss.label + '</div>'; return; }
+      if (miss) { $('#ferr', el).innerHTML = '<div class="err">يرجى إدخال: ' + miss.label + '</div>'; if (opts.stick) el.scrollTop = 0; return; }
       busy = true; var res;
       try { res = onSave(r, o); } catch (e) { busy = false; if (e && e.perm) { $('#ferr', el).innerHTML = '<div class="err">' + esc(e.message) + '</div>'; return; } throw e; }
-      if (typeof res === 'string') { busy = false; $('#ferr', el).innerHTML = '<div class="err">' + res + '</div>'; return; }
+      if (typeof res === 'string') { busy = false; $('#ferr', el).innerHTML = '<div class="err">' + res + '</div>'; if (opts.stick) el.scrollTop = 0; return; }   // 1.2.10: الزر ثابت أسفل النافذة، فيُصعَد إلى الرسالة حتى تُرى
       if (res !== false) o.close(); else setTimeout(function () { busy = false; }, 600);
     };
     if (opts.del) $('#fdel', el).onclick = function () { opts.del(o); };
@@ -2097,7 +2098,7 @@ function fixInv(id) {
     // إنقاص المقدمة يُخرج فرقها من الصندوق — نفس فحص الصندوق المستعمل في بقية البرنامج
     return cashOk(x.boxOut, 'إنقاص المقدمة', o, function () { var e = fixInvSave(id, r); if (e !== true) return e; buildIndex(); DB.changed(); toast('تم تصحيح المبلغ'); });
   }, {
-    btn: 'حفظ التصحيح', ready: function (el, o, get) {
+    btn: 'حفظ التصحيح', stick: true, ready: function (el, o, get) {
       var draw = function () {
         var r = get(); r.keep = keep; var cur = DB.get('invoices', id), x = fixInvCalc(cur, r), s = invState(cur), B = $('#fxS', el);
         if (x.err) { B.innerHTML = '<div class="err" style="margin:0">' + x.err + '</div>'; return; }
