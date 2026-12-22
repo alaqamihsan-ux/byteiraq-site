@@ -229,6 +229,14 @@ textarea.inp{min-height:76px;resize:vertical}
 .rep th,.rep td{border:1px solid #999;padding:4px 6px;text-align:right}
 .rep th{background:#eee}
 .rep tfoot td{font-weight:900;background:#f6f6f6}
+/* 1.2.7: الكشف على الشاشة */
+.stv{padding:12px;background:#fff}
+.stv .rep{font-size:11.5px}
+.stv .rep h1{font-size:17px}
+.stv .rep h3{font-size:13px;margin:14px 0 6px}
+.stv .stw{overflow-x:auto}
+.stv .rep th,.stv .rep td{padding:4px 5px}
+.rep .stn{color:#555;margin:4px 0 8px}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#F2F2F7"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="دقّة قسطك"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" href="icons/icon-192.png">
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});</script></head>
@@ -393,7 +401,7 @@ if (typeof module !== 'undefined') module.exports = DiqqaSerial;
 /* ===== دقّة قسطك — النواة: الأدوات، التخزين المحلي، المزامنة، الدخول، التفعيل ===== */
 'use strict';
 /* PLATFORM و PROG_ID و APP_VER و SEAL_PUB تُحقن عند البناء (build.js) */
-var APP_VER = "1.2.6", PLATFORM = "web", PROG_ID = +"14", APP_NAME = "دقّة قسطك", BYTE_WA = '07867492096';
+var APP_VER = "1.2.7", PLATFORM = "web", PROG_ID = +"14", APP_NAME = "دقّة قسطك", BYTE_WA = '07867492096';
 var LOCAL_ONLY = PLATFORM !== 'web';
 
 /* ---------- أدوات عامة ---------- */
@@ -2005,6 +2013,7 @@ page('invoice', function (id) {
     var p = x.state === 'paid' ? '<span class="pill p-grn">مسدّد</span>' : x.state === 'part' ? '<span class="pill p-ylw">جزئي ' + fmt(x.paid, false) + '</span>' : x.state === 'late' ? '<span class="pill p-red">متأخر</span>' : '<span class="pill p-gry">قادم</span>';
     return '<div class="li" style="cursor:default"><b style="width:28px;text-align:center;color:var(--ink3)">' + x.n + '</b><div class="grow"><b>' + dshow(x.due) + '</b>' + (x.isDown ? '<span class="sub">المقدمة</span>' : '') + '</div><span class="money">' + fmt(x.amount) + '</span>' + p + '</div>';
   }).join('') + '</div>';
+  h += earlyPaysHtml(i);   // 1.2.7: المقدمة ودفعات ما قبل البرنامج مع ربح كل دفعة (للعرض فقط)
   h += '<div class="sec">التسديدات (' + s.pays.length + ')</div>' + (s.pays.length ? s.pays.slice().reverse().map(payCard).join('') : '<div class="card muted" style="text-align:center">لا توجد تسديدات بعد</div>');
   return { title: 'تفاصيل القسط', html: h };
   function mini(fn, label, icon, g) { return '<div class="app" onclick="' + fn + '(\'' + i.id + '\')">' + ico(icon, g, 's') + '<span>' + label + '</span></div>'; }
@@ -2616,11 +2625,7 @@ page('guarantor', function (key) {
     $('#guPr').onclick = function () { printGuarantor(key); };
   } };
 });
-function printGuarantor(key) {
-  var g = guarantorBy(key); if (!g) return; var T = 0, C = 0;
-  var rows = g.invs.map(function (i) { var s = invState(i); T += s.total; C += s.covered; return '<tr><td>' + (i.no || '') + '</td><td>' + esc(custName(i.customerId)) + '</td><td>' + esc(invTitle(i)) + '</td><td>' + dshow(i.date) + '</td><td>' + fmt(s.total) + '</td><td>' + fmt(s.covered) + '</td><td>' + (s.closed ? fmt(0) : fmt(s.remaining)) + '</td><td>' + (s.closed ? '—' : fmt(s.lateAmt)) + '</td><td>' + (s.closed ? (s.remaining > 0 ? 'مغلق بتسوية' : 'مكتمل') : dshow(s.nextDue)) + '</td></tr>'; }).join('');
-  reportA4('كشف حساب الكفيل — ' + g.name, '<table style="margin-bottom:10px"><tr><th>الكفيل</th><td>' + esc(g.name) + '</td><th>الهاتف</th><td>' + esc(g.phone) + '</td></tr><tr><th>رقم البطاقة</th><td>' + esc(g.id) + '</td><th>العنوان</th><td>' + esc(g.addr) + '</td></tr></table><table><thead><tr><th>الفاتورة</th><th>العميل</th><th>المادة</th><th>تاريخ البيع</th><th>المبلغ الكلي</th><th>المسدّد والخصم</th><th>المتبقي</th><th>المتأخر</th><th>القسط القادم</th></tr></thead><tbody>' + rows + '</tbody><tfoot><tr><td colspan="4">المجموع</td><td>' + fmt(T) + '</td><td>' + fmt(C) + '</td><td>' + fmt(g.remaining) + '</td><td>' + fmt(g.late) + '</td><td></td></tr></tfoot></table>');
-}
+function printGuarantor(key) { var d = guarStmtDoc(key); if (d) openStmt(d); }
 
 
 /* ---------------- حاسبة الأقساط ---------------- */
@@ -3895,7 +3900,7 @@ function shareReceipt(o) {
     });
   });
 }
-function printStatement(id) { var i = DB.get('invoices', id); reportA4('كشف حساب قسط — ' + custName(i.customerId), statementHtml(i)); }
+function printStatement(id) { var d = invStmtDoc(id); if (d) openStmt(d); }
 function shareStatement(id) { shareReceipt({ kind: 'statement', inv: DB.get('invoices', id) }); }
 function statementHtml(i) {
   var s = invState(i), c = DB.get('customers', i.customerId) || {}, sch = schedView(i);
@@ -3903,16 +3908,283 @@ function statementHtml(i) {
     '<h3>جدول الأقساط</h3><table><thead><tr><th>#</th><th>تاريخ الاستحقاق</th><th>المبلغ</th><th>المسدّد</th><th>الحالة</th></tr></thead><tbody>' + sch.map(function (x) { return '<tr><td>' + x.n + (x.isDown ? ' (المقدمة)' : '') + '</td><td>' + dshow(x.due) + '</td><td>' + fmt(x.amount) + '</td><td>' + fmt(x.paid) + '</td><td>' + { paid: 'مسدّد', part: 'جزئي', late: 'متأخر', open: 'قادم' }[x.state] + '</td></tr>'; }).join('') + '</tbody></table>' +
     '<h3>الدفعات</h3><table><thead><tr><th>رقم الوصل</th><th>التاريخ</th><th>المبلغ</th><th>الخصم</th><th>ملاحظات</th></tr></thead><tbody>' + s.pays.map(function (p) { return '<tr><td>' + (p.no || '') + '</td><td>' + dshow(p.date) + '</td><td>' + fmt(p.amount) + '</td><td>' + (p.discount ? fmt(p.discount) : '') + '</td><td>' + esc(p.note || '') + '</td></tr>'; }).join('') + '</tbody><tfoot><tr><td colspan="2">المجموع</td><td>' + fmt(s.paid) + '</td><td>' + fmt(s.disc) + '</td><td></td></tr></tfoot></table>';
 }
-function printCustStatement(cid) {
-  var c = DB.get('customers', cid), invs = DB.list('invoices').filter(function (i) { return i.customerId === cid; });
-  reportA4('كشف حساب العميل — ' + c.name, invs.map(function (i) { return '<h3>' + esc(invTitle(i)) + '</h3>' + statementHtml(i); }).join('<hr>') || '<p>لا توجد أقساط</p>');
-}
-function printFreeStatement(cid) {
-  var c = DB.get('customers', cid), M = DB.list('freeDebts').filter(function (d) { return d.customerId === cid; }).sort(function (a, b) { return a.date.localeCompare(b.date); }), bal = { IQD: 0, USD: 0 };
-  reportA4('كشف الديون الحرة — ' + c.name, '<table><thead><tr><th>التاريخ</th><th>النوع</th><th>المبلغ</th><th>الرصيد</th><th>البيان</th></tr></thead><tbody>' + M.map(function (d) { var cu = d.currency || 'IQD'; bal[cu] += d.kind === 'pay' ? -num(d.amount) : num(d.amount); return '<tr><td>' + dshow(d.date) + '</td><td>' + (d.kind === 'pay' ? 'تسديد' : 'دين') + '</td><td>' + fmt(d.amount, cu) + '</td><td>' + fmt(bal[cu], cu) + '</td><td>' + esc(d.note || '') + '</td></tr>'; }).join('') + '</tbody><tfoot><tr><td colspan="5">الرصيد: ' + fmt(bal.IQD) + (bal.USD ? ' — ' + fmt(bal.USD, 'USD') : '') + '</td></tr></tfoot></table>');
-}
+function printCustStatement(cid) { var d = custStmtDoc(cid); if (d) openStmt(d); }
+function printFreeStatement(cid) { var d = freeStmtDoc(cid); if (d) openStmt(d); }
 function printReceiptA4(r) { fontsReady().then(function () { printReceiptA4_(r); }); }
 function printReceiptA4_(r) { reportA4(r.type === 'trust' ? 'وصل أمانة رقم ' + r.no : 'وصل ضمان رقم ' + r.no, '<div style="text-align:center;margin:20px 0"><img src="' + receiptCanvas(receiptLines({ kind: r.type, rec: r }), 80).toDataURL() + '" style="width:110mm"></div>'); }
+
+/* ===== 1.2.7: كشف الحساب على الشاشة + إرسال PDF على واتساب =====
+   للعرض فقط: لا يغيّر أي مبلغ أو ربح أو صندوق. الكشف الواحد يُرسم بثلاث طرق:
+   على الشاشة، للطباعة، وملف PDF (صفحات A4 مرسومة كصور داخل ملف PDF صغير يعمل بدون إنترنت).
+   الكتل: {t:'h',v} عنوان، {t:'kv',pairs:[[ك,ق]..]} جدول معلومات، {t:'tbl',head,w,rows,foot,empty} جدول، {t:'note',v} ملاحظة */
+var Stmt = { cur: null, pdf: null, pdfFor: null };
+function stmtCell(c) { return c && typeof c === 'object' ? c : { v: c == null ? '' : String(c) }; }
+function stmtBlocksHtml(doc, narrow) {
+  var h = '';
+  doc.blocks.forEach(function (b) {
+    if (b.t === 'h') h += '<h3>' + esc(b.v) + '</h3>';
+    else if (b.t === 'note') h += '<div class="stn">' + esc(b.v) + '</div>';
+    else if (b.t === 'kv') {
+      h += '<div class="stw"><table style="margin-bottom:10px">';
+      if (narrow) b.pairs.forEach(function (a) { h += '<tr><th style="width:38%">' + esc(a[0]) + '</th><td>' + esc(a[1]) + '</td></tr>'; });
+      else for (var i = 0; i < b.pairs.length; i += 2) { var a = b.pairs[i], c = b.pairs[i + 1]; h += '<tr><th>' + esc(a[0]) + '</th><td' + (c ? '' : ' colspan="3"') + '>' + esc(a[1]) + '</td>' + (c ? '<th>' + esc(c[0]) + '</th><td>' + esc(c[1]) + '</td>' : '') + '</tr>'; }
+      h += '</table></div>';
+    } else if (b.t === 'tbl') {
+      h += '<div class="stw"><table style="margin-bottom:10px"><thead><tr>' + b.head.map(function (x) { return '<th>' + esc(x) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+        (b.rows.length ? b.rows.map(function (r) { return '<tr>' + r.map(function (x) { x = stmtCell(x); return '<td' + (x.b ? ' style="font-weight:900"' : '') + '>' + esc(x.v) + '</td>'; }).join('') + '</tr>'; }).join('') : '<tr><td colspan="' + b.head.length + '" style="text-align:center;color:#777">' + esc(b.empty || 'لا توجد') + '</td></tr>') +
+        '</tbody>' + (b.foot ? '<tfoot><tr>' + b.foot.map(function (x) { return '<td>' + esc(x) + '</td>'; }).join('') + '</tr></tfoot>' : '') + '</table></div>';
+    }
+  });
+  return h;
+}
+function stmtHtml(doc, narrow) {
+  var s = S();
+  return '<div class="rep">' + (s.logo ? '<div style="text-align:center"><img src="' + s.logo + '" style="max-height:22mm;max-width:60mm"></div>' : '') + '<h1>' + esc(s.shopName || APP_NAME) + '</h1><div class="rh">' + esc(doc.title) + ' — ' + dshow(today()) + (s.shopPhone ? ' — ' + esc(s.shopPhone) : '') + '</div>' + stmtBlocksHtml(doc, narrow) + '<div style="text-align:center;margin-top:16px;color:#777;font-size:10px">' + esc(APP_NAME) + ' — من BYTE للحلول البرمجية</div></div>';
+}
+
+/* ---------- رسم صفحات A4 (1240×1754 = 150 نقطة بالإنج) ---------- */
+var PdfA4 = {
+  W: 1240, H: 1754, M: 70,
+  fonts: function () {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    return Promise.all(['600', '800', '900'].map(function (w) { return document.fonts.load(w + ' 20px Cairo', 'كشف حساب 0123'); })).catch(function () { });
+  },
+  render: function (doc) {
+    var W = this.W, H = this.H, M = this.M, TW = W - 2 * M, pages = [], c, x, y, s = S();
+    var F = function (sz, w) { return (w || 600) + ' ' + sz + 'px Cairo, Tahoma, sans-serif'; };
+    var FZ = 21, LH = 31, PAD = 9;
+    function newPage() {
+      c = document.createElement('canvas'); c.width = W; c.height = H; x = c.getContext('2d');
+      x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.fillStyle = '#000'; x.strokeStyle = '#000';
+      x.direction = 'rtl'; x.textBaseline = 'middle'; pages.push(c); y = M;
+    }
+    function wrap(t, font, mw) {
+      x.font = font; var out = [];
+      String(t == null ? '' : t).split('\n').forEach(function (para) {
+        var cur = ''; para.split(' ').forEach(function (w) { var tt = cur ? cur + ' ' + w : w; if (x.measureText(tt).width > mw && cur) { out.push(cur); cur = w; } else cur = tt; }); out.push(cur);
+      });
+      return out;
+    }
+    function room(h) { if (y + h > H - M - 30) newPage(); }
+    // جدول: أعمدة من اليمين إلى اليسار، والسطر الطويل يلتف داخل خانته، والرأس يتكرر في كل صفحة
+    function table(head, rows, foot, wts) {
+      var sum = wts.reduce(function (a, b) { return a + b; }, 0), cols = wts.map(function (w) { return w / sum * TW; });
+      function draw(cells, kind) {
+        var C = cells.map(stmtCell), fonts = C.map(function (cl) { return F(FZ, kind !== 'b' || cl.b || cl.th ? 800 : 600); });
+        var lines = C.map(function (cl, k) { return wrap(cl.v, fonts[k], cols[k] - 2 * PAD); });
+        var n = Math.max.apply(null, lines.map(function (l) { return l.length; })), hh = n * LH + 2 * PAD;
+        if (y + hh > H - M - 30) { newPage(); if (kind !== 'h' && head) draw(head, 'h'); }
+        var xr = W - M;
+        C.forEach(function (cl, k) {
+          var cw = cols[k], xl = xr - cw;
+          if (kind === 'h' || cl.th) { x.fillStyle = '#E6E6EA'; x.fillRect(xl, y, cw, hh); }
+          else if (kind === 'f') { x.fillStyle = '#F2F2F4'; x.fillRect(xl, y, cw, hh); }
+          x.fillStyle = '#000'; x.lineWidth = 1.5; x.strokeStyle = '#8E8E93'; x.strokeRect(xl, y, cw, hh);
+          x.font = fonts[k]; x.textAlign = 'right';
+          lines[k].forEach(function (t, j) { x.fillText(t, xr - PAD, y + PAD + LH * j + LH / 2 + 1); });
+          xr = xl;
+        });
+        y += hh;
+      }
+      if (y + 3 * (LH + 2 * PAD) > H - M - 30) newPage();
+      if (head) draw(head, 'h');
+      rows.forEach(function (r) { draw(r, 'b'); });
+      if (foot) draw(foot, 'f');
+      y += 16;
+    }
+    newPage();
+    // رأس الصفحة الأولى: الشعار واسم المحل وعنوان الكشف
+    var im = ShopLogo.img();
+    if (im) { var r0 = Math.min(280 / im.naturalWidth, 120 / im.naturalHeight), iw = im.naturalWidth * r0, ih = im.naturalHeight * r0; x.drawImage(im, (W - iw) / 2, y, iw, ih); y += ih + 12; }
+    x.textAlign = 'center'; x.fillStyle = '#000'; x.font = F(40, 900); x.fillText(s.shopName || APP_NAME, W / 2, y + 26); y += 64;
+    x.font = F(23, 600); x.fillStyle = '#333';
+    wrap(doc.title + ' — ' + dshow(today()) + (s.shopPhone ? ' — ' + s.shopPhone : ''), F(23, 600), TW).forEach(function (t) { x.fillText(t, W / 2, y + 16); y += 36; });
+    x.fillStyle = '#000'; y += 18;
+    doc.blocks.forEach(function (b) {
+      if (b.t === 'h') { room(150); y += 8; x.font = F(27, 900); x.textAlign = 'right'; wrap(b.v, F(27, 900), TW).forEach(function (t) { x.fillText(t, W - M, y + 20); y += 42; }); y += 4; }
+      else if (b.t === 'note') { x.font = F(20, 600); x.fillStyle = '#555'; x.textAlign = 'right'; wrap(b.v, F(20, 600), TW).forEach(function (t) { room(34); x.fillText(t, W - M, y + 15); y += 32; }); x.fillStyle = '#000'; y += 6; }
+      else if (b.t === 'kv') {
+        var rows = []; for (var i = 0; i < b.pairs.length; i += 2) { var a = b.pairs[i], c2 = b.pairs[i + 1] || ['', '']; rows.push([{ v: a[0], th: 1 }, a[1], { v: c2[0], th: 1 }, c2[1]]); }
+        table(null, rows, null, [1.15, 1.85, 1.15, 1.85]);
+      } else if (b.t === 'tbl') table(b.head, b.rows.length ? b.rows : [[b.empty || 'لا توجد'].concat(b.head.slice(1).map(function () { return ''; }))], b.foot, b.w || b.head.map(function () { return 1; }));
+    });
+    // تذييل كل صفحة: اسم البرنامج ورقم الصفحة
+    pages.forEach(function (p, k) {
+      var g = p.getContext('2d'); g.direction = 'rtl'; g.textBaseline = 'middle'; g.fillStyle = '#777'; g.font = F(18, 600); g.textAlign = 'center';
+      g.fillText(APP_NAME + ' — من BYTE للحلول البرمجية' + (pages.length > 1 ? '  ·  صفحة ' + (k + 1) + ' من ' + pages.length : ''), W / 2, H - M / 2 - 4);
+    });
+    return pages;
+  }
+};
+
+/* ---------- ملف PDF من صور الصفحات (JPEG) ---------- */
+var MiniPdf = {
+  make: function (canvases) {
+    var parts = [], off = 0, xref = [], enc = function (s) { return DiqqaSerial.utf8(s); };
+    function add(u8) { parts.push(u8); off += u8.length; }
+    function obj(n, body, stream) { xref[n] = off; add(enc(n + ' 0 obj\n' + body + (stream ? '\nstream\n' : '\nendobj\n'))); if (stream) { add(stream); add(enc('\nendstream\nendobj\n')); } }
+    add(enc('%PDF-1.4\n')); add(new Uint8Array([37, 226, 227, 207, 211, 10]));
+    var n = canvases.length, kids = [];
+    for (var i = 0; i < n; i++) kids.push((3 + i * 3) + ' 0 R');
+    obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2, '<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + n + ' >>');
+    canvases.forEach(function (c, i) {
+      var p = 3 + i * 3, jpg = BK.unb64(c.toDataURL('image/jpeg', 0.86).split(',')[1]), cs = enc('q 595.28 0 0 841.89 0 0 cm /Im0 Do Q');
+      obj(p, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 ' + (p + 2) + ' 0 R >> >> /Contents ' + (p + 1) + ' 0 R >>');
+      obj(p + 1, '<< /Length ' + cs.length + ' >>', cs);
+      obj(p + 2, '<< /Type /XObject /Subtype /Image /Width ' + c.width + ' /Height ' + c.height + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpg.length + ' >>', jpg);
+    });
+    var total = 3 + n * 3, xo = off, t = 'xref\n0 ' + total + '\n0000000000 65535 f \n';
+    for (var k = 1; k < total; k++) t += ('0000000000' + xref[k]).slice(-10) + ' 00000 n \n';
+    add(enc(t + 'trailer\n<< /Size ' + total + ' /Root 1 0 R >>\nstartxref\n' + xo + '\n%%EOF\n'));
+    var out = new Uint8Array(off), o = 0; parts.forEach(function (u) { out.set(u, o); o += u.length; });
+    return out;
+  }
+};
+
+/* ---------- شاشة الكشف ---------- */
+function openStmt(doc) {
+  if (!can('print') && !can('wa')) return toast('ليست لديك صلاحية: الطباعة — راجع المالك', 3500);
+  Stmt.cur = doc; Stmt.pdf = null; Stmt.pdfFor = null; go('stmt');
+}
+function stmtFileName(d) { return String(d.file || d.title).replace(/[\\\/:*?"<>|\n\r]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) + '.pdf'; }
+function stmtPrepare(d) {
+  if (Stmt.pdfFor === d && Stmt.pdf) return Promise.resolve(Stmt.pdf);
+  return Promise.all([fontsReady(), PdfA4.fonts()]).then(function () {
+    return new Promise(function (res) { setTimeout(res, 30); });
+  }).then(function () {
+    if (Stmt.cur !== d) return null;
+    var u8 = MiniPdf.make(PdfA4.render(d)); Stmt.pdf = u8; Stmt.pdfFor = d; return u8;
+  });
+}
+function stmtSend() {
+  var d = Stmt.cur; if (!d) return;
+  if (!can('wa')) return toast('ليست لديك صلاحية: إرسال رسائل واتساب — راجع المالك', 3500);
+  var u8 = Stmt.pdfFor === d ? Stmt.pdf : null;
+  if (!u8) return toast('جاري تجهيز الملف… أعد الضغط بعد لحظة');
+  var name = stmtFileName(d);
+  // تطبيق الأندرويد: قائمة المشاركة ← واتساب ← الزبون
+  if (Native.on) return Native.shareFile(name, BK.b64(u8), 'application/pdf').catch(function (e) { toast(e.message, 4000); });
+  // الآيفون ومتصفح الأندرويد: قائمة المشاركة بالملف مباشرة
+  var f = null; try { f = new File([u8], name, { type: 'application/pdf' }); } catch (e) { }
+  if (f && navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f] }).catch(function () { });
+  // الحاسبة: ينزل الملف وتُفتح محادثة الزبون ليُرفق فيها
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([u8], { type: 'application/pdf' })); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  toast('نزل الملف — اسحبه إلى محادثة واتساب', 5000);
+  if (d.phone) setTimeout(function () { sendWA(d.phone, ''); }, 700);
+}
+function stmtPrint() {
+  var d = Stmt.cur; if (!d) return;
+  reportA4(d.title, stmtBlocksHtml(d));
+}
+page('stmt', function () {
+  var d = Stmt.cur; if (!d) return { title: 'كشف الحساب', html: empty('print', 'لا يوجد كشف — افتحه من حساب العميل') };
+  var h = '<div class="btns" style="margin-bottom:12px">' + (can('wa') ? '<button class="btn grn" id="stSend" style="opacity:.6">' + IC('wa') + ' <span>جاري تجهيز PDF…</span></button>' : '') +
+    (can('print') ? '<button class="btn lite" id="stPrint"' + (can('wa') ? ' style="flex:.5"' : '') + '>' + IC('print') + ' طباعة</button>' : '') + '</div>' +
+    '<div class="card stv">' + stmtHtml(d, true) + '</div>';
+  return { title: d.short || 'كشف الحساب', html: h, ready: function () {
+    if ($('#stPrint')) $('#stPrint').onclick = stmtPrint;
+    var b = $('#stSend'); if (!b) return;
+    b.onclick = stmtSend;
+    stmtPrepare(d).then(function (u8) { if (!u8 || !document.body.contains(b)) return; b.style.opacity = ''; b.querySelector('span').textContent = 'إرسال PDF واتساب'; },
+      function (e) { console.error(e); if (document.body.contains(b)) b.querySelector('span').textContent = 'تعذّر تجهيز PDF'; toast('تعذّر تجهيز ملف PDF: ' + (e && e.message || e), 4500); });
+  } };
+});
+
+/* ---------- محتوى الكشوفات ---------- */
+var ST_STATE = { paid: 'مسدّد', part: 'جزئي', late: 'متأخر', open: 'قادم' };
+// دفعات القسط كما تظهر في الكشف: المقدمة + ما سُدّد قبل البرنامج + التسديدات
+function stmtPayRows(i) {
+  var s = invState(i), R = [], sum = 0;
+  if (num(i.down) > 0) { R.push(['مقدمة', dshow(i.date), fmt(i.down), '', '']); sum += num(i.down); }
+  if (num(i.prevPaid) > 0) {
+    var L = prevPaysOf(i);
+    if (L) L.forEach(function (p) { R.push(['قبل البرنامج', dshow(p.date), fmt(p.amount), '', p.kind]); });
+    else R.push(['قبل البرنامج', '—', fmt(i.prevPaid), '', 'رصيد مُرحَّل']);
+    sum += num(i.prevPaid);
+  }
+  s.pays.forEach(function (p) { R.push([String(p.no || ''), dshow(p.date), fmt(p.amount), p.discount ? fmt(p.discount) : '', p.note || '']); sum += num(p.amount); });
+  return { rows: R, sum: sum, disc: s.disc };
+}
+function invStmtBlocks(i, withCust) {
+  var s = invState(i), c = DB.get('customers', i.customerId) || {}, kv = [];
+  if (withCust) kv.push(['العميل', c.name || ''], ['الهاتف', c.phone || '']);
+  kv.push(['المادة', invTitle(i)], ['تاريخ البيع', dshow(i.date)], ['رقم الفاتورة', String(i.no || '')], ['المبلغ الكلي', fmt(s.total)]);
+  if (num(i.down)) kv.push(['المقدمة', fmt(i.down)]);
+  if (num(i.prevPaid)) kv.push(['مسدّد قبل البرنامج', fmt(i.prevPaid)]);
+  kv.push(['المسدّد', fmt(s.covered)], ['المتبقي', fmt(s.remaining)]);
+  if (!s.closed && s.lateAmt) kv.push(['المتأخر', fmt(s.lateAmt)]);
+  kv.push(['القسط القادم', s.closed ? (s.remaining > 0 ? 'مغلق' : 'مكتمل') : dshow(s.nextDue) + ' — ' + fmt(s.nextAmt)]);
+  if (i.guarantor) kv.push(['الكفيل', i.guarantor + (i.guarantorPhone ? ' — ' + i.guarantorPhone : '')]);
+  var P = stmtPayRows(i);
+  return [{ t: 'kv', pairs: kv },
+    { t: 'tbl', head: ['#', 'تاريخ الاستحقاق', 'المبلغ', 'المسدّد', 'الحالة'], w: [0.6, 1.5, 1.4, 1.4, 1.1], rows: schedView(i).map(function (x) { return [x.n + (x.isDown ? ' (المقدمة)' : ''), dshow(x.due), fmt(x.amount), fmt(x.paid), ST_STATE[x.state]]; }), empty: 'لا يوجد جدول' },
+    { t: 'tbl', head: ['الوصل', 'التاريخ', 'المبلغ', 'الخصم', 'ملاحظات'], w: [1.1, 1.3, 1.3, 1, 1.7], rows: P.rows, foot: ['المجموع', '', fmt(P.sum), P.disc ? fmt(P.disc) : '', ''], empty: 'لا توجد دفعات' }];
+}
+function invStmtDoc(id) {
+  var i = DB.get('invoices', id); if (!i) return null; var c = DB.get('customers', i.customerId) || {};
+  return { title: 'كشف حساب قسط — ' + (c.name || ''), short: 'كشف حساب قسط', file: 'كشف حساب ' + (c.name || '') + ' - ' + invTitle(i), phone: c.phone || '', blocks: invStmtBlocks(i, true) };
+}
+function custStmtDoc(cid) {
+  var c = DB.get('customers', cid); if (!c) return null;
+  var invs = DB.list('invoices').filter(function (i) { return i.customerId === cid; }).sort(function (a, b) { return String(a.date || '').localeCompare(String(b.date || '')) || (a._c || 0) - (b._c || 0); });
+  var T = 0, C = 0, R = 0, L = 0, open = 0, nx = null;
+  invs.forEach(function (i) {
+    var s = invState(i); T += s.total; C += s.covered; if (s.closed) return;
+    open++; R += s.remaining; L += s.lateAmt;
+    if (s.nextDue) { if (!nx || s.nextDue < nx.d) nx = { d: s.nextDue, a: s.nextAmt }; else if (s.nextDue === nx.d) nx.a += s.nextAmt; }
+  });
+  var B = [{ t: 'kv', pairs: [['العميل', c.name || ''], ['الهاتف', c.phone || ''], ['عدد الأقساط', invs.length + (invs.length !== open ? ' (السارية ' + open + ')' : '')], ['مجموع الأقساط', fmt(T)], ['المسدّد', fmt(C)], ['المتبقي', fmt(R)], ['المتأخر', fmt(L)], ['القسط القادم', nx ? dshow(nx.d) + ' — ' + fmt(nx.a) : '—']] }];
+  invs.forEach(function (i, k) { B.push({ t: 'h', v: (k + 1) + '. ' + invTitle(i) }); B = B.concat(invStmtBlocks(i, false)); });
+  if (!invs.length) B.push({ t: 'note', v: 'لا توجد أقساط لهذا العميل' });
+  return { title: 'كشف حساب العميل — ' + c.name, short: 'كشف حساب العميل', file: 'كشف حساب ' + c.name, phone: c.phone || '', blocks: B };
+}
+function guarStmtDoc(key) {
+  var g = guarantorBy(key); if (!g) return null; var T = 0, C = 0;
+  var rows = g.invs.map(function (i) { var s = invState(i); T += s.total; C += s.covered; return [String(i.no || ''), custName(i.customerId), invTitle(i), dshow(i.date), fmt(s.total), fmt(s.covered), s.closed ? fmt(0) : fmt(s.remaining), s.closed ? '—' : fmt(s.lateAmt), s.closed ? (s.remaining > 0 ? 'مغلق بتسوية' : 'مكتمل') : dshow(s.nextDue)]; });
+  return { title: 'كشف حساب الكفيل — ' + g.name, short: 'كشف حساب الكفيل', file: 'كشف حساب الكفيل ' + g.name, phone: g.phone || '', blocks: [
+    { t: 'kv', pairs: [['الكفيل', g.name], ['الهاتف', g.phone || ''], ['رقم البطاقة', g.id || ''], ['العنوان', g.addr || '']] },
+    { t: 'tbl', head: ['الفاتورة', 'العميل', 'المادة', 'تاريخ البيع', 'المبلغ الكلي', 'المسدّد والخصم', 'المتبقي', 'المتأخر', 'القسط القادم'], w: [0.8, 1.5, 1.5, 1.15, 1.15, 1.15, 1.1, 1, 1.15], rows: rows, foot: ['المجموع', '', '', '', fmt(T), fmt(C), fmt(g.remaining), fmt(g.late), ''] }] };
+}
+function freeStmtDoc(cid) {
+  var c = DB.get('customers', cid); if (!c) return null;
+  var M = DB.list('freeDebts').filter(function (d) { return d.customerId === cid; }).sort(function (a, b) { return a.date.localeCompare(b.date); }), bal = { IQD: 0, USD: 0 };
+  var rows = M.map(function (d) { var cu = d.currency || 'IQD'; bal[cu] += d.kind === 'pay' ? -num(d.amount) : num(d.amount); return [dshow(d.date), d.kind === 'pay' ? 'تسديد' : 'دين', fmt(d.amount, cu), fmt(bal[cu], cu), d.note || '']; });
+  return { title: 'كشف الديون الحرة — ' + c.name, short: 'كشف الديون الحرة', file: 'كشف الديون ' + c.name, phone: c.phone || '', blocks: [
+    { t: 'kv', pairs: [['العميل', c.name || ''], ['الهاتف', c.phone || ''], ['الرصيد', fmt(bal.IQD) + (bal.USD ? ' — ' + fmt(bal.USD, 'USD') : '')]] },
+    { t: 'tbl', head: ['التاريخ', 'النوع', 'المبلغ', 'الرصيد', 'البيان'], w: [1.2, 0.9, 1.3, 1.3, 2], rows: rows, empty: 'لا توجد حركات' }] };
+}
+
+/* ===== 1.2.7: ربح المقدمة ودفعات ما قبل البرنامج في صفحة القسط — للعرض فقط ===== */
+// دفعات ما قبل البرنامج: من الحقل prevPays إن وُجد، أو من ملاحظة الأقساط المنقولة من برنامج «ديوني».
+// لا تُعرض إلا إذا طابق مجموعها «المسدّد قبل البرنامج» بالضبط.
+function prevPaysOf(i) {
+  var L = [];
+  if (Array.isArray(i.prevPays) && i.prevPays.length) L = i.prevPays.map(function (p) { return { kind: p.kind || 'دفعة', amount: num(p.amount), date: p.date || '' }; });
+  else {
+    var n = String(i.note || ''), m, re = /(مقدمة|قسط) ([\d,]+) بتاريخ (\d{4}-\d{2}-\d{2})/g;
+    if (n.indexOf('منقول من برنامج ديوني') !== 0) return null;
+    while ((m = re.exec(n))) L.push({ kind: m[1], amount: +m[2].replace(/,/g, ''), date: m[3] });
+  }
+  if (!L.length) return null;
+  var sum = L.reduce(function (a, p) { return a + p.amount; }, 0);
+  return Math.abs(sum - num(i.prevPaid)) > 0.5 ? null : L;
+}
+function earlyPaysHtml(i) {
+  var sp = can('see.profit'), r = profitRatio(i), rate = Math.round(r * 1000) / 10, h = '';
+  var card = function (title, date, amt, pr) {
+    return '<div class="card"><div class="row sp"><div class="grow"><div class="name">' + esc(title) + '</div><div class="sub">' + (date ? dshow(date) : '—') + '</div></div><span class="money" style="color:var(--grn);font-size:1.1em">' + fmt(amt) + '</span></div>' +
+      (sp ? '<div class="kv">' + (pr == null ? '<span>الربح</span><span>نسبة الربح غير محددة</span>' : '<span>الربح</span><span class="money">' + fmt(pr) + ' (' + rate + '%)</span><span>رأس المال</span><span class="money">' + fmt(amt - pr) + '</span>') + '</div>' : '') + '</div>';
+  };
+  if (num(i.down) > 0 && !i.opening) h += '<div class="sec">المقدمة</div>' + card('مقدمة القسط', i.date, num(i.down), downProfit(i));
+  if (i.opening && num(i.prevPaid) > 0) {
+    var L = prevPaysOf(i), prior = 0, known = r > 0;
+    h += '<div class="sec">دفعات قبل البرنامج (' + (L ? L.length : 1) + ')</div><div class="sub" style="margin:-4px 4px 8px">للعرض فقط — لا تدخل الصندوق ولا تقارير الأرباح</div>';
+    if (!L) h += card('مسدّد قبل البرنامج', '', num(i.prevPaid), known ? Math.round(num(i.prevPaid) * r) : null);
+    else L.forEach(function (p) { var pr = Math.round((prior + p.amount) * r) - Math.round(prior * r); prior += p.amount; h += card(p.kind === 'مقدمة' ? 'مقدمة' : 'دفعة قسط', p.date, p.amount, known ? pr : null); });
+  }
+  return h;
+}
 
 // تقرير A4 عام
 function reportA4(title, body) {
