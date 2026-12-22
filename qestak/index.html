@@ -402,7 +402,7 @@ if (typeof module !== 'undefined') module.exports = DiqqaSerial;
 /* ===== دقّة قسطك — النواة: الأدوات، التخزين المحلي، المزامنة، الدخول، التفعيل ===== */
 'use strict';
 /* PLATFORM و PROG_ID و APP_VER و SEAL_PUB تُحقن عند البناء (build.js) */
-var APP_VER = "1.2.8", PLATFORM = "web", PROG_ID = +"14", APP_NAME = "دقّة قسطك", BYTE_WA = '07867492096';
+var APP_VER = "1.2.9", PLATFORM = "web", PROG_ID = +"14", APP_NAME = "دقّة قسطك", BYTE_WA = '07867492096';
 var LOCAL_ONLY = PLATFORM !== 'web';
 
 /* ---------- أدوات عامة ---------- */
@@ -701,6 +701,8 @@ function checkPerm(t, old, r) {
   else {
     var real = Object.keys(Object.assign({}, old, r)).some(function (k) { return k[0] !== '_' && !SYS_FIELDS[k] && JSON.stringify(old[k]) !== JSON.stringify(r[k]); });
     if (real) p = PERM_EDIT[t];
+    // 1.2.9: تصحيح المبلغ صلاحية مستقلة، تُفحص عند الحفظ نفسه: كل إنقاص للكلي أو تغيير للمقدمة يحتاجها
+    if (t === 'invoices' && ((r.fixes || []).length !== (old.fixes || []).length || num(r.total) < num(old.total) || num(r.down) !== num(old.down) || num(r.prevPaid) !== num(old.prevPaid))) p = 'inv.fix';
   }
   if (p && !can(p)) throw permErr(p);
 }
@@ -2015,7 +2017,7 @@ page('invoice', function (id) {
     '<div class="kv"><span>المادة</span><span>' + esc(invTitle(i)) + '</span><span>تاريخ البيع</span><span>' + dshow(i.date) + '</span><span>السعر النقدي</span><span class="money">' + fmt(i.price) + '</span><span>نسبة الفائدة</span><span>' + num(i.rate) + '%</span><span>المبلغ الكلي</span><span class="money">' + fmt(s.total) + '</span><span>المقدمة</span><span class="money">' + fmt(i.down) + '</span><span>القسط</span><span class="money">' + fmt(i.amount) + ' × ' + (i.count) + (downOff(i) ? ' + المقدمة' : '') + ' (' + FREQ[i.freq || 'm'] + ')</span><span>المسدّد</span><span class="money" style="color:var(--grn)">' + fmt(s.covered) + '</span>' + (s.disc ? '<span>الخصومات</span><span class="money">' + fmt(s.disc) + '</span>' : '') + '<span>المتبقي</span><span class="money" style="color:var(--org)">' + fmt(s.remaining) + '</span>' + (s.lateAmt ? '<span style="color:var(--red)">المتأخر</span><span class="money" style="color:var(--red)">' + fmt(s.lateAmt) + '</span>' : '') + '<span>القسط القادم</span><span>' + (s.closed ? '—' : dshow(s.nextDue) + ' (' + fmt(s.nextAmt) + ')') + '</span>' + (i.opening ? '<span>مسدّد قبل البرنامج</span><span class="money">' + fmt(i.prevPaid) + ' <span class="pill p-gry">رصيد مُرحَّل</span></span>' : '') + (can('see.profit') ? '<span>الربح الكلي</span><span class="money">' + fmt(s.profitTotal) + '</span><span>الربح المتحقق</span><span class="money">' + fmt(s.profitPaid) + '</span>' : '') + (i.guarantor ? '<span>الكفيل</span><span>' + esc(i.guarantor) + (i.guarantorPhone ? ' — ' + esc(i.guarantorPhone) : '') + '</span>' + guarKv(i) : '') + (i.note ? '<span>ملاحظات</span><span>' + esc(i.note) + '</span>' : '') + '</div>' +
     '<div class="bar' + (s.status === 'late' ? ' red' : '') + '"><i style="width:' + s.pct + '%"></i></div><div class="sub" style="margin-top:4px">تم تسديد ' + s.pct + '%</div></div>';
   if (!s.closed && can('receive')) h += '<button class="btn" style="margin-bottom:10px" onclick="go(\'receive\',\'' + i.id + '\')">' + IC('cash') + ' استلام القسط</button>';
-  h += '<div class="grid3" style="margin-bottom:6px">' + mini('sendInvMsg', 'واتساب', 'wa', 'g-grn') + mini('printStatement', 'كشف حساب', 'print', 'g-blu') + mini('shareStatement', 'إرسال الكشف', 'export', 'g-ind') + (canClear(i) ? mini('clearanceMenu', 'براءة ذمة', 'shield', 'g-tea') : '') + (can('newInvoice') && !s.closed ? mini('addItemToInv', 'مادة إضافية', 'plus', 'g-org') + mini('postponeInv', 'تمديد الموعد', 'cal', 'g-pur') + mini('editInv', 'تعديل', 'edit', 'g-gry') : '') + (can('delete') ? mini('closeOrDelInv', s.closed ? 'حذف' : 'إغلاق/حذف', 'trash', 'g-red') : '') + '</div>';
+  h += '<div class="grid3" style="margin-bottom:6px">' + mini('sendInvMsg', 'واتساب', 'wa', 'g-grn') + mini('printStatement', 'كشف حساب', 'print', 'g-blu') + mini('shareStatement', 'إرسال الكشف', 'export', 'g-ind') + (canClear(i) ? mini('clearanceMenu', 'براءة ذمة', 'shield', 'g-tea') : '') + (can('newInvoice') && !s.closed ? mini('addItemToInv', 'مادة إضافية', 'plus', 'g-org') + mini('postponeInv', 'تمديد الموعد', 'cal', 'g-pur') + mini('editInv', 'تعديل', 'edit', 'g-gry') : '') + (canFixInv(i) ? mini('fixInv', 'تصحيح المبلغ', 'money', 'g-cyn') : '') + (can('delete') ? mini('closeOrDelInv', s.closed ? 'حذف' : 'إغلاق/حذف', 'trash', 'g-red') : '') + '</div>';
   h += '<div class="sec">جدول الأقساط</div><div class="list">' + sch.map(function (x) {
     var p = x.state === 'paid' ? '<span class="pill p-grn">مسدّد</span>' : x.state === 'part' ? '<span class="pill p-ylw">جزئي ' + fmt(x.paid, false) + '</span>' : x.state === 'late' ? '<span class="pill p-red">متأخر</span>' : '<span class="pill p-gry">قادم</span>';
     return '<div class="li" style="cursor:default"><b style="width:28px;text-align:center;color:var(--ink3)">' + x.n + '</b><div class="grow"><b>' + dshow(x.due) + '</b>' + (x.isDown ? '<span class="sub">المقدمة</span>' : '') + '</div><span class="money">' + fmt(x.amount) + '</span>' + p + '</div>';
@@ -2035,6 +2037,92 @@ function editInv(id) {
     { k: 'freq', label: 'نوع القسط', type: 'select', val: i.freq || 'm', opts: Object.keys(FREQ).map(function (k) { return [k, FREQ[k]]; }) },
     { k: 'firstDue', label: downOff(i) ? 'تاريخ القسط الثاني' : 'تاريخ أول قسط', type: 'date', val: i.firstDue }, { k: 'note', label: 'ملاحظات', type: 'textarea', val: i.note }
   ], function (r) { if (num(r.amount) <= 0) return 'مبلغ القسط غير صحيح'; r.count = Math.max(1, Math.round(num(r.count)) - downOff(i)); if (num(r.amount) !== num(i.amount) && num(r.count) === num(i.count)) r.count = Math.max(1, Math.ceil((num(i.total) - num(i.down) - num(i.prevPaid)) / num(r.amount))); return tx(function () { if (i.plan && (num(r.amount) !== num(i.amount) || num(r.count) !== num(i.count) || r.freq !== i.freq || r.firstDue !== i.firstDue)) delete i.plan; Object.assign(i, r); DB.save('invoices', i); resplit(i.id); log('تعديل قسط ' + custName(i.customerId)); toast('تم الحفظ'); }); }, { ready: function (el) { Contacts.bind($('#ctGuar', el), $('#f_guarantor', el), $('#f_guarantorPhone', el)); } });
+}
+/* ===== 1.2.9: تصحيح المبلغ =====
+   لخطأ الإدخال فقط (كُتب 650 والصحيح 550). يُعدَّل السعر/الفائدة/المقدمة على القسط نفسه، وتبقى الدفعات المستلمة كما هي بمبالغها وتواريخها.
+   الربح يُعاد توزيعه على دفعات هذا القسط وحده بنفس قاعدة البرنامج (resplit)، ولا يتأثر أي قسط آخر. */
+function canFixInv(i) { return can('inv.fix') && !!i && !i.returned && !i.closedManual; }
+// مواد القسط تُصحَّح كل مادة بسعرها إذا كان السعر النقدي هو مجموعها، وإلا يُصحَّح السعر النقدي وحده
+function fixByItems(i) { var it = i.items || []; return !i.opening && it.length > 1 && Math.abs(it.reduce(function (a, x) { return a + num(x.price) * (num(x.qty) || 1); }, 0) - num(i.price)) < 0.5; }
+// r: price أو p0..pn، rate، down (أو paid للمُرحّل)، keep: 'count' | 'amount' — يعيد {err} أو {inv: القسط بعد التصحيح، …}
+function fixInvCalc(i, r) {
+  var n = JSON.parse(JSON.stringify(i)), st = invState(i), got = st.paid + st.disc;
+  if (i.opening) { n.price = n.total = num(r.price); n.prevPaid = num(r.down); if (n.items && n.items.length === 1) n.items[0].price = n.total; }
+  else {
+    if (fixByItems(i)) { n.items.forEach(function (x, k) { x.price = num(r['p' + k]); }); n.price = n.items.reduce(function (a, x) { return a + x.price * (num(x.qty) || 1); }, 0); if (n.items.some(function (x) { return !(x.price >= 0); })) return { err: 'سعر المادة غير صحيح' }; }
+    else { n.price = num(r.price); if (n.items && n.items.length === 1) n.items[0].price = n.price / (num(n.items[0].qty) || 1); }
+    n.rate = num(r.rate); n.down = num(r.down);
+    // السعر والفائدة كما هما (تغيّرت المقدمة فقط): يبقى المبلغ الكلي المحفوظ كما هو بلا إعادة تقريب
+    n.total = n.price === num(i.price) && n.rate === num(i.rate) ? num(i.total) : Math.round(n.price + n.price * n.rate / 100);
+  }
+  var pre = num(n.down) + num(n.prevPaid), rest = n.total - pre;
+  if (!(n.price > 0)) return { err: 'اكتب المبلغ الصحيح' };
+  if (num(n.rate) < 0 || pre < 0) return { err: 'المبلغ غير صحيح' };
+  if (rest < -0.5) return { err: (i.opening ? 'المسدّد قبل البرنامج' : 'المقدمة') + ' أكبر من المبلغ الكلي' };
+  if (rest < got - 0.5) return { err: 'المبلغ الجديد (' + fmt(n.total) + ') أقل مما سُدّد فعلاً (' + fmt(pre + got) + '). إذا كانت دفعة مسجّلة بالخطأ صحّحها أولاً من التسديدات.' };
+  if (n.total === num(i.total) && num(n.down) === num(i.down) && num(n.prevPaid) === num(i.prevPaid) && n.price === num(i.price) && num(n.rate) === num(i.rate) && JSON.stringify(n.items) === JSON.stringify(i.items)) return { same: true };
+  if (rest !== num(i.total) - num(i.down) - num(i.prevPaid)) {
+    delete n.plan; var cnt = Math.max(1, Math.round(num(i.count)) || 1), a = num(i.amount);
+    if (rest <= 0.5) { n.count = 1; }
+    else if (r.keep === 'amount' && a > 0) { n.amount = a > rest ? rest : a; n.count = Math.max(1, Math.ceil(rest / n.amount - 1e-9)); }
+    else { a = cnt === 1 ? rest : Math.ceil(rest / cnt / 250) * 250; if (cnt > 1 && a * (cnt - 1) >= rest) a = Math.max(250, Math.floor(rest / cnt / 250) * 250); n.amount = a; n.count = cnt; }
+  }
+  return { inv: n, left: Math.max(0, Math.round(rest - got)), got: got, boxOut: i.opening ? 0 : num(i.down) - num(n.down), planLost: !!(i.plan && i.plan.length && !n.plan) };
+}
+function fixInvSave(id, r) {
+  var i = DB.get('invoices', id); if (!canFixInv(i)) return 'لا يمكن تصحيح هذا القسط';
+  var x = fixInvCalc(i, r); if (x.err) return x.err; if (x.same) return 'لم يتغيّر شيء — اكتب المبلغ الصحيح';
+  var n = x.inv, ot = num(i.total);
+  n.fixes = (i.fixes || []).concat([{ at: Date.now(), by: Session.user.name, from: ot, to: n.total, down0: num(i.down) + num(i.prevPaid), down1: num(n.down) + num(n.prevPaid), why: r.why || '' }]);
+  if (x.left <= 0.5 && !n.closed) { n.closed = true; n.closedAt = today(); } else if (x.left > 0.5 && n.closed) { n.closed = false; delete n.closedAt; }
+  DB.save('invoices', n, true); buildIndex(); resplit(id);
+  log('تصحيح مبلغ ' + custName(i.customerId) + ' — ' + invTitle(i) + ' من ' + fmt(ot) + ' إلى ' + fmt(n.total) + (r.why ? ' (' + r.why + ')' : ''));
+  return true;
+}
+function fixInv(id) {
+  var i = DB.get('invoices', id); if (!i) return;
+  if (!can('inv.fix')) return toast('ليست لديك صلاحية: ' + PERM_NAMES['inv.fix']);
+  if (!canFixInv(i)) return toast('هذا القسط مغلق بتسوية أو بإرجاع المادة — لا يُصحَّح مبلغه', 4000);
+  var by = fixByItems(i), keep = 'count', F = [{ type: 'html', html: '<div class="sub" style="margin-bottom:10px;line-height:1.8"><b>' + esc(custName(i.customerId)) + '</b> — ' + esc(invTitle(i)) + '<br>المبلغ الكلي المسجّل: <b class="money">' + fmt(i.total) + '</b></div>' }];
+  if (by) i.items.forEach(function (x, k) { F.push({ k: 'p' + k, label: 'سعر «' + esc(x.name) + '»' + (num(x.qty) > 1 ? ' (للواحدة)' : ''), num: true, val: x.price }); });
+  else F.push({ k: 'price', label: i.opening ? 'المبلغ الكلي الصحيح' : 'السعر النقدي الصحيح', num: true, val: i.price, req: true });
+  if (!i.opening) F.push({ k: 'rate', label: 'نسبة الفائدة %', num: true, val: num(i.rate) || '' });
+  F.push({ k: 'down', label: i.opening ? 'المسدّد قبل البرنامج' : 'المقدمة', num: true, val: (i.opening ? num(i.prevPaid) : num(i.down)) || '' });
+  F.push({ type: 'html', html: '<div class="field"><label>عند تغيّر المبلغ</label><div class="seg" id="fxK"><button type="button" data-v="count" class="on">يبقى عدد الأقساط</button><button type="button" data-v="amount">يبقى مبلغ القسط</button></div></div>' });
+  F.push({ k: 'why', label: 'السبب (اختياري)', val: '', ph: 'مثال: خطأ في الكتابة' });
+  F.push({ type: 'html', html: '<div class="card" id="fxS" style="margin-top:4px"></div>' });
+  formSheet('تصحيح المبلغ', F, function (r, o) {
+    r.keep = keep; var cur = DB.get('invoices', id), x = cur ? fixInvCalc(cur, r) : { err: 'القسط غير موجود' };
+    if (x.err) return x.err; if (x.same) return 'لم يتغيّر شيء — اكتب المبلغ الصحيح';
+    // إنقاص المقدمة يُخرج فرقها من الصندوق — نفس فحص الصندوق المستعمل في بقية البرنامج
+    return cashOk(x.boxOut, 'إنقاص المقدمة', o, function () { var e = fixInvSave(id, r); if (e !== true) return e; buildIndex(); DB.changed(); toast('تم تصحيح المبلغ'); });
+  }, {
+    btn: 'حفظ التصحيح', ready: function (el, o, get) {
+      var draw = function () {
+        var r = get(); r.keep = keep; var cur = DB.get('invoices', id), x = fixInvCalc(cur, r), s = invState(cur), B = $('#fxS', el);
+        if (x.err) { B.innerHTML = '<div class="err" style="margin:0">' + x.err + '</div>'; return; }
+        if (x.same) { B.innerHTML = '<div class="sub">اكتب المبلغ الصحيح لتظهر المقارنة قبل الحفظ</div>'; return; }
+        var n = x.inv, row = function (t, a, b) { return '<tr><td>' + t + '</td><td class="n">' + a + '</td><td class="n"><b' + (a !== b ? ' style="color:var(--org)"' : '') + '>' + b + '</b></td></tr>'; };
+        var inst = function (v) { return fmt(v.amount, false) + ' × ' + v.count; };
+        B.innerHTML = '<table class="dt" style="width:100%"><thead><tr><th></th><th class="n">قبل</th><th class="n">بعد</th></tr></thead><tbody>' + row('المبلغ الكلي', fmt(cur.total, false), fmt(n.total, false)) + row(i.opening ? 'المسدّد سابقاً' : 'المقدمة', fmt(num(cur.down) + num(cur.prevPaid), false), fmt(num(n.down) + num(n.prevPaid), false)) + (x.got ? row('الدفعات المستلمة', fmt(x.got, false), fmt(x.got, false)) : '') + row('المتبقي', fmt(s.remaining, false), fmt(x.left, false)) + row('القسط', inst(cur), x.left > 0.5 ? inst(n) : 'مكتمل') +
+          (can('see.profit') ? row('الربح الكلي', fmt(invProfitTotal(cur), false), fmt(invProfitTotal(n), false)) : '') + '</tbody></table>' +
+          (can('see.profit') && !n.opening && n.total - s.disc < invCost(n) - 0.5 ? '<div class="warn" style="margin:8px 0 0">المبلغ الجديد أقل من الكلفة</div>' : '') +
+          (x.planLost ? '<div class="warn" style="margin:8px 0 0">لهذا القسط جدول مخصّص، وسيُستبدل بأقساط متساوية</div>' : '') +
+          (x.boxOut ? '<div class="sub" style="margin-top:8px">الصندوق ' + (x.boxOut > 0 ? 'ينقص ' : 'يزيد ') + fmt(Math.abs(x.boxOut)) + ' بتاريخ البيع (فرق المقدمة)</div>' : '');
+      };
+      $$('#fxK button', el).forEach(function (b) { b.onclick = function () { keep = b.dataset.v; $$('#fxK button', el).forEach(function (y) { y.classList.toggle('on', y === b); }); draw(); }; });
+      $$('.inp', el).forEach(function (e) { e.addEventListener('input', draw); }); draw();
+    }
+  });
+}
+// من صفحة العميل: قسط واحد يُفتح مباشرة، وأكثر من قسط يُختار من قائمة
+function fixCust(cid) {
+  var L = DB.list('invoices').filter(function (i) { return i.customerId === cid && canFixInv(i); }).sort(function (a, b) { return (invState(a).closed - invState(b).closed) || b.date.localeCompare(a.date); });
+  if (!L.length) return toast('لا يوجد لهذا العميل قسط يمكن تصحيحه');
+  if (L.length === 1) return fixInv(L[0].id);
+  sheet('أي قسط تريد تصحيحه؟', '<div class="list">' + L.map(function (i) { var s = invState(i); return '<div class="li" data-fx="' + i.id + '">' + ico('inst', s.closed ? 'g-gry' : 'g-org', 'xs') + '<div class="grow"><b>' + esc(invTitle(i)) + '</b><span class="sub">' + dshow(i.date) + ' · الكلي ' + fmt(s.total) + ' · ' + (s.closed ? 'مكتمل' : 'المتبقي ' + fmt(s.remaining)) + '</span></div><span class="chev">‹</span></div>'; }).join('') + '</div>', function (el, o) {
+    $$('[data-fx]', el).forEach(function (b) { b.onclick = function () { var id = b.dataset.fx; o.close(); setTimeout(function () { fixInv(id); }, 60); }; });
+  });
 }
 function postponeInv(id) {
   var i = DB.get('invoices', id), s = invState(i);
@@ -2352,6 +2440,7 @@ page('customer', function (id) {
   h += '<div class="grid2"><div class="card" style="margin:0"><div class="sub">المتبقي من الأقساط</div><div class="money big">' + hm(sm.remaining) + '</div></div><div class="card" style="margin:0"><div class="sub">المتأخر</div><div class="money big" style="color:' + (sm.late ? 'var(--red)' : 'var(--ink3)') + '">' + hm(sm.late) + '</div></div></div>';
   h += '<div class="list" style="margin-top:12px">' +
     (can('newInvoice') && !c.blocked ? '<div class="li" onclick="NI=null;go(\'newInvoice\',\'' + id + '\')">' + ico('plus', 'g-org', 'xs') + '<div class="grow"><b>قسط جديد لهذا العميل</b></div><span class="chev">‹</span></div>' : '') +
+    (invs.some(canFixInv) ? '<div class="li" onclick="fixCust(\'' + id + '\')">' + ico('money', 'g-cyn', 'xs') + '<div class="grow"><b>تصحيح المبلغ</b><span class="sub">إذا كُتب السعر أو المقدمة بالخطأ</span></div><span class="chev">‹</span></div>' : '') +
     (can('free') ? '<div class="li" onclick="go(\'freeCust\',\'' + id + '\')">' + ico('dollar', 'g-pur', 'xs') + '<div class="grow"><b>الديون الحرة</b><span class="sub">' + (fbI || fbU ? fmt(fbI) + (fbU ? ' · ' + fmt(fbU, 'USD') : '') : 'لا توجد') + '</span></div><span class="chev">‹</span></div>' : '') +
     '<div class="li" onclick="printCustStatement(\'' + id + '\')">' + ico('print', 'g-blu', 'xs') + '<div class="grow"><b>كشف حساب العميل</b></div><span class="chev">‹</span></div>' +
     '<div class="li" onclick="toggleBlock(\'' + id + '\')">' + ico('lock', 'g-red', 'xs') + '<div class="grow"><b>' + (c.blocked ? 'إلغاء الحظر' : 'حظر الحساب') + '</b><span class="sub">المحظور لا يُضاف له قسط جديد</span></div></div>' +
@@ -3136,7 +3225,7 @@ page('reports', function () {
 /* ===== 1.2.1: الموظفون والصلاحيات المفصّلة (في الإعدادات) ===== */
 var PERMG = [
   ['العملاء', 'users', 'g-tea', [['customers', 'عرض العملاء'], ['cust.add', 'إضافة عميل'], ['cust.edit', 'تعديل عميل وحظره'], ['cust.del', 'حذف عميل']]],
-  ['الأقساط', 'inst', 'g-org', [['invoices', 'عرض الأقساط'], ['newInvoice', 'قسط جديد'], ['inv.edit', 'تعديل قسط (السعر، التمديد، إضافة مادة)'], ['inv.del', 'حذف قسط'], ['see.cost', 'رؤية سعر الكلفة']]],
+  ['الأقساط', 'inst', 'g-org', [['invoices', 'عرض الأقساط'], ['newInvoice', 'قسط جديد'], ['inv.edit', 'تعديل قسط (مبلغ القسط، التمديد، إضافة مادة)'], ['inv.fix', 'تصحيح المبلغ الكلي أو المقدمة'], ['inv.del', 'حذف قسط'], ['see.cost', 'رؤية سعر الكلفة']]],
   ['الاستلام والتسديدات', 'cash', 'g-grn', [['receive', 'استلام قسط'], ['pay.disc', 'خصم عند الاستلام'], ['pay.backdate', 'دفعة بتاريخ سابق'], ['payments', 'عرض التسديدات'], ['pay.edit', 'تعديل دفعة'], ['pay.del', 'حذف دفعة']]],
   ['الديون الحرة والدفاتر', 'dollar', 'g-pur', [['free', 'عرض الديون الحرة'], ['books', 'عرض دفاتر الديون'], ['debt.add', 'إضافة دين وتسديد'], ['debt.edit', 'تعديل دين'], ['debt.del', 'حذف دين']]],
   ['المتأخرون والرسائل', 'late', 'g-red', [['due', 'المتأخرون والمستحقون'], ['wa', 'إرسال رسائل واتساب']]],
@@ -3639,8 +3728,8 @@ page('safety', function () {
 });
 
 /* سجل النشاط مع تفاصيل التعديلات (قبل/بعد) */
-var FLD = { perms: 'الصلاحيات', tpl: 'القالب', pv: 'نظام الصلاحيات',  amount: 'المبلغ', total: 'المبلغ الكلي', price: 'السعر', rate: 'النسبة', down: 'المقدمة', count: 'عدد الأقساط', freq: 'نوع القسط', date: 'التاريخ', firstDue: 'أول قسط', name: 'الاسم', phone: 'الهاتف', address: 'العنوان', guarantor: 'الكفيل', guarantorPhone: 'هاتف الكفيل', note: 'ملاحظات', discount: 'الخصم', closed: 'مغلق', shift: 'التأجيل (أيام)', items: 'المواد', blocked: 'محظور', disabled: 'موقوف', perms: 'الصلاحيات', profit: 'الربح', capital: 'رأس المال', category: 'الفئة', qty: 'الكمية', cost: 'الكلفة', sell: 'سعر البيع', buy: 'سعر الشراء', groupId: 'المجموعة', customerId: 'العميل', hash: 'كلمة المرور', user: 'اسم المستخدم', currency: 'العملة', kind: 'النوع' };
-function auditVal(k, v) { if (v == null || v === '') return '—'; if (k === 'hash') return '••••'; if (k === 'tpl') return (PERM_TPL[v] || {}).name || 'مخصّص'; if (k === 'customerId') return custName(v); if (k === 'groupId') return grpName(v); if (typeof v === 'boolean') return v ? 'نعم' : 'لا'; if (typeof v === 'object') return Array.isArray(v) ? v.map(function (x) { return x && x.name || ''; }).join(' + ') || '…' : '…'; if (typeof v === 'number') return fmt(v, false); return String(v); }
+var FLD = { perms: 'الصلاحيات', tpl: 'القالب', pv: 'نظام الصلاحيات',  amount: 'المبلغ', total: 'المبلغ الكلي', price: 'السعر', rate: 'النسبة', down: 'المقدمة', count: 'عدد الأقساط', freq: 'نوع القسط', date: 'التاريخ', firstDue: 'أول قسط', name: 'الاسم', phone: 'الهاتف', address: 'العنوان', guarantor: 'الكفيل', guarantorPhone: 'هاتف الكفيل', note: 'ملاحظات', discount: 'الخصم', closed: 'مغلق', shift: 'التأجيل (أيام)', prevPaid: 'المسدّد قبل البرنامج', fixes: 'تصحيح المبلغ', plan: 'جدول مخصّص', items: 'المواد', blocked: 'محظور', disabled: 'موقوف', perms: 'الصلاحيات', profit: 'الربح', capital: 'رأس المال', category: 'الفئة', qty: 'الكمية', cost: 'الكلفة', sell: 'سعر البيع', buy: 'سعر الشراء', groupId: 'المجموعة', customerId: 'العميل', hash: 'كلمة المرور', user: 'اسم المستخدم', currency: 'العملة', kind: 'النوع' };
+function auditVal(k, v) { if (v == null || v === '') return '—'; if (k === 'hash') return '••••'; if (k === 'tpl') return (PERM_TPL[v] || {}).name || 'مخصّص'; if (k === 'customerId') return custName(v); if (k === 'groupId') return grpName(v); if (typeof v === 'boolean') return v ? 'نعم' : 'لا'; if (k === 'fixes') return v.length + ''; if (k === 'plan') return v ? 'نعم' : '—'; if (typeof v === 'object') return Array.isArray(v) ? v.map(function (x) { return x && x.name || ''; }).join(' + ') || '…' : '…'; if (typeof v === 'number') return fmt(v, false); return String(v); }
 page('logs', function (flt) {
   if (!isOwner()) return noPerm();
   flt = flt || 'all';
