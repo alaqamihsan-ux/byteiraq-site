@@ -218,6 +218,14 @@ textarea.inp{min-height:76px;resize:vertical}
 
 /* ---------- الطباعة (تقارير A4) ---------- */
 #printArea{display:none}
+/* 1.2.11: بطاقة القسط بخط أكبر، والمادة بالأزرق */
+.card.inv .name{font-size:23px;line-height:1.4;overflow-wrap:anywhere}
+.card.inv .item{font-size:19px;font-weight:800;line-height:1.45;color:#1D4ED8;overflow-wrap:anywhere}
+.card.inv .sub{font-size:15px;font-weight:700;color:#374151}
+.card.inv .money{font-size:19px}
+.card.inv .kv{font-size:15px;align-items:center}
+.card.inv .pill{font-size:14px}
+.card.inv .btn.sm{font-size:15px;padding:10px 8px}
 @media print{
   body *{visibility:hidden}
   #printArea,#printArea *{visibility:visible}
@@ -403,7 +411,7 @@ if (typeof module !== 'undefined') module.exports = DiqqaSerial;
 /* ===== دقّة قسطك — النواة: الأدوات، التخزين المحلي، المزامنة، الدخول، التفعيل ===== */
 'use strict';
 /* PLATFORM و PROG_ID و APP_VER و SEAL_PUB تُحقن عند البناء (build.js) */
-var APP_VER = "1.2.10", PLATFORM = "web", PROG_ID = +"14", APP_NAME = "دقّة قسطك", BYTE_WA = '07867492096';
+var APP_VER = "1.2.11", PLATFORM = "web", PROG_ID = +"14", APP_NAME = "دقّة قسطك", BYTE_WA = '07867492096';
 var LOCAL_ONLY = PLATFORM !== 'web';
 
 /* ---------- أدوات عامة ---------- */
@@ -1963,7 +1971,7 @@ function logoutNow() { confirmBox('هل تريد تسجيل الخروج؟ ال�
 function invCard(i, s, compact) {
   s = s || invState(i);
   var c = DB.get('customers', i.customerId) || {}, simple = Local.get('simpleView', S().simpleView);
-  var h = '<div class="card tap" onclick="go(\'invoice\',\'' + i.id + '\')"><div class="row sp"><div class="grow"><div class="name ell">' + esc(c.name || '—') + '</div><div class="sub ell">' + esc(invTitle(i)) + '</div></div>' + statusPill(s) + '</div>';
+  var h = '<div class="card tap inv" onclick="go(\'invoice\',\'' + i.id + '\')"><div class="row sp"><div class="grow"><div class="name">' + esc(c.name || '—') + '</div><div class="item">' + esc(invTitle(i)) + '</div></div>' + statusPill(s) + '</div>';
   if (simple || compact) h += '<div class="row sp" style="margin-top:8px"><span class="sub">المتبقي</span><span class="money">' + hm(s.remaining) + '</span></div>';
   else h += '<div class="kv"><span>المبلغ الكلي</span><span class="money">' + hm(s.total) + '</span><span>المتبقي</span><span class="money">' + hm(s.remaining) + '</span><span>القسط</span><span class="money">' + fmt(i.amount) + ' — ' + FREQ[i.freq || 'm'] + '</span>' + (s.lateAmt ? '<span style="color:var(--red)">المتأخر</span><span class="money" style="color:var(--red)">' + hm(s.lateAmt) + '</span>' : '') + '<span>القسط القادم</span><span>' + (s.closed ? '—' : dshow(s.nextDue)) + '</span></div>';
   h += '<div class="bar' + (s.status === 'late' ? ' red' : '') + '"><i style="width:' + s.pct + '%"></i></div>';
