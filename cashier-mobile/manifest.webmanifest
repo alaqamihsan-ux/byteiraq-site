@@ -1,0 +1,15 @@
+{
+  "id": "/cashier-mobile/",
+  "name": "دقّة كاشير برو موبايل",
+  "short_name": "كاشير برو",
+  "description": "بيع وفواتير ومخزون وديون وملصقات باركود — من BYTE للحلول البرمجية",
+  "lang": "ar", "dir": "rtl",
+  "start_url": "./", "scope": "./",
+  "display": "standalone", "orientation": "portrait",
+  "background_color": "#2E2F34", "theme_color": "#2E2F34",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
