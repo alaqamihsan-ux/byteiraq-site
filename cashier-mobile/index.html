@@ -118,7 +118,7 @@ h1,h2,h3,p{margin:0}
 .tw{align-content:start}.boxb{min-height:44px;border-radius:13px;background:#FFE4D1;color:#7A2F00;font-weight:800;font-size:13px;padding:4px 10px;margin-top:6px;width:100%}.boxb.in{margin:0;font-size:14px}.boxb.dk{background:#4B4D55;color:#fff;margin:0;font-size:14px}.sinfo .q{color:#fff;background:#17181B;border-radius:10px;width:52px}
 
 .syn{display:inline-flex;align-items:center;font:600 13px/20px Cairo;color:#D3D4D9;background:none;border:0;padding:0;min-height:22px}.d{width:9px;height:9px;border-radius:50%;margin-inline-end:7px;display:inline-block}.d.g{background:#3CCB7F}.d.y{background:#FFB020}.d.r{background:#FF6B6B}
-.far{position:absolute;left:8px;right:8px;bottom:8px;background:rgba(23,24,27,.86);color:#fff;border-radius:10px;text-align:center;font-size:14px;line-height:30px;z-index:1}.far[hidden]{display:none}.strip video{pointer-events:none}.strip video::-webkit-media-controls{display:none!important}.scan .dk2{color:#fff}
+.box{position:absolute;box-sizing:border-box;border:3px solid #22C55E;border-radius:10px;box-shadow:0 0 0 1px rgba(0,0,0,.35);transition:left .08s linear,top .08s linear,width .08s linear,height .08s linear;pointer-events:none;z-index:1}.box.hit{background:rgba(34,197,94,.38)}.far{position:absolute;left:8px;right:8px;bottom:8px;background:rgba(23,24,27,.86);color:#fff;border-radius:10px;text-align:center;font-size:14px;line-height:30px;z-index:1}.far[hidden]{display:none}.strip video{pointer-events:none}.strip video::-webkit-media-controls{display:none!important}.scan .dk2{color:#fff}
 .favs{padding:12px 10px 18px}.favs .grid{grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px}
 .favs .tile{min-height:0;height:114px;width:100%;border-radius:14px;padding:6px 3px 4px;align-items:center;justify-content:flex-start;gap:3px;text-align:center;-webkit-touch-callout:none}
 .favs .tile .ico,.favs .tile .pic{width:36px;height:36px}.favs .tile .nm{flex:none;font-size:12px;line-height:18px;height:37px;width:100%;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
@@ -145,7 +145,7 @@ if (KU) {
 
 /* دقّة كاشير برو موبايل — الحسابات والحفظ */
 'use strict';
-const VER = '1.2.0', NS = 'dcm-', DBN = 'diqqa-cashier-mobile';
+const VER = '1.2.1', NS = 'dcm-', DBN = 'diqqa-cashier-mobile';
 const STORES = ['products', 'customers', 'invoices', 'returns', 'payments', 'moves', 'log', 'users', 'snaps', 'meta', 'out'];
 const DATA = ['products', 'customers', 'invoices', 'returns', 'payments', 'moves', 'log', 'users'];
 const D = {}; DATA.forEach((s) => D[s] = new Map());
@@ -1227,14 +1227,27 @@ const FORMATS = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'it
 let native, zx, wasm = 0, wasmT = 0;
 /* محرك سريع للأجهزة التي لا تملك قارئاً مدمجاً (الآيفون)، محفوظ مع البرنامج ويعمل بلا إنترنت */
 function loadWasm() { if (wasm || location.protocol === 'file:') return; wasm = 1; wasmT = performance.now(); const s = document.createElement('script'); s.src = 'zx/reader.js'; s.onload = async () => { try { await ZXingWASM.prepareZXingModule({ overrides: { locateFile: () => 'zx/reader.wasm' }, fireImmediately: true }); wasm = 2; } catch (e) { wasm = 3; console.warn(e); } }; s.onerror = () => { wasm = 0; }; document.head.append(s); }
-async function pickEngine() { if (native !== undefined) return; native = null; if ('BarcodeDetector' in window) try { const ok = await BarcodeDetector.getSupportedFormats(), f = FORMATS.filter((x) => ok.includes(x)); if (f.includes('ean_13')) native = new BarcodeDetector({ formats: f }); } catch (e) {} if (!native) loadWasm(); }
+/* القارئ في خلفية البرنامج. إن تعذّر أو تأخر نعود إلى القراءة المعتادة */
+let bgw = null, bgOk = 0, bgId = 0; const bgWait = new Map();
+function bgOff() { bgOk = 3; try { bgw && bgw.terminate(); } catch (e) {} bgw = null; bgWait.forEach((f) => f(null)); bgWait.clear(); }
+function bgStart() {
+  if (bgOk || location.protocol === 'file:' || !window.Worker) return; bgOk = 1;
+  try { bgw = new Worker('zx/worker.js'); } catch (e) { return bgOff(); }
+  bgw.onmessage = ({ data: d }) => { if (d.ready) { bgOk = 2; return; } if (d.dead) return bgOff(); const f = bgWait.get(d.id); if (f) { bgWait.delete(d.id); f(d.r || null); } };
+  bgw.onerror = bgOff;
+}
+const bgRead = (im, opt) => new Promise((ok) => { const id = ++bgId, t = setTimeout(bgOff, 6000); bgWait.set(id, (v) => { clearTimeout(t); ok(v); }); bgw.postMessage({ id, buf: im.data.buffer, w: im.width, h: im.height, opt }, [im.data.buffer]); });
+async function pickEngine() { if (native !== undefined) return; native = null; if ('BarcodeDetector' in window) try { const ok = await BarcodeDetector.getSupportedFormats(), f = FORMATS.filter((x) => ok.includes(x)); if (f.includes('ean_13')) native = new BarcodeDetector({ formats: f }); } catch (e) {} if (!native) { loadWasm(); bgStart(); } }
 /* كل الباركودات الظاهرة في الصورة */
-async function decodeAll(cv, turn) {
+async function decodeAll(cv, turn, lite) {
   await pickEngine();
   /* الآيفون: ننتظر المحرك السريع لحظة بدل تجميد الشاشة بالمحرك القديم */
   if (isIOS() && !native && wasm === 1 && performance.now() - wasmT < 8000) return [];
-  if (native) { try { return uniq((await native.detect(cv)).map((r) => ({ c: r.rawValue, b: r.boundingBox }))); } catch (e) { native = null; loadWasm(); } }
-  if (wasm === 2) try { const r = await ZXingWASM.readBarcodes(cv.getContext('2d').getImageData(0, 0, cv.width, cv.height), { formats: ['EAN13', 'EAN8', 'UPCA', 'UPCE', 'Code128', 'Code39', 'ITF', 'Codabar'], tryHarder: true, tryRotate: !!turn, tryInvert: false, tryDownscale: true, maxNumberOfSymbols: 8 }); return uniq(r.filter((x) => x.isValid !== false && x.text).map((x) => { const q = Object.values(x.position).filter((v) => v && typeof v === 'object'), X = q.map((v) => v.x), Y = q.map((v) => v.y), a = Math.min(...X), b = Math.min(...Y); return { c: x.text, b: { x: a, y: b, width: Math.max(...X) - a, height: Math.max(...Y) - b } }; })); } catch (e) { wasm = 3; console.warn(e); }
+  if (native) { try { return uniq((await native.detect(cv)).map((r) => ({ c: r.rawValue, b: r.boundingBox }))); } catch (e) { native = null; loadWasm(); bgStart(); } }
+  if (wasm === 2 || bgOk === 2) try {
+    const opt = { formats: ['EAN13', 'EAN8', 'UPCA', 'UPCE', 'Code128', 'Code39', 'ITF', 'Codabar'], tryHarder: !lite, tryRotate: !!turn && !lite, tryInvert: false, tryDownscale: !lite, maxNumberOfSymbols: 8 }, px = () => cv.getContext('2d').getImageData(0, 0, cv.width, cv.height);
+    let r = bgOk === 2 ? await bgRead(px(), opt) : null; if (!r) { if (wasm !== 2) return []; r = await ZXingWASM.readBarcodes(px(), opt); }
+    return uniq(r.filter((x) => x.isValid !== false && x.text).map((x) => { const q = Object.values(x.position).filter((v) => v && typeof v === 'object'), X = q.map((v) => v.x), Y = q.map((v) => v.y), a = Math.min(...X), b = Math.min(...Y); return { c: x.text, b: { x: a, y: b, width: Math.max(...X) - a, height: Math.max(...Y) - b } }; })); } catch (e) { wasm = 3; console.warn(e); }
   const c = slow(cv); return c ? [{ c, b: { x: cv.width * .2, y: cv.height * .25, width: cv.width * .6, height: cv.height * .5 } }] : [];
 }
 const uniq = (a) => a.filter((x, i) => a.findIndex((y) => y.c === x.c) === i);
@@ -1276,6 +1289,20 @@ function scan(mode) {
   /* الآيفون: تبقى الكاميرا داخل الشريط، مع تقريب 2x لأن عدسته لا تركّز على القريب جداً */
   const ios = isIOS(), far = $('.far', s.el); const front = camFront(); let crop = 1, wide = 1000, lastHit = 0, tick = [0, 0]; v.muted = true; v.playsInline = true;
   if (ios) { const back = () => { try { v.webkitExitFullscreen && v.webkitExitFullscreen(); } catch (e) {} v.play().catch(() => {}); }; v.addEventListener('webkitbeginfullscreen', back); }
+  /* مربع أخضر يتبع كل باركود ظاهر في الصورة، ويمتلئ لحظة احتسابه */
+  let mirror = false; const boxes = new Map();
+  const track = (codes, W, H) => {
+    const now = Date.now();
+    codes.forEach(({ c, b }) => {
+      let o = boxes.get(c); if (!o) { o = { el: document.createElement('div') }; o.el.className = 'box'; strip.append(o.el); boxes.set(c, o); } o.t = now;
+      /* القارئ يرى أحياناً جزءاً من خطوط الباركود فقط، فيبقى المربع على كامله ما دام الباركود في مكانه */
+      const q = o.b; if (q && Math.abs(q.width - b.width) < b.width * .12 && Math.abs(q.x - b.x) < b.width * .2 && b.y < q.y + q.height && b.y + b.height > q.y) { const height = Math.max(q.height, b.height); b = { x: b.x, width: b.width, height, y: Math.min(b.y, Math.max(q.y, b.y + b.height - height)) }; } o.b = b;
+      const w = Math.min(W, b.width + W * .05), h = Math.min(H, Math.max(b.height, H * .22) + H * .08), cx = b.x + b.width / 2, x = Math.max(0, Math.min(W - w, (mirror ? W - cx : cx) - w / 2)), y = Math.max(0, Math.min(H - h, b.y + b.height / 2 - h / 2)), z = o.el.style;
+      z.left = x / W * 100 + '%'; z.top = y / H * 100 + '%'; z.width = w / W * 100 + '%'; z.height = h / H * 100 + '%';
+    });
+    boxes.forEach((o, c) => { if (now - o.t > 350) { o.el.remove(); boxes.delete(c); } });
+  };
+  const flash = (c) => { const o = boxes.get(c); if (o) { o.el.classList.add('hit'); setTimeout(() => o.el.classList.remove('hit'), 260); } };
   const near = async (t) => {
     const c = t.getCapabilities ? t.getCapabilities() : {}, a = {}; crop = 1; v.style.transform = '';
     if (c.focusMode && c.focusMode.includes('continuous')) a.focusMode = 'continuous'; const z = c.zoom && c.zoom.max >= 1.5 ? Math.min(2, c.zoom.max) : 0; if (z) a.zoom = z;
@@ -1302,7 +1329,7 @@ function scan(mode) {
   s.bump = (d) => last && s.add(last, d); s.type = (n) => last && s.set(last, n);
   s.got = (c) => {
     c = digits(c).trim(); if (!many) { close(); beep(); return gotCode(mode, c); }
-    const p = byCode(c); if (p) { if (s.add(p.id, 1)) { beep(); strip.classList.add('hit'); setTimeout(() => strip.classList.remove('hit'), 260); } else navigator.vibrate && navigator.vibrate([80, 60, 80]); }
+    const p = byCode(c); if (p) { if (s.add(p.id, 1)) { beep(); flash(c); } else navigator.vibrate && navigator.vibrate([80, 60, 80]); }
     else { last = ''; err = `<b style="color:#FFB3B3">${L(534)}</b> <span dir="ltr">${esc(c)}</span></span><button class="btn or" style="width:auto;min-height:44px;font-size:14px" data-a="scanNew" data-v="${esc(c)}">${L(535)}</button><span>`; s.show(); navigator.vibrate && navigator.vibrate([80, 60, 80]); }
   };
   s.show();
@@ -1316,13 +1343,13 @@ function scan(mode) {
   const start = async () => {
     stop(); const st = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: front ? 'user' : 'environment' }, width: { ideal: front && !bad ? 3840 : ios || front ? 1920 : 1280 }, height: { ideal: front && !bad ? 2160 : ios || front ? 1080 : 720 } } });
     if (!live) return st.getTracks().forEach((t) => t.stop()); stream = st; v.srcObject = st; await v.play();
-    /* الأمامية: صورة كالمرآة مع تقريب بسيط، والقراءة من الصورة الأصلية. إن لم توجد أمامية فتح الهاتف الخلفية وتبقى كما هي */
-    const face = st.getVideoTracks()[0].getSettings().facingMode; wide = 1000; lastHit = Date.now(); moved = 0; tick = [beat(), lastHit];
-    if (front && face !== 'environment') { crop = 1.5; wide = 2200; v.style.transform = 'scale(-1.5,1.5)'; lastHit = Date.now(); tick = [beat(), Date.now()]; try { await st.getVideoTracks()[0].applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch (e) {} return; }
+    /* الأمامية: صورة كالمرآة مع تقريب، ولا يُفحص إلا ما يظهر في الشريط، والقراءة من الصورة الأصلية. إن لم توجد أمامية فتح الهاتف الخلفية وتبقى كما هي */
+    const face = st.getVideoTracks()[0].getSettings().facingMode; wide = 1000; mirror = false; crop = 1; v.style.transform = ''; lastHit = Date.now(); moved = 0; tick = [beat(), lastHit];
+    if (front && face !== 'environment') { mirror = true; crop = 2; wide = 2200; v.style.transform = 'scale(-2,2)'; lastHit = Date.now(); tick = [beat(), Date.now()]; try { await st.getVideoTracks()[0].applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch (e) {} return; }
     if (ios) { await near(st.getVideoTracks()[0]); lastHit = Date.now(); tick = [beat(), Date.now()]; } else try { await st.getVideoTracks()[0].applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch (e) {}
   };
   (async () => {
-    const cv = document.createElement('canvas'), x = cv.getContext('2d', { willReadFrequently: true }), rest = (ms) => new Promise((r) => setTimeout(r, ms)), tc = document.createElement('canvas'); tc.width = 80; tc.height = 8; let back = false, cand = new Map(); pickEngine();
+    const cv = document.createElement('canvas'), x = cv.getContext('2d', { willReadFrequently: true }), rest = (ms) => new Promise((r) => setTimeout(r, ms)), tc = document.createElement('canvas'); tc.width = 80; tc.height = 8; let back = false, cand = new Map(), turnNo = 0; pickEngine();
     while (live) {
       if (topS() !== s) { stop(); back = true; await rest(150); continue; }
       if (document.visibilityState !== 'visible') { await rest(300); continue; }
@@ -1334,7 +1361,8 @@ function scan(mode) {
       if (v.videoWidth && v.clientWidth) {
         const r = v.clientHeight / v.clientWidth; let sw = v.videoWidth, sh = sw * r; if (sh > v.videoHeight) { sh = v.videoHeight; sw = sh / r; } sw /= crop; sh /= crop;
         cv.width = Math.min(wide, sw); cv.height = cv.width * r; x.drawImage(v, (v.videoWidth - sw) / 2, (v.videoHeight - sh) / 2, sw, sh, 0, 0, cv.width, cv.height);
-        const codes = await decodeAll(cv, front); if (!live) return; { const t = Date.now(); if (codes.length) lastHit = t; far.hidden = t - lastHit < 4000; }
+        /* الأمامية: فحص سريع، وفحص كامل بالاتجاهين كل ثالث صورة أو لتأكيد باركود ظهر للتو */
+        const codes = await decodeAll(cv, front, front && turnNo++ % 3 !== 0 && !cand.size); if (!live) return; track(codes, cv.width, cv.height); { const t = Date.now(); if (codes.length) lastHit = t; far.hidden = t - lastHit < 4000; }
         if (topS() === s) {
           const now = Date.now(), was = cand; cand = new Map();
           if (back) { back = false; seen.forEach((o) => { o.t = now; o.gone = 0; }); }
