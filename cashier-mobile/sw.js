@@ -1,5 +1,5 @@
 /* دقّة كاشير برو موبايل — يعمل بلا إنترنت بعد أول فتح، ويصل التحديث تلقائياً عند توفر الإنترنت */
-const VERSION = 'diqqa-cashier-mobile-1.1.6', PREFIX = 'diqqa-cashier-mobile-';
+const VERSION = 'diqqa-cashier-mobile-1.1.7', PREFIX = 'diqqa-cashier-mobile-';
 const CORE = ['./', './manifest.webmanifest', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png', './zx/reader.js', './zx/reader.wasm', './fb/cloud.js', './fonts/ku.woff2'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(VERSION).then((c) => c.addAll(CORE.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 /* لا نحذف إلا نسخ هذا البرنامج، لأن الديون وقسطك على الموقع نفسه */
@@ -9,5 +9,8 @@ self.addEventListener('fetch', (e) => {
   if (req.mode === 'navigate') {
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 5000);
     e.respondWith(fetch(req.url, { signal: ctl.signal, cache: 'no-cache' }).then(async (r) => { const b = await r.blob(); clearTimeout(t); if (!r.ok) throw 0; const res = new Response(b, { headers: { 'Content-Type': 'text/html; charset=utf-8' } }); const c = await caches.open(VERSION); await c.put('./', res.clone()); return res; }).catch(() => caches.open(VERSION).then((c) => c.match('./'))));
+  } else if (url.pathname.includes('/pics/')) {
+    /* أيقونات المواد في مخزن مستقل لا يُحذف مع التحديث */
+    e.respondWith(caches.open('diqqa-cashier-pics-1').then(async (c) => { const h = await c.match(req.url); if (h) return h; const r = await fetch(req); if (r.ok) c.put(req.url, r.clone()).catch(() => {}); return r; }));
   } else e.respondWith(caches.open(VERSION).then((c) => c.match(req)).then((h) => h || fetch(req)));
 });
