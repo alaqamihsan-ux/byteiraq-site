@@ -1,5 +1,5 @@
 /* دقّة كاشير برو موبايل — يعمل بلا إنترنت بعد أول فتح، ويصل التحديث تلقائياً عند توفر الإنترنت */
-const VERSION = 'diqqa-cashier-mobile-1.2.1', PREFIX = 'diqqa-cashier-mobile-';
+const VERSION = 'diqqa-cashier-mobile-1.2.2', PREFIX = 'diqqa-cashier-mobile-';
 const CORE = ['./', './manifest.webmanifest', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png', './zx/reader.js', './zx/reader.wasm', './zx/worker.js', './fb/cloud.js', './fonts/ku.woff2'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(VERSION).then((c) => c.addAll(CORE.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 /* لا نحذف إلا نسخ هذا البرنامج، لأن الديون وقسطك على الموقع نفسه */
