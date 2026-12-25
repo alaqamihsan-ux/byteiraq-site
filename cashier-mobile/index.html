@@ -145,7 +145,7 @@ if (KU) {
 
 /* دقّة كاشير برو موبايل — الحسابات والحفظ */
 'use strict';
-const VER = '1.2.5', NS = 'dcm-', DBN = 'diqqa-cashier-mobile';
+const VER = '1.2.6', NS = 'dcm-', DBN = 'diqqa-cashier-mobile';
 const STORES = ['products', 'customers', 'invoices', 'returns', 'payments', 'moves', 'log', 'users', 'snaps', 'meta', 'out'];
 const DATA = ['products', 'customers', 'invoices', 'returns', 'payments', 'moves', 'log', 'users'];
 const D = {}; DATA.forEach((s) => D[s] = new Map());
@@ -868,7 +868,14 @@ const within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() 
 const Sync = {
   st: 'off', pend: 0, sent: new Set(), un: null, busy: false, again: false, timer: 0, wait: 2000, onChange: () => {}, onData: () => {},
   set(s) { if (Sync.st !== s) { Sync.st = s; Sync.onChange(); } },
-  load() { return Sync.lib ||= new Promise((ok, no) => { if (window.Cloud) return ok(); const s = document.createElement('script'); s.src = 'fb/cloud.js'; s.onload = () => ok(); s.onerror = () => { Sync.lib = null; s.remove(); no(new Error('network')); }; document.head.append(s); }).then(() => Cloud.init(NS + 'app')); },
+  /* مشروعان: a القديم المشترك، وb الخاص بهذا البرنامج (1.2.6). META.link.p يحدد مشروع هذا المحل */
+  lib: null, ready: {}, seen: {},
+  load(p) {
+    p = p || (META.link && !META.link.p ? 'a' : 'b');
+    Sync.lib ||= new Promise((ok, no) => { if (window.Clouds) return ok(); const s = document.createElement('script'); s.src = 'fb/cloud2.js'; s.onload = () => ok(); s.onerror = () => { Sync.lib = null; s.remove(); no(new Error('network')); }; document.head.append(s); });
+    return Sync.lib.then(() => Sync.ready[p] ||= Clouds[p].init(NS + 'app').catch((e) => { Sync.ready[p] = null; throw e; }));
+  },
+  use(p) { window.Cloud = Clouds[p]; },
   outs: () => new Promise((ok, no) => { const q = db.transaction('out').objectStore('out').getAll(); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }),
 
   /* كلمة مرور المحل تُحفظ في هذا الهاتف وحده ليعرضها للمدير، ولا تدخل في النسخة الاحتياطية ولا في المزامنة */
@@ -878,33 +885,96 @@ const Sync = {
   async pwLoad() { try { const r = await Sync.pwTx((s) => s.get('pw')); Sync.pw = r && META.link && r.user === META.link.user ? r : null; } catch (e) {} },
 
   /* إنشاء الحساب أو الدخول إليه. يعود رمز الاستعادة عند الإنشاء */
-  async create(user, pass) { user = userName(user, 1); if (pass.length < 6) throw new UserError((L(199))); try { await within(Sync.load(), 3e4); const k = await keyOf(user, pass); await within(Cloud.create(mailOf(user), k), 3e4); await Sync.attach(user); await Sync.keep(user, pass); return showKey(k); } catch (e) { throw cloudErr(e); } },
+  bad: (e) => /invalid-credential|invalid-login|wrong-password|user-not-found/.test((e && e.code) || ''),
+  /* أين حساب هذا المحل؟ يدخل إليه ويعيد a أو b */
+  async pick(mail, k) {
+    const L_ = META.link, A = async () => { await within(Sync.load('a'), 3e4); await within(Clouds.a.login(mail, k), 3e4); }, B = async () => { await within(Sync.load('b'), 3e4); await within(Clouds.b.login(mail, k), 3e4); };
+    if (L_ && L_.p) { await B(); return 'b'; }
+    if (!L_) { try { await B(); const c = await within(Clouds.b.account(), 3e4); if (c && c.base) return 'b'; } catch (e) { if (!Sync.bad(e)) throw e; } }
+    let er; try { await A(); } catch (e) { if (!Sync.bad(e)) throw e; er = e; }
+    if (!er) { const c = await within(Clouds.a.account(), 3e4); if (!(c && c.mv && c.mv.done)) return 'a'; }
+    try { await B(); return 'b'; } catch (e) { throw Sync.bad(e) && er ? er : e; }
+  },
+  async create(user, pass) {
+    user = userName(user, 1); if (pass.length < 6) throw new UserError((L(199)));
+    try {
+      const k = await keyOf(user, pass), m = mailOf(user);
+      /* رقم مسجل في المشروع القديم لا يُسجَّل مرة ثانية في الجديد: نحجزه هناك ثم نحذف الحجز */
+      await within(Sync.load('a'), 3e4); await within(Clouds.a.create(m, k), 3e4); await Clouds.a.kill().catch((e) => console.warn(e));
+      await within(Sync.load('b'), 3e4); await within(Clouds.b.create(m, k), 3e4); Sync.use('b'); await Sync.attach(user, 'b'); await Sync.keep(user, pass); return showKey(k);
+    } catch (e) { throw cloudErr(e); }
+  },
+  async enter(user, p, k) {
+    if (!META.link) { Sync.use(p); await Sync.attach(user, p); } else if (META.link.p || p === 'a') { Sync.use(p); Sync.k = k; Sync.start(); } else { Sync.k = k; await Sync.join(k); }
+    Sync.k = k;
+  },
   async login(user, pass, isKey) {
     user = userName(user); if (META.link && META.link.user !== user) throw new UserError((L(200)+" ") + META.link.user);
-    try { await within(Sync.load(), 3e4); const k = isKey ? readKey(pass) : await keyOf(user, pass); await within(Cloud.login(mailOf(user), k), 3e4); if (META.link) Sync.start(); else await Sync.attach(user); if (!isKey) await Sync.keep(user, pass); } catch (e) { throw cloudErr(e); }
+    try { const k = isKey ? readKey(pass) : await keyOf(user, pass), p = await Sync.pick(mailOf(user), k); await Sync.enter(user, p, k); if (!isKey) await Sync.keep(user, pass); } catch (e) { throw cloudErr(e); }
   },
   async newPass(user, old, pass, isKey) {
     user = userName(user); if (META.link && META.link.user !== user) throw new UserError((L(200)+" ") + META.link.user);
     if (pass.length < 6) throw new UserError((L(201)));
-    try { await within(Sync.load(), 3e4); const k = isKey ? readKey(old) : await keyOf(user, old), n = await keyOf(user, pass); await within(Cloud.login(mailOf(user), k), 3e4); await within(Cloud.setPass(n), 3e4); if (META.link) Sync.start(); await Sync.keep(user, pass); return showKey(n); } catch (e) { throw cloudErr(e); }
+    try { const k = isKey ? readKey(old) : await keyOf(user, old), n = await keyOf(user, pass), p = await Sync.pick(mailOf(user), k); await within(Clouds[p].setPass(n), 3e4); if (META.link) await Sync.enter(user, p, n); await Sync.keep(user, pass); return showKey(n); } catch (e) { throw cloudErr(e); }
   },
-  async attach(user) {
+
+  /* ===== نقل المحل من المشروع القديم إلى الجديد (1.2.6) =====
+     أول هاتف يرفع نسخة كاملة إلى الجديد ويترك علامة في القديم، وبقية هواتف المحل تتبعه عند تحديثها.
+     عند أي خطأ يبقى المحل على القديم ويعمل كما هو، وتُعاد المحاولة لاحقاً. لا يُحذف شيء من القديم */
+  mvAt: 0, moving: false,
+  later(ms) { if (!META.link || META.link.p) return; clearTimeout(Sync.mvT); Sync.mvT = setTimeout(() => Sync.move(), Math.max(ms || 4000, Sync.mvAt - Date.now())); },
+  async move() {
+    const lk = META.link; if (!lk || lk.p || Sync.moving || !Sync.un || !Sync.live || Date.now() < Sync.mvAt) return;
+    Sync.moving = true; let again = 6e5;
+    try {
+      await queue; if ((await Sync.outs()).length) { again = 15000; return; }
+      const A = Clouds.a, m = mailOf(lk.user), k = Sync.k || (Sync.pw ? await keyOf(lk.user, Sync.pw.p) : ''), acc = await within(A.account(), 3e4), done = acc && acc.mv && acc.mv.done;
+      if (!k) { if (done) { Sync.stop(); Sync.set('login'); } else again = 36e5; return; }
+      if (!acc || !acc.base) return;
+      if (!done) {
+        try { await within(A.login(m, k), 3e4); } catch (e) { if (Sync.bad(e)) { Sync.k = ''; again = 36e5; return; } throw e; }
+        const t = await within(A.tx((x) => x.mv && (x.mv.done || (x.mv.d !== Lic.r.dev && Date.now() - x.mv.at < 6e5)) ? null : { mv: { d: Lic.r.dev, at: Date.now() } }), 3e4); if (!t.did) { again = 3e4; return; }
+        const B = Clouds.b; await within(Sync.load('b'), 3e4);
+        try { await within(B.login(m, k), 3e4); } catch (e) { if (!Sync.bad(e)) throw e; await within(B.create(m, k), 3e4); }
+        const cut = Math.max(0, META.link.cur - 12e4); await within(B.save({ phones: t.acc.phones || {} }), 3e4); await Sync.base(0, null, B); await within(A.save({ mv: { d: Lic.r.dev, at: Date.now(), done: 1, cut } }), 3e4);
+      }
+      try { await Sync.join(k); } catch (e) { if (Sync.bad(e)) { Sync.k = ''; Sync.stop(); Sync.set('login'); return; } throw e; }
+    } catch (e) { console.warn('move', e); again = 3e5; }
+    finally { Sync.moving = false; if (META.link && !META.link.p && Sync.st !== 'login') { Sync.mvAt = Date.now() + again; Sync.later(again); if (!Sync.un) Sync.start(); } }
+  },
+  /* هذا الهاتف ينتقل: ينقل ما كُتب في القديم بعد النسخة، ثم يتابع على الجديد. المكرر لا يُحسب مرتين */
+  async join(k) {
+    const B = Clouds.b, A = Clouds.a, lk = META.link; await within(Sync.load('b'), 3e4); await within(B.login(mailOf(lk.user), k), 3e4);
+    Sync.stop(); for (let i = 0; Sync.busy; i++) { if (i > 150) throw new Error('network'); await new Promise((r) => setTimeout(r, 200)); }
+    const au = A.user && Sync.ready.a ? A.user() : null;
+    if (au && au.uid === lk.uid) {
+      const a = await within(A.account(), 3e4), b = await within(B.account(), 3e4), cut = Math.max((a && a.mv && a.mv.cut) || 0, (b && b.oc) || 0); let un, rows;
+      try { rows = await within(new Promise((ok, no) => { const all = new Map(); un = A.listen(cut, (r, live) => { r.forEach((x) => all.set(x.id, x)); if (live) ok([...all.values()].sort((x, y) => x.t - y.t)); }, no); }), 6e4); } finally { un && un(); }
+      for (let i = 0; i < rows.length;) { const part = []; let n = 0; while (i < rows.length && part.length < 100 && (!part.length || n + rows[i].j.length * 2 < 4e6)) { n += rows[i].j.length * 2; part.push(rows[i++]); } await within(B.push(part), 6e4); }
+      if (rows.length) await within(B.save({ oc: rows[rows.length - 1].t }), 3e4);
+    }
+    const { n, acc } = await within(B.claim(Lic.r.dev, { name: isIOS() ? (L(202)) : /Android/.test(navigator.userAgent) ? (L(203)) : (L(204)), at: Date.now() }), 3e4);
+    await atomicLocal((m) => { if (m.pn !== n) { Sync.nums(m, n); m.pn = n; } m.link = { user: lk.user, uid: B.user().uid, cur: 0, ev: 0, gen: acc.base ? acc.base.gen : '', p: 2 }; });
+    Sync.use('b'); Sync.mvAt = 0; Sync.start(); if (au) A.out().catch(() => {});
+  },
+  nums(m, n) { const old = m.pn === n; ['invNo:invoices', 'retNo:returns', 'payNo:payments'].forEach((x) => { const [k, st] = x.split(':'), l = Math.max(lastNo(D[st], n), st === 'invoices' ? CARRY.last[n] || 0 : 0); m[k] = old ? Math.max(m[k], l) : l; }); },
+  async attach(user, p) {
     const uidNow = Cloud.user().uid, { n, acc } = await within(Cloud.claim(Lic.r.dev, { name: isIOS() ? (L(202)) : /Android/.test(navigator.userAgent) ? (L(203)) : (L(204)), at: Date.now() }), 3e4), born = Math.min(META.born, acc.born || Infinity);
-    const link = { user, uid: uidNow, cur: 0, ev: 0, gen: '' };
+    const link = { user, uid: uidNow, cur: 0, ev: 0, gen: '', ...(p === 'b' ? { p: 2 } : {}) };
     if (acc.base) {
       if (D.products.size || D.invoices.size) await snapshot(true);
       const js = []; for (let i = 0; i < acc.base.n; i++) js.push(await within(Cloud.baseGet(acc.base.gen + '-' + i), 6e4));
       await Sync.replace(js, { ...link, cur: acc.base.t, gen: acc.base.gen }, n, born);
-    } else { const gen = await Sync.base(0); await atomicLocal((m) => { const old = m.pn === n; ['invNo:invoices', 'retNo:returns', 'payNo:payments'].forEach((x) => { const [k, st] = x.split(':'), l = Math.max(lastNo(D[st], n), st === 'invoices' ? CARRY.last[n] || 0 : 0); m[k] = old ? Math.max(m[k], l) : l; }); m.pn = n; m.link = { ...link, gen }; }); }
+    } else { const gen = await Sync.base(0); await atomicLocal((m) => { Sync.nums(m, n); m.pn = n; m.link = { ...link, gen }; }); }
     if (acc.born !== META.born) Cloud.save({ born: META.born }).catch(() => {}); Lic.r.start = Math.min(Lic.r.start, META.born); await Lic.save();
     /* ننتظر آخر العمليات والمستخدمين قبل فتح البرنامج */
     const first = new Promise((ok) => { Sync.first = ok; }); Sync.start(); await within(first, 6e4);
   },
   /* نسخة كاملة في الحساب، حتى ينزّلها الهاتف الجديد دفعة واحدة بدل كل العمليات السابقة */
-  async base(t, old) {
+  async base(t, old, C = Cloud) {
     const list = [['set', Object.fromEntries(SHARED.map((k) => [k, META[k]]))]]; DATA.forEach((s) => D[s].forEach((o) => list.push([s, wire(s, o)]))); for (const s of BIG) await eachOld(s, (r) => { r.forEach((o) => list.push([s, o])); });
-    const gen = uid(), js = chunks(list, 6e5); for (let i = 0; i < js.length; i++) await within(Cloud.basePut(gen + '-' + i, js[i]), 6e4);
-    await within(Cloud.save({ base: { gen, n: js.length, t }, born: META.born }), 6e4); if (old) for (let i = 0; i < old.n; i++) Cloud.baseDel(old.gen + '-' + i).catch(() => {}); return gen;
+    const gen = uid(), js = chunks(list, 6e5); for (let i = 0; i < js.length; i++) await within(C.basePut(gen + '-' + i, js[i]), 6e4);
+    await within(C.save({ base: { gen, n: js.length, t }, born: META.born }), 6e4); if (old) for (let i = 0; i < old.n; i++) C.baseDel(old.gen + '-' + i).catch(() => {}); return gen;
   },
   /* الهاتف الجديد: تحل بيانات المحل محل ما فيه، في عملية واحدة */
   async replace(js, link, n, born) {
@@ -918,11 +988,12 @@ const Sync = {
   async start() {
     if (!META.link) return Sync.set('off');
     try { await Sync.load(); } catch (e) { Sync.set('wait'); clearTimeout(Sync.timer); Sync.timer = setTimeout(Sync.start, 15000); return; }
-    if (!Sync.seen) Sync.seen = Cloud.onUser((u) => { if (META.link && u !== META.link.uid) { Sync.stop(); Sync.set('login'); } });
+    if (!META.link) return; const p = META.link.p ? 'b' : 'a'; Sync.use(p);
+    if (!Sync.seen[p]) Sync.seen[p] = Cloud.onUser((u) => { if (META.link && (META.link.p ? 'b' : 'a') === p && u !== META.link.uid) { Sync.stop(); Sync.set('login'); } });
     const u = Cloud.user(); if (!u || u.uid !== META.link.uid) { Sync.stop(); return Sync.set('login'); }
     Sync.stop(); Sync.set('wait'); Sync.sent.clear();
     /* نعيد قراءة آخر دقيقتين احتياطاً، والمكرر لا يُحسب مرتين */
-    Sync.un = Cloud.listen(Math.max(0, META.link.cur - 12e4), (rows, live) => { if (rows.length) Sync.take(rows); Sync.live = live; Sync.show(); if (live && Sync.first) { queue.then(Sync.first); Sync.first = null; } if (live) { Sync.wait = 2000; Sync.kick(); } }, (e) => { console.warn(e); Sync.stop(); Sync.set(e.code === 'permission-denied' || e.code === 'unauthenticated' ? 'login' : 'wait'); if (Sync.st === 'wait') { clearTimeout(Sync.timer); Sync.timer = setTimeout(Sync.start, Sync.wait = Math.min(12e4, Sync.wait * 2)); } });
+    Sync.un = Cloud.listen(Math.max(0, META.link.cur - 12e4), (rows, live) => { if (rows.length) Sync.take(rows); Sync.live = live; Sync.show(); if (live && Sync.first) { queue.then(Sync.first); Sync.first = null; } if (live) { Sync.wait = 2000; Sync.kick(); if (!META.link.p) Sync.later(); } }, (e) => { console.warn(e); Sync.stop(); Sync.set(e.code === 'permission-denied' || e.code === 'unauthenticated' ? 'login' : 'wait'); if (Sync.st === 'wait') { clearTimeout(Sync.timer); Sync.timer = setTimeout(Sync.start, Sync.wait = Math.min(12e4, Sync.wait * 2)); } });
     Sync.kick();
   },
   stop() { Sync.un && Sync.un(); Sync.un = null; Sync.live = false; clearTimeout(Sync.timer); },
@@ -970,7 +1041,7 @@ const Sync = {
     if (Sync.rb || !isAdmin() || !Sync.live) return; Sync.rb = true;
     try { const a = await Cloud.account(); let gen = a.base.gen; if (gen === META.link.gen) gen = await Sync.base(META.link.cur, a.base); await queue; await atomicLocal((m) => { m.link = { ...m.link, gen, ev: 0 }; }); } catch (e) { console.warn(e); } finally { Sync.rb = false; }
   },
-  async leave() { Sync.stop(); try { await Cloud.out(); } catch (e) {} await atomicLocal((m) => { m.link = null; }); Sync.pw = null; await Sync.pwTx((s) => s.delete('pw')).catch(() => {}); await new Promise((ok) => { const t = db.transaction('out', 'readwrite'); t.objectStore('out').clear(); t.oncomplete = t.onabort = ok; }); Sync.pend = 0; Sync.set('off'); Sync.onChange(); }
+  async leave() { Sync.stop(); clearTimeout(Sync.mvT); Sync.k = ''; try { await Cloud.out(); } catch (e) {} await atomicLocal((m) => { m.link = null; }); Sync.pw = null; await Sync.pwTx((s) => s.delete('pw')).catch(() => {}); await new Promise((ok) => { const t = db.transaction('out', 'readwrite'); t.objectStore('out').clear(); t.oncomplete = t.onabort = ok; }); Sync.pend = 0; Sync.set('off'); Sync.onChange(); }
 };
 const atomicLocal = (f) => { const p = queue.then(() => run((_, m) => f(m), 0, false, true)); queue = p.catch(() => {}); return p; };
 window.addEventListener('online', () => { if (META.link) { Sync.un ? Sync.show() : Sync.start(); Sync.kick(); } }); window.addEventListener('offline', () => Sync.show());
