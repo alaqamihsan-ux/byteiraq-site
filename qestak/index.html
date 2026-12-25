@@ -411,7 +411,7 @@ if (typeof module !== 'undefined') module.exports = DiqqaSerial;
 /* ===== دقّة قسطك — النواة: الأدوات، التخزين المحلي، المزامنة، الدخول، التفعيل ===== */
 'use strict';
 /* PLATFORM و PROG_ID و APP_VER و SEAL_PUB تُحقن عند البناء (build.js) */
-var APP_VER = "1.2.11", PLATFORM = "web", PROG_ID = +"14", APP_NAME = "دقّة قسطك", BYTE_WA = '07867492096';
+var APP_VER = "1.2.12", PLATFORM = "web", PROG_ID = +"14", APP_NAME = "دقّة قسطك", BYTE_WA = '07867492096';
 var LOCAL_ONLY = PLATFORM !== 'web';
 
 /* ---------- أدوات عامة ---------- */
@@ -630,6 +630,7 @@ var DEF_SET = {
   stagnantDays: 60, graceDays: 0, simpleView: false,
   tplDue: 'السلام عليكم {الاسم}، نذكّركم بأن قسطكم البالغ {المبلغ} مستحق بتاريخ {التاريخ}. {المحل}',
   tplLate: 'السلام عليكم {الاسم}، لديكم قسط متأخر بمبلغ {المتأخر} منذ {الأيام}. يرجى التسديد. المتبقي الكلي {المتبقي}. {المحل}',
+  tplLateMany: 'السلام عليكم {الاسم}، نذكّركم بأن لديكم أقساطاً متأخرة عددها {العدد}، مجموعها {المتأخر}، وأقدمها بتاريخ {التاريخ}. يرجى التسديد في أقرب وقت، ولكم جزيل الشكر. {المحل}',
   tplPaid: 'تم استلام {المبلغ} من {الاسم} بتاريخ {التاريخ}. المتبقي {المتبقي}. شكراً لكم — {المحل}',
   tplDebt: 'السلام عليكم {الاسم}، رصيد دينكم الحالي {المبلغ}. {المحل}'
 };
@@ -1546,7 +1547,19 @@ function computeInvoice(o) {
 }
 
 /* أقساط الفاتورة: [{due, amount}] — مخصّصة (inv.plan) أو محسوبة من مبلغ القسط والعدد، مع التأجيل */
+// 1.2.12: inv.ext = { ترتيب القسط: أيام } — تمديد قسط بعينه دون بقية الأشهر. بلا تمديد يبقى الجدول كما كان تماماً
 function planOf(inv) {
+  var P = planBase(inv), E = inv.ext, has = false, k; for (k in E || {}) if (+E[k]) has = true;
+  if (!has) return P;
+  var cum = num(inv.down) + num(inv.prevPaid), total = num(inv.total);
+  P = P.map(function (x, i) {
+    var before = cum, d = +E[i] || 0; cum = i === P.length - 1 ? total : Math.min(total, cum + x.amount);
+    return { due: addDays(x.due, d), amount: Math.max(0, cum - before), k: i, was: d > 0 ? x.due : '' };
+  });
+  // إذا تجاوز الموعد الممدّد القسط الذي بعده (الأسبوعي واليومي) يُرتَّب الجدول حسب الموعد
+  return P.sort(function (a, b) { return a.due < b.due ? -1 : a.due > b.due ? 1 : a.k - b.k; });
+}
+function planBase(inv) {
   var shift = +inv.shift || 0;
   if (inv.plan && inv.plan.length) return inv.plan.map(function (x) { return { due: addDays(x.due, shift), amount: num(x.amount) }; });
   var first = addDays(inv.firstDue || inv.date, shift), count = Math.max(1, +inv.count || 1), amount = num(inv.amount), total = num(inv.total), cum = num(inv.down) + num(inv.prevPaid), out = [];
@@ -1559,7 +1572,8 @@ function schedule(inv) {
   P.forEach(function (x, i) {
     var before = cum; cum = i === P.length - 1 ? num(inv.total) : Math.min(num(inv.total), cum + x.amount);
     var part = cum - before, covered = Math.max(0, Math.min(part, st.covered - before));
-    out.push({ n: i + 1, due: x.due, amount: Math.round(part), paid: Math.round(covered), state: covered >= part - 0.5 ? 'paid' : covered > 0 ? 'part' : x.due < t ? 'late' : 'open' });
+    var k = x.k == null ? i : x.k;
+    out.push({ n: k + 1, k: k, was: x.was || '', due: x.due, amount: Math.round(part), paid: Math.round(covered), state: covered >= part - 0.5 ? 'paid' : covered > 0 ? 'part' : x.due < t ? 'late' : 'open' });
   });
   return out;
 }
@@ -1598,6 +1612,19 @@ function custSummaryAll() {
   var m = {}; DB.list('invoices').forEach(function (i) { var c = m[i.customerId] || (m[i.customerId] = { invoices: 0, open: 0, remaining: 0, late: 0, total: 0, paid: 0, maxLate: 0 }), s = invState(i); c.invoices++; if (!s.closed) { c.open++; c.remaining += s.remaining; c.late += s.lateAmt; } c.total += s.total; c.paid += s.covered; if (s.status === 'late') c.maxLate = Math.max(c.maxLate, s.lateDays); });
   CSUM = { key: key, m: m }; return m;
 }
+/* 1.2.12: المتأخرون بعدد الأشخاص: نفس الاسم ونفس الهاتف = شخص واحد (للعرض والتذكير فقط، الحسابات لا تُدمج) */
+function personKey(i) {
+  var c = DB.get('customers', i.customerId) || {}, ph = waPhone(c.phone), nm = String(c.name || '').replace(/\s+/g, ' ').trim();
+  return ph && nm ? 'p|' + ph + '|' + nm : 'c|' + i.customerId;
+}
+// rows: [[القسط، حالته]] ← [{ key, c, rows }] بنفس الترتيب
+function byPerson(rows) {
+  var m = {}, out = [];
+  rows.forEach(function (x) { var k = personKey(x[0]), g = m[k]; if (!g) { g = m[k] = { key: k, c: DB.get('customers', x[0].customerId) || {}, rows: [] }; out.push(g); } g.rows.push(x); });
+  return out;
+}
+// عدد الأقساط المتأخرة داخل فاتورة واحدة
+function lateCount(i) { var t = today(); return schedule(i).filter(function (x) { return x.state !== 'paid' && x.due <= t; }).length || 1; }
 function custSummary(cid) {
   if (DB._batch == null && CSUM !== false) { var hit = custSummaryAll()[cid]; return hit ? Object.assign({}, hit) : { invoices: 0, open: 0, remaining: 0, late: 0, total: 0, paid: 0, maxLate: 0 }; }
   var invs = DB.list('invoices').filter(function (i) { return i.customerId === cid; }), rem = 0, late = 0, total = 0, paid = 0, open = 0, maxLate = 0;
@@ -1870,7 +1897,7 @@ function render(isBack) {
   if (res.ready) res.ready(root);
   cur.rerender = res.rerender;
 }
-var Badges = { due: function () { if (!Session.user) return 0; var n = 0; DB.list('invoices').forEach(function (i) { if (!i.closed) { var s = invState(i); if (s.status === 'late' || s.status === 'due') n++; } }); return n > 99 ? '99+' : n; } };
+var Badges = { due: function () { if (!Session.user) return 0; var n = 0, m = {}; DB.list('invoices').forEach(function (i) { if (!i.closed) { var s = invState(i); if (s.status === 'late' || s.status === 'due') { var k = personKey(i); if (!m[k]) { m[k] = 1; n++; } } } }); return n > 99 ? '99+' : n; } };
 // إعادة الرسم عند وصول بيانات جديدة (بدون فقدان ما يكتبه المستخدم)
 DB.listeners.push(function () {
   if (!Session.user || !$('#view')) return;
@@ -1905,8 +1932,9 @@ window.addEventListener('unhandledrejection', function (ev) { if (ev.reason && e
 
 /* ---------------- الرئيسية ---------------- */
 page('home', function () {
-  var t = today(), invs = DB.list('invoices'), lateN = 0, lateAmt = 0, dueN = 0, dueAmt = 0, soon = [];
-  invs.forEach(function (i) { if (i.closed) return; var s = invState(i); if (s.closed) return; if (s.status === 'late') { lateN++; lateAmt += s.lateAmt; } else if (s.daysLeft === 0 || s.status === 'due') { dueN++; dueAmt += s.nextAmt; } if (s.daysLeft != null && s.daysLeft >= 0 && s.daysLeft <= 7) soon.push([i, s]); });
+  var t = today(), invs = DB.list('invoices'), lateN = 0, lateAmt = 0, dueN = 0, dueAmt = 0, soon = [], lateP = {}, dueP = {};
+  invs.forEach(function (i) { if (i.closed) return; var s = invState(i); if (s.closed) return; if (s.status === 'late') { lateP[personKey(i)] = 1; lateAmt += s.lateAmt; } else if (s.daysLeft === 0 || s.status === 'due') { dueP[personKey(i)] = 1; dueAmt += s.nextAmt; } if (s.daysLeft != null && s.daysLeft >= 0 && s.daysLeft <= 7) soon.push([i, s]); });
+  lateN = Object.keys(lateP).length; dueN = Object.keys(dueP).length;   // 1.2.12: أشخاص لا أقساط
   var paysToday = DB.list('payments').filter(function (p) { return p.date === t; });
   var rec = paysToday.reduce(function (a, p) { return a + num(p.amount); }, 0) + invs.filter(function (i) { return i.date === t; }).reduce(function (a, i) { return a + num(i.down); }, 0);
   var buyToday = DB.list('invoices').filter(function (i) { return i.date === t && !i.opening; }).length;
@@ -1955,7 +1983,8 @@ var MORE = [
   ['الإدارة', [['reports', 'التقارير والطباعة', 'chart', 'g-ind', 'reports'], ['blocked', 'الحسابات المحظورة', 'lock', 'g-red', 'customers'], ['deleted', 'المحذوفات', 'archive', 'g-gry', 'delete'], ['logs', 'سجل النشاط', 'clock', 'g-brn', 'owner'], ['safety', 'سلامة البيانات', 'shield', 'g-grn', 'owner'], ['settings', 'الإعدادات', 'gear', 'g-gry', 'owner'], ['sync', CLOUD_APP ? 'الحساب والنسخ الاحتياطي' : 'النسخ الاحتياطي', CLOUD_APP ? 'sync' : 'archive', 'g-blu', ''], ['about', 'حول البرنامج', 'info', 'g-org', '']]]
 ];
 page('more', function () {
-  var lateN = 0; DB.list('invoices').forEach(function (i) { if (!i.closed && invState(i).status === 'late') lateN++; });
+  var lateP = {}; DB.list('invoices').forEach(function (i) { if (!i.closed && invState(i).status === 'late') lateP[personKey(i)] = 1; });
+  var lateN = Object.keys(lateP).length;
   var h = MORE.map(function (sec) {
     if (!sec[1].some(function (a) { return !a[4] || (a[4] === 'owner' ? isOwner() : can(a[4])); })) return '';   // قسم فارغ للموظف لا يظهر
     return '<div class="sec">' + sec[0] + '</div><div class="card" style="padding:16px 6px"><div class="apps">' + sec[1].filter(function (a) { return !a[4] || (a[4] === 'owner' ? isOwner() : can(a[4])); }).map(function (a) {
@@ -1993,7 +2022,7 @@ page('invoices', function () {
     actions: '<button class="act" onclick="toggleView()">' + (Local.get('simpleView', S().simpleView) ? 'مفصّل' : 'مبسّط') + '</button>',
     ready: function (root) {
       var draw = function () {
-        var q = InvF.q, t = today(), out = [], rem = 0, lateN = 0, custs = {};
+        var q = InvF.q, t = today(), out = [], rem = 0, lateP = {}, custs = {};
         DB.list('invoices').forEach(function (i) {
           var s = invState(i), c = DB.get('customers', i.customerId) || {};
           if (InvF.g && i.groupId !== InvF.g) return;
@@ -2002,11 +2031,11 @@ page('invoices', function () {
           if (f === 'late' && s.status !== 'late') return; if (f === 'due' && !(s.status === 'due' && !s.closed)) return;
           if (f === 'today' && s.nextDue !== t) return; if (f === 'week' && !(s.daysLeft != null && s.daysLeft >= 0 && s.daysLeft <= 7 && !s.closed)) return;
           if (q && (c.name || '').indexOf(q) < 0 && (c.phone || '').indexOf(q) < 0 && invTitle(i).indexOf(q) < 0 && String(i.no) !== q) return;
-          out.push([i, s]); rem += s.remaining; if (s.status === 'late') lateN++; custs[i.customerId] = 1;
+          out.push([i, s]); rem += s.remaining; if (s.status === 'late') lateP[personKey(i)] = 1; custs[i.customerId] = 1;
         });
         out.sort(function (a, b) { var r = { late: 0, due: 1, ok: 2, done: 3 }; return (r[a[1].status] - r[b[1].status]) || ((a[1].nextDue || '9') < (b[1].nextDue || '9') ? -1 : 1); });
         $('#invList').innerHTML = (out.length ? '<div class="cards2">' + out.slice(0, 300).map(function (x) { return invCard(x[0], x[1]); }).join('') + '</div>' + (out.length > 300 ? '<div class="muted" style="text-align:center">يُعرض أول 300 — استخدم البحث</div>' : '') : empty('inst', 'لا توجد أقساط')) +
-          '<div class="sumbar"><span class="pill p-grn">' + IC('money').replace('<svg', '<svg width="14" height="14"') + ' المتبقي ' + hm(rem) + '</span><span class="pill p-red">متأخر ' + lateN + '</span><span class="pill p-blu">العملاء ' + Object.keys(custs).length + '</span><span class="pill p-gry">العدد ' + out.length + '</span></div>';
+          '<div class="sumbar"><span class="pill p-grn">' + IC('money').replace('<svg', '<svg width="14" height="14"') + ' المتبقي ' + hm(rem) + '</span><span class="pill p-red">المتأخرون ' + Object.keys(lateP).length + '</span><span class="pill p-blu">العملاء ' + Object.keys(custs).length + '</span><span class="pill p-gry">العدد ' + out.length + '</span></div>';
       };
       $('#invQ').oninput = function () { InvF.q = this.value.trim(); draw(); };
       onChips(root, 'invF', function (v) { InvF.f = v; draw(); });
@@ -2029,7 +2058,7 @@ page('invoice', function (id) {
   h += '<div class="grid3" style="margin-bottom:6px">' + mini('sendInvMsg', 'واتساب', 'wa', 'g-grn') + mini('printStatement', 'كشف حساب', 'print', 'g-blu') + mini('shareStatement', 'إرسال الكشف', 'export', 'g-ind') + (canClear(i) ? mini('clearanceMenu', 'براءة ذمة', 'shield', 'g-tea') : '') + (can('newInvoice') && !s.closed ? mini('addItemToInv', 'مادة إضافية', 'plus', 'g-org') + mini('postponeInv', 'تمديد الموعد', 'cal', 'g-pur') + mini('editInv', 'تعديل', 'edit', 'g-gry') : '') + (canFixInv(i) ? mini('fixInv', 'تصحيح المبلغ', 'money', 'g-cyn') : '') + (can('delete') ? mini('closeOrDelInv', s.closed ? 'حذف' : 'إغلاق/حذف', 'trash', 'g-red') : '') + '</div>';
   h += '<div class="sec">جدول الأقساط</div><div class="list">' + sch.map(function (x) {
     var p = x.state === 'paid' ? '<span class="pill p-grn">مسدّد</span>' : x.state === 'part' ? '<span class="pill p-ylw">جزئي ' + fmt(x.paid, false) + '</span>' : x.state === 'late' ? '<span class="pill p-red">متأخر</span>' : '<span class="pill p-gry">قادم</span>';
-    return '<div class="li" style="cursor:default"><b style="width:28px;text-align:center;color:var(--ink3)">' + x.n + '</b><div class="grow"><b>' + dshow(x.due) + '</b>' + (x.isDown ? '<span class="sub">المقدمة</span>' : '') + '</div><span class="money">' + fmt(x.amount) + '</span>' + p + '</div>';
+    return '<div class="li" style="cursor:default"><b style="width:28px;text-align:center;color:var(--ink3)">' + x.n + '</b><div class="grow"><b>' + dshow(x.due) + '</b>' + (x.isDown ? '<span class="sub">المقدمة</span>' : '') + (x.was ? '<span class="sub" style="color:#7a3fd0">مُمدّد — كان ' + dshow(x.was) + '</span>' : '') + '</div><span class="money">' + fmt(x.amount) + '</span>' + (x.was && x.state !== 'paid' && !s.closed && can('newInvoice') ? '<button class="pill p-pur" onclick="unPostpone(\'' + i.id + '\',' + x.k + ')">إلغاء التمديد</button>' : '') + p + '</div>';
   }).join('') + '</div>';
   h += earlyPaysHtml(i);   // 1.2.7: المقدمة ودفعات ما قبل البرنامج مع ربح كل دفعة (للعرض فقط)
   h += '<div class="sec">التسديدات (' + s.pays.length + ')</div>' + (s.pays.length ? s.pays.slice().reverse().map(payCard).join('') : '<div class="card muted" style="text-align:center">لا توجد تسديدات بعد</div>');
@@ -2045,7 +2074,7 @@ function editInv(id) {
     { k: 'amount', label: 'مبلغ القسط', val: i.amount, num: true, req: true }, { k: 'count', label: downOff(i) ? 'عدد الأقساط (مع المقدمة)' : 'عدد الأقساط', val: cntShow(i), num: true, req: true },
     { k: 'freq', label: 'نوع القسط', type: 'select', val: i.freq || 'm', opts: Object.keys(FREQ).map(function (k) { return [k, FREQ[k]]; }) },
     { k: 'firstDue', label: downOff(i) ? 'تاريخ القسط الثاني' : 'تاريخ أول قسط', type: 'date', val: i.firstDue }, { k: 'note', label: 'ملاحظات', type: 'textarea', val: i.note }
-  ], function (r) { if (num(r.amount) <= 0) return 'مبلغ القسط غير صحيح'; r.count = Math.max(1, Math.round(num(r.count)) - downOff(i)); if (num(r.amount) !== num(i.amount) && num(r.count) === num(i.count)) r.count = Math.max(1, Math.ceil((num(i.total) - num(i.down) - num(i.prevPaid)) / num(r.amount))); return tx(function () { if (i.plan && (num(r.amount) !== num(i.amount) || num(r.count) !== num(i.count) || r.freq !== i.freq || r.firstDue !== i.firstDue)) delete i.plan; Object.assign(i, r); DB.save('invoices', i); resplit(i.id); log('تعديل قسط ' + custName(i.customerId)); toast('تم الحفظ'); }); }, { ready: function (el) { Contacts.bind($('#ctGuar', el), $('#f_guarantor', el), $('#f_guarantorPhone', el)); } });
+  ], function (r) { if (num(r.amount) <= 0) return 'مبلغ القسط غير صحيح'; r.count = Math.max(1, Math.round(num(r.count)) - downOff(i)); if (num(r.amount) !== num(i.amount) && num(r.count) === num(i.count)) r.count = Math.max(1, Math.ceil((num(i.total) - num(i.down) - num(i.prevPaid)) / num(r.amount))); return tx(function () { if (i.ext && (r.freq !== (i.freq || 'm') || r.firstDue !== (i.firstDue || ''))) delete i.ext; if (i.plan && (num(r.amount) !== num(i.amount) || num(r.count) !== num(i.count) || r.freq !== i.freq || r.firstDue !== i.firstDue)) delete i.plan; Object.assign(i, r); DB.save('invoices', i); resplit(i.id); log('تعديل قسط ' + custName(i.customerId)); toast('تم الحفظ'); }); }, { ready: function (el) { Contacts.bind($('#ctGuar', el), $('#f_guarantor', el), $('#f_guarantorPhone', el)); } });
 }
 /* ===== 1.2.9: تصحيح المبلغ =====
    لخطأ الإدخال فقط (كُتب 650 والصحيح 550). يُعدَّل السعر/الفائدة/المقدمة على القسط نفسه، وتبقى الدفعات المستلمة كما هي بمبالغها وتواريخها.
@@ -2133,12 +2162,62 @@ function fixCust(cid) {
     $$('[data-fx]', el).forEach(function (b) { b.onclick = function () { var id = b.dataset.fx; o.close(); setTimeout(function () { fixInv(id); }, 60); }; });
   });
 }
+/* 1.2.12: التمديد — الافتراضي 10 أيام لهذا الشهر فقط، أو لجميع الأشهر عند الاختيار. لا يغيّر أي مبلغ */
+function postponeCalc(i, k, days, all) {
+  var n = JSON.parse(JSON.stringify(i)), E = Object.assign({}, n.ext || {});
+  if (!all) E[k] = (+E[k] || 0) + days;
+  else {
+    // كل ما لم يُسدَّد يتأجل، والمسدَّد يبقى على تاريخه
+    n.shift = (+n.shift || 0) + days;
+    schedule(i).forEach(function (x) { if (x.state === 'paid') E[x.k] = (+E[x.k] || 0) - days; });
+  }
+  for (var q in E) if (!+E[q]) delete E[q];
+  if (Object.keys(E).length) n.ext = E; else delete n.ext;
+  return n;
+}
 function postponeInv(id) {
-  var i = DB.get('invoices', id), s = invState(i);
-  formSheet('تمديد موعد القسط', [{ type: 'html', html: '<div class="warn">الموعد الحالي للقسط القادم: <b>' + dshow(s.nextDue) + '</b>. التمديد يؤخّر كل الأقساط المتبقية.</div>' }, { k: 'date', label: 'الموعد الجديد', type: 'date', val: s.nextDue ? addDays(s.nextDue, 7) : today(), req: true }, { k: 'why', label: 'السبب (اختياري)', val: '' }], function (r) {
-    var d = diffDays(r.date, s.nextDue || today()); i.shift = (+i.shift || 0) + d; i.shifts = (i.shifts || []).concat([{ date: today(), days: d, why: r.why }]);
-    return tx(function () { DB.save('invoices', i); log('تمديد قسط ' + custName(i.customerId) + ' ' + d + ' يوم'); toast('تم التمديد ' + daysWord(d)); });
-  }, { btn: 'تمديد' });
+  var i = DB.get('invoices', id), t = today(), all = false;
+  var open = schedule(i).filter(function (x) { return x.state !== 'paid'; }), off = downOff(i);
+  if (!open.length) return toast('لا يوجد قسط غير مسدّد لتمديده');
+  var cur = function (el) { var e = $('#f_k', el), k = e ? +e.value : open[0].k; return open.filter(function (x) { return x.k === k; })[0]; };
+  var F = [], lateL = open.filter(function (x) { return x.due <= t; });
+  if (lateL.length > 1) F.push({ k: 'k', label: 'القسط المطلوب تمديده', type: 'select', val: open[0].k, opts: lateL.map(function (x) { return [x.k, 'القسط ' + (x.n + off) + ' — ' + dshow(x.due)]; }) });
+  F.push({ k: 'days', label: 'عدد أيام التمديد', num: true, val: 10, req: true }, { k: 'date', label: 'الموعد الجديد', type: 'date', val: addDays(open[0].due, 10), req: true },
+    { type: 'html', html: '<div class="field"><label>التمديد يشمل</label><div class="seg" id="ppS"><button type="button" data-v="one" class="on">هذا الشهر فقط</button><button type="button" data-v="all">جميع الأشهر</button></div></div><div class="card" id="ppV" style="margin-bottom:10px"></div>' },
+    { k: 'why', label: 'السبب (اختياري)', val: '' });
+  var bad = function (d) { return !d ? 'حدد عدد أيام التمديد' : !all && d < 0 ? 'الموعد الجديد يجب أن يكون بعد الموعد الحالي' : ''; };
+  formSheet('تمديد موعد القسط', F, function (r, o) {
+    var x = open.filter(function (y) { return y.k === (r.k == null ? open[0].k : +r.k); })[0], d = Math.round(diffDays(r.date, x.due)), e = bad(d); if (e) return e;
+    var n = postponeCalc(DB.get('invoices', id), x.k, d, all);
+    n.shifts = (n.shifts || []).concat([{ date: today(), days: d, why: r.why, all: all ? 1 : 0, k: x.k }]);
+    return tx(function () { DB.save('invoices', n); log('تمديد ' + (all ? 'جميع أشهر' : 'قسط واحد من') + ' ' + custName(i.customerId) + ' ' + d + ' يوم'); toast('تم التمديد ' + daysWord(d) + (all ? ' لجميع الأشهر' : ' لهذا الشهر فقط')); });
+  }, {
+    btn: 'حفظ التمديد', stick: true, ready: function (el) {
+      var D = $('#f_days', el), T = $('#f_date', el);
+      var draw = function () {
+        var x = cur(el), d = T.value ? Math.round(diffDays(T.value, x.due)) : 0, B = $('#ppV', el), e = bad(d);
+        if (e) { B.innerHTML = '<div class="sub">' + e + '</div>'; return; }
+        var n = postponeCalc(i, x.k, d, all), m = {}; schedule(n).forEach(function (y) { m[y.k] = y.due; });
+        var L = open.filter(function (y) { return y.k >= x.k; }).sort(function (a, b) { return a.k - b.k; }).slice(0, 3), late = schedule(n).filter(function (y) { return y.state !== 'paid' && y.due < t; }).length;
+        B.innerHTML = '<table class="dt" style="width:100%"><thead><tr><th>القسط</th><th class="n">الموعد الحالي</th><th class="n">بعد التمديد</th></tr></thead><tbody>' + L.map(function (y) { return '<tr><td>' + (y.n + off) + '</td><td class="n">' + dshow(y.due) + '</td><td class="n"><b' + (m[y.k] !== y.due ? ' style="color:var(--org)"' : '') + '>' + dshow(m[y.k]) + '</b></td></tr>'; }).join('') + '</tbody></table>' +
+          (late ? '<div class="warn" style="margin:8px 0 0">بعد هذا التمديد يبقى على الزبون ' + (late === 1 ? 'قسط متأخر واحد' : late + ' من الأقساط المتأخرة') + '</div>' : '');
+      };
+      var byDays = function () { var d = Math.round(num(D.value)); T.value = d ? addDays(cur(el).due, d) : ''; draw(); };
+      D.addEventListener('input', byDays);
+      T.addEventListener('change', function () { D.value = T.value ? diffDays(T.value, cur(el).due) : ''; draw(); });
+      if ($('#f_k', el)) $('#f_k', el).onchange = byDays;
+      $$('#ppS button', el).forEach(function (b) { b.onclick = function () { all = b.dataset.v === 'all'; $$('#ppS button', el).forEach(function (y) { y.classList.toggle('on', y === b); }); draw(); }; });
+      draw();
+    }
+  });
+}
+function unPostpone(id, k) {
+  var i = DB.get('invoices', id); if (!i || !i.ext || !(+i.ext[k] > 0)) return;
+  var x = schedule(i).filter(function (y) { return y.k === k; })[0];
+  confirmBox('إلغاء تمديد هذا القسط وإرجاع موعده من ' + dshow(x.due) + ' إلى ' + dshow(x.was) + '؟', 'إلغاء التمديد').then(function (y) {
+    if (!y) return; var n = JSON.parse(JSON.stringify(DB.get('invoices', id))); delete n.ext[k]; if (!Object.keys(n.ext).length) delete n.ext;
+    tx(function () { DB.save('invoices', n); log('إلغاء تمديد قسط ' + custName(n.customerId)); toast('رجع الموعد إلى ' + dshow(x.was)); });
+  });
 }
 function addItemToInv(id) {
   var i = DB.get('invoices', id);
@@ -2757,11 +2836,35 @@ function sendWA(phone, text) {
   var p = waPhone(phone);
   Native.open('https://wa.me/' + p + (text ? '?text=' + encodeURIComponent(text) : ''));
 }
+// 1.2.12: المتأخر تصله رسالة واحدة تجمع كل أقساطه المتأخرة، من أي مكان ضُغط «تذكير»
 function sendInvMsg(id) {
-  var i = DB.get('invoices', id), s = invState(i), c = DB.get('customers', i.customerId) || {};
+  var i = DB.get('invoices', id), s = invState(i);
+  if (s.status !== 'late') return sendPerson([[i, s]]);
+  var k = personKey(i);
+  sendPerson(DB.list('invoices').map(function (v) { return v.closed ? null : [v, invState(v)]; }).filter(function (x) { return x && x[1].status === 'late' && personKey(x[0]) === k; }));
+}
+function sendPerson(rows) {
+  if (!rows.length) return;
+  var one = rows.filter(function (x) { return Links.url(DB.get('customers', x[0].customerId)); })[0] || rows[0], c = DB.get('customers', one[0].customerId) || {};
   if (!c.phone) return toast('لا يوجد رقم هاتف لهذا العميل');
-  sendWA(c.phone, tplMsg(s.status === 'late' ? S().tplLate : S().tplDue, i));
-  i.lastMsg = today(); DB.save('invoices', i, true);
+  sendWA(c.phone, personMsg(rows, one[0]));
+  rows.forEach(function (x) { x[0].lastMsg = today(); DB.save('invoices', x[0], true); });
+}
+function personMsg(rows, inv) {
+  var sum = function (f) { return rows.reduce(function (a, x) { return a + f(x); }, 0); }, late = rows.some(function (x) { return x[1].status === 'late'; });
+  var n = late ? sum(function (x) { return lateCount(x[0]); }) : rows.length;
+  var old = rows.map(function (x) { return x[1].nextDue || ''; }).filter(Boolean).sort()[0];
+  return tplMsg(!late ? S().tplDue : n > 1 ? S().tplLateMany : S().tplLate, inv, {
+    'المبلغ': fmt(sum(function (x) { return x[1].nextAmt; })), 'التاريخ': dshow(old), 'المتأخر': fmt(sum(function (x) { return x[1].lateAmt; })), 'العدد': n,
+    'الأيام': daysWord(Math.max.apply(null, rows.map(function (x) { return x[1].lateDays; }))), 'المتبقي': fmt(sum(function (x) { return x[1].remaining; })), 'المادة': rows.map(function (x) { return invTitle(x[0]); }).join('، ')
+  });
+}
+// أقساط الشخص عند الضغط على اسمه في القائمة
+function personSheet(g) {
+  if (g.rows.length === 1) return go('invoice', g.rows[0][0].id);
+  sheet(esc(g.c.name || ''), '<div class="list">' + g.rows.map(function (x) { var i = x[0], s = x[1], n = s.status === 'late' ? lateCount(i) : 0; return '<div class="li" data-pi="' + i.id + '"><div class="grow"><b>' + esc(invTitle(i)) + '</b><span class="sub">' + (n ? 'الأقساط المتأخرة ' + n + ' · منذ ' + daysWord(s.lateDays) : dshow(s.nextDue)) + '</span></div><span class="money"' + (n ? ' style="color:var(--red)"' : '') + '>' + hm(n ? s.lateAmt : s.nextAmt) + '</span><span class="chev">‹</span></div>'; }).join('') + '</div>', function (el, o) {
+    $$('[data-pi]', el).forEach(function (b) { b.onclick = function () { var id = b.dataset.pi; o.close(); setTimeout(function () { go('invoice', id); }, 60); }; });
+  });
 }
 
 /* ---------------- المتأخرون والمستحقون + الرسائل ---------------- */
@@ -2784,14 +2887,17 @@ page('due', function (arg) {
         });
         rows.sort(function (a, b) { return DueF.f === 'late' ? b[1].lateDays - a[1].lateDays : a[1].daysLeft - b[1].daysLeft; });
         var tot = rows.reduce(function (a, x) { return a + (DueF.f === 'late' ? x[1].lateAmt : x[1].nextAmt); }, 0);
-        $('#dueList').innerHTML = (rows.length ? '<div class="row" style="margin-bottom:10px"><button class="btn sm lite" id="dSelAll">تحديد الكل</button><button class="btn sm grn grow" id="dSend">' + IC('wa') + ' إرسال للمحددين</button></div><div class="list">' + rows.map(function (x) {
-          var i = x[0], s = x[1], c = DB.get('customers', i.customerId) || {};
-          return '<div class="li"><label class="switch" style="transform:scale(.8);margin:-4px"><input type="checkbox" data-sel="' + i.id + '"' + (DueF.sel[i.id] ? ' checked' : '') + '><span></span></label><div class="grow" onclick="go(\'invoice\',\'' + i.id + '\')"><b>' + esc(c.name || '') + '</b><span class="sub">' + esc(invTitle(i)) + ' · ' + (s.status === 'late' ? 'متأخر ' + daysWord(s.lateDays) : dshow(s.nextDue)) + (i.lastMsg ? ' · ذُكّر ' + dshow(i.lastMsg) : '') + '</span></div><div style="text-align:left"><div class="money" style="color:' + (s.status === 'late' ? 'var(--red)' : 'var(--ink)') + '">' + hm(s.status === 'late' ? s.lateAmt : s.nextAmt) + '</div><button class="pill p-grn" data-wa="' + i.id + '" style="margin-top:3px">' + IC('wa').replace('<svg', '<svg width="13" height="13"') + ' إرسال</button></div></div>';
-        }).join('') + '</div>' : empty('check', 'لا يوجد أحد في هذه القائمة 👌')) + '<div class="sumbar"><span class="pill p-red">العدد ' + rows.length + '</span><span class="pill p-ylw">المجموع ' + hm(tot) + '</span></div>';
-        $$('[data-sel]').forEach(function (cb) { cb.onchange = function () { if (cb.checked) DueF.sel[cb.dataset.sel] = 1; else delete DueF.sel[cb.dataset.sel]; }; });
-        $$('[data-wa]').forEach(function (b) { b.onclick = function () { sendInvMsg(b.dataset.wa); }; });
-        if ($('#dSelAll')) $('#dSelAll').onclick = function () { var all = rows.every(function (x) { return DueF.sel[x[0].id]; }); rows.forEach(function (x) { if (all) delete DueF.sel[x[0].id]; else DueF.sel[x[0].id] = 1; }); draw(); };
-        if ($('#dSend')) $('#dSend').onclick = function () { var ids = rows.map(function (x) { return x[0].id; }).filter(function (id) { return DueF.sel[id]; }); if (!ids.length) return toast('حدد العملاء أولاً'); bulkSend(ids); };
+        var late = DueF.f === 'late', G = byPerson(rows), instN = late ? rows.reduce(function (a, x) { return a + lateCount(x[0]); }, 0) : rows.length;
+        $('#dueList').innerHTML = (G.length ? '<div class="sumbar" style="position:static;margin:0 0 10px"><span class="pill p-red">الزبائن ' + G.length + '</span><span class="pill p-blu">الأقساط ' + instN + '</span><span class="pill p-ylw">المجموع ' + hm(tot) + '</span></div><div class="row" style="margin-bottom:10px"><button class="btn sm lite" id="dSelAll">تحديد الكل</button><button class="btn sm grn grow" id="dSend">' + IC('wa') + ' إرسال للمحددين</button></div><div class="list">' + G.map(function (g, gi) {
+          var sum = 0, days = 0, n = 0, msg = '', isLate = false, due = '';
+          g.rows.forEach(function (x) { var s = x[1], l = s.status === 'late'; isLate = isLate || l; sum += l ? s.lateAmt : s.nextAmt; days = Math.max(days, s.lateDays); n += l ? lateCount(x[0]) : 1; if ((x[0].lastMsg || '') > msg) msg = x[0].lastMsg; if (!due || s.nextDue < due) due = s.nextDue; });
+          return '<div class="li"><label class="switch" style="transform:scale(.8);margin:-4px"><input type="checkbox" data-sel="' + gi + '"' + (DueF.sel[g.key] ? ' checked' : '') + '><span></span></label><div class="grow" data-open="' + gi + '"><b>' + esc(g.c.name || '') + '</b><span class="sub">' + esc(g.rows.length === 1 ? invTitle(g.rows[0][0]) : 'المواد ' + g.rows.length) + (n > 1 ? ' · ' + (isLate ? 'الأقساط المتأخرة ' : 'الأقساط ') + n : '') + ' · ' + (isLate ? 'متأخر ' + daysWord(days) : dshow(due)) + (msg ? ' · ذُكّر ' + dshow(msg) : '') + '</span></div><div style="text-align:left"><div class="money" style="color:' + (isLate ? 'var(--red)' : 'var(--ink)') + '">' + hm(sum) + '</div><button class="pill p-grn" data-wa="' + gi + '" style="margin-top:3px">' + IC('wa').replace('<svg', '<svg width="13" height="13"') + ' إرسال</button></div></div>';
+        }).join('') + '</div>' : empty('check', 'لا يوجد أحد في هذه القائمة 👌'));
+        $$('[data-sel]').forEach(function (cb) { cb.onchange = function () { var k = G[cb.dataset.sel].key; if (cb.checked) DueF.sel[k] = 1; else delete DueF.sel[k]; }; });
+        $$('[data-open]').forEach(function (b) { b.onclick = function () { personSheet(G[b.dataset.open]); }; });
+        $$('[data-wa]').forEach(function (b) { b.onclick = function () { sendPerson(G[b.dataset.wa].rows); }; });
+        if ($('#dSelAll')) $('#dSelAll').onclick = function () { var all = G.every(function (g) { return DueF.sel[g.key]; }); G.forEach(function (g) { if (all) delete DueF.sel[g.key]; else DueF.sel[g.key] = 1; }); draw(); };
+        if ($('#dSend')) $('#dSend').onclick = function () { var L = G.filter(function (g) { return DueF.sel[g.key]; }); if (!L.length) return toast('حدد العملاء أولاً'); bulkSend(L); };
       };
       onChips(root, 'dueF', function (v) { DueF.f = v; DueF.sel = {}; draw(); });
       draw();
@@ -2799,14 +2905,14 @@ page('due', function (arg) {
   };
 });
 // إرسال جماعي: واتساب لا يسمح بالإرسال التلقائي، فنفتح المحادثات واحدة بعد أخرى
-function bulkSend(ids) {
+function bulkSend(L) {
   var k = 0;
   sheet('إرسال الرسائل', '<div class="sub" style="text-align:center;margin-bottom:10px">اضغط «التالي» بعد الإرسال للانتقال للعميل التالي</div><div class="card" id="bsCur" style="text-align:center"></div><div class="btns"><button class="btn lite" id="bsSkip">تخطي</button><button class="btn grn" id="bsGo">' + IC('wa') + ' إرسال</button></div>', function (el, o) {
     var show = function () {
-      if (k >= ids.length) { o.close(); DueF.sel = {}; toast('انتهى الإرسال'); render(); return; }
-      var i = DB.get('invoices', ids[k]); $('#bsCur', el).innerHTML = '<div class="sub">' + (k + 1) + ' من ' + ids.length + '</div><div class="name">' + esc(custName(i.customerId)) + '</div>';
+      if (k >= L.length) { o.close(); DueF.sel = {}; toast('انتهى الإرسال'); render(); return; }
+      $('#bsCur', el).innerHTML = '<div class="sub">' + (k + 1) + ' من ' + L.length + '</div><div class="name">' + esc(L[k].c.name || '') + '</div>';
     };
-    $('#bsGo', el).onclick = function () { sendInvMsg(ids[k]); k++; setTimeout(show, 600); };
+    $('#bsGo', el).onclick = function () { sendPerson(L[k].rows); k++; setTimeout(show, 600); };
     $('#bsSkip', el).onclick = function () { k++; show(); };
     show();
   });
@@ -3336,7 +3442,7 @@ page('settings', function () {
     '<div class="sec">معلومات المحل (تظهر في الوصولات)</div><div class="card">' + fld('shopName', 'اسم المحل', s.shopName) + fld('shopPhone', 'هاتف المحل', s.shopPhone) + fld('shopAddress', 'العنوان', s.shopAddress) + fld('receiptNote', 'عبارة أسفل الوصل', s.receiptNote) + '<div class="field" style="margin:0"><label>شعار المحل (يظهر أعلى الوصل والتقارير)</label><div id="lgBox"></div></div></div>' +
     '<div class="sec">الإعدادات العامة</div><div class="list">' + R.map(function (r) { return '<div class="li" style="cursor:default"><div class="grow"><b>' + r[1] + '</b>' + (r[2] ? '<span class="sub">' + r[2] + '</span>' : '') + '</div><label class="switch"><input type="checkbox" data-rule="' + r[0] + '"' + (s.rules[r[0]] ? ' checked' : '') + '><span></span></label></div>'; }).join('') + '</div>' +
     '<div class="card"><div class="inrow">' + fld('graceDays', 'أيام السماح قبل اعتبار القسط متأخراً', s.graceDays, 1) + fld('stagnantDays', 'مدة الدين الراكد (يوم)', s.stagnantDays, 1) + '</div></div>' +
-    '<div class="sec">نصوص رسائل واتساب</div><div class="card"><div class="sub" style="margin-bottom:8px">المتغيرات: {الاسم} {المبلغ} {التاريخ} {المتأخر} {الأيام} {المتبقي} {المادة} {الرابط} {المحل}</div>' + fld('tplDue', 'رسالة التذكير بالقسط', s.tplDue, 0, 1) + fld('tplLate', 'رسالة المتأخرين', s.tplLate, 0, 1) + fld('tplPaid', 'رسالة تأكيد الدفع', s.tplPaid, 0, 1) + fld('tplDebt', 'رسالة رصيد الدين', s.tplDebt, 0, 1) + '</div>' +
+    '<div class="sec">نصوص رسائل واتساب</div><div class="card"><div class="sub" style="margin-bottom:8px">المتغيرات: {الاسم} {المبلغ} {التاريخ} {المتأخر} {الأيام} {المتبقي} {المادة} {العدد} {الرابط} {المحل}</div>' + fld('tplDue', 'رسالة التذكير بالقسط', s.tplDue, 0, 1) + fld('tplLate', 'رسالة المتأخر بقسط واحد', s.tplLate, 0, 1) + fld('tplLateMany', 'رسالة المتأخر بأكثر من قسط (رسالة واحدة لكل زبون)', s.tplLateMany, 0, 1) + fld('tplPaid', 'رسالة تأكيد الدفع', s.tplPaid, 0, 1) + fld('tplDebt', 'رسالة رصيد الدين', s.tplDebt, 0, 1) + '</div>' +
     '<button class="btn" id="setSave" style="margin-bottom:16px">' + IC('check') + ' حفظ الإعدادات</button>' +
     '<div class="sec">إعدادات الطباعة (لهذا الجهاز)</div><div class="card"><div class="field"><label>نوع الطابعة</label><select class="inp" id="prType">' + (PLATFORM === 'desktop' ? '<option value="none">نافذة الطباعة (اختيار الطابعة كل مرة)</option><option value="win">طابعة محددة — طباعة مباشرة</option>' : '<option value="none">بدون طابعة (مشاركة صورة)</option><option value="bt">بلوتوث (حرارية)</option><option value="sunmi">مدمجة (سونمي)</option><option value="net">واي فاي / شبكة (منفذ 9100)</option><option value="system">طباعة أندرويد / ويندوز</option>') + '</select></div>' +
     '<div class="field" id="prBtF"><label>الطابعة</label><div class="row"><select class="inp" id="prAddr" style="flex:1"><option value="' + esc(pr.addr) + '">' + esc(pr.name || pr.addr || 'اختر…') + '</option></select><button class="btn sm lite" id="prScan">' + IC('bt') + '</button></div></div>' +
@@ -3737,7 +3843,7 @@ page('safety', function () {
 });
 
 /* سجل النشاط مع تفاصيل التعديلات (قبل/بعد) */
-var FLD = { perms: 'الصلاحيات', tpl: 'القالب', pv: 'نظام الصلاحيات',  amount: 'المبلغ', total: 'المبلغ الكلي', price: 'السعر', rate: 'النسبة', down: 'المقدمة', count: 'عدد الأقساط', freq: 'نوع القسط', date: 'التاريخ', firstDue: 'أول قسط', name: 'الاسم', phone: 'الهاتف', address: 'العنوان', guarantor: 'الكفيل', guarantorPhone: 'هاتف الكفيل', note: 'ملاحظات', discount: 'الخصم', closed: 'مغلق', shift: 'التأجيل (أيام)', prevPaid: 'المسدّد قبل البرنامج', fixes: 'تصحيح المبلغ', plan: 'جدول مخصّص', items: 'المواد', blocked: 'محظور', disabled: 'موقوف', perms: 'الصلاحيات', profit: 'الربح', capital: 'رأس المال', category: 'الفئة', qty: 'الكمية', cost: 'الكلفة', sell: 'سعر البيع', buy: 'سعر الشراء', groupId: 'المجموعة', customerId: 'العميل', hash: 'كلمة المرور', user: 'اسم المستخدم', currency: 'العملة', kind: 'النوع' };
+var FLD = { perms: 'الصلاحيات', tpl: 'القالب', pv: 'نظام الصلاحيات',  amount: 'المبلغ', total: 'المبلغ الكلي', price: 'السعر', rate: 'النسبة', down: 'المقدمة', count: 'عدد الأقساط', freq: 'نوع القسط', date: 'التاريخ', firstDue: 'أول قسط', name: 'الاسم', phone: 'الهاتف', address: 'العنوان', guarantor: 'الكفيل', guarantorPhone: 'هاتف الكفيل', note: 'ملاحظات', discount: 'الخصم', closed: 'مغلق', shift: 'التأجيل (أيام)', ext: 'تمديد قسط واحد', shifts: 'سجل التمديد', prevPaid: 'المسدّد قبل البرنامج', fixes: 'تصحيح المبلغ', plan: 'جدول مخصّص', items: 'المواد', blocked: 'محظور', disabled: 'موقوف', perms: 'الصلاحيات', profit: 'الربح', capital: 'رأس المال', category: 'الفئة', qty: 'الكمية', cost: 'الكلفة', sell: 'سعر البيع', buy: 'سعر الشراء', groupId: 'المجموعة', customerId: 'العميل', hash: 'كلمة المرور', user: 'اسم المستخدم', currency: 'العملة', kind: 'النوع' };
 function auditVal(k, v) { if (v == null || v === '') return '—'; if (k === 'hash') return '••••'; if (k === 'tpl') return (PERM_TPL[v] || {}).name || 'مخصّص'; if (k === 'customerId') return custName(v); if (k === 'groupId') return grpName(v); if (typeof v === 'boolean') return v ? 'نعم' : 'لا'; if (k === 'fixes') return v.length + ''; if (k === 'plan') return v ? 'نعم' : '—'; if (typeof v === 'object') return Array.isArray(v) ? v.map(function (x) { return x && x.name || ''; }).join(' + ') || '…' : '…'; if (typeof v === 'number') return fmt(v, false); return String(v); }
 page('logs', function (flt) {
   if (!isOwner()) return noPerm();
