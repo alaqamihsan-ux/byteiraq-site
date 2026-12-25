@@ -116,6 +116,8 @@ h1,h2,h3,p{margin:0}
 .cartrow{display:flex;gap:10px;margin:0 16px 10px}.cartrow .rd{width:auto;flex:none;font-size:15px;padding:0 14px}.cartrow .cartbar{margin:0;flex:1;min-width:0;font-size:17px;padding:0 14px}
 .resume{background:#fff;border:2px solid #FF7A1A;border-radius:18px;padding:12px 14px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px;line-height:24px}
 .tw{align-content:start}.boxb{min-height:44px;border-radius:13px;background:#FFE4D1;color:#7A2F00;font-weight:800;font-size:13px;padding:4px 10px;margin-top:6px;width:100%}.boxb.in{margin:0;font-size:14px}.boxb.dk{background:#4B4D55;color:#fff;margin:0;font-size:14px}.sinfo .q{color:#fff;background:#17181B;border-radius:10px;width:52px}
+
+.syn{display:inline-flex;align-items:center;font:600 13px/20px Cairo;color:#D3D4D9;background:none;border:0;padding:0;min-height:22px}.d{width:9px;height:9px;border-radius:50%;margin-inline-end:7px;display:inline-block}.d.g{background:#3CCB7F}.d.y{background:#FFB020}.d.r{background:#FF6B6B}
 </style></head><body>
 <div id="app"><div id="main" style="display:contents"><main id="view"></main><nav class="nav" id="nav" aria-label="الأقسام"></nav></div><div class="lock splash"></div></div><div id="print"></div>
 <script>window.SILENT="data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAnbbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAH0AAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAA4h0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAH0AAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAEAAAABAAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAB9AAAAAAAABAAAAAAMAbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAAAoAAABQABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAACq21pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAmtzdGJsAAAAt3N0c2QAAAAAAAAAAQAAAKdhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAEAAQABIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAALWF2Y0MBQsAK/+EAFmdCwAraEJsBEAAAAwAQAAADAKDxImoBAARozjyAAAAAEHBhc3AAAAABAAAAAQAAABRidHJ0AAAAAAAABCIAAAQiAAAAGHN0dHMAAAAAAAAAAQAAACgAAAgAAAAAFHN0c3MAAAAAAAAAAQAAAAEAAAAcc3RzYwAAAAAAAAABAAAAAQAAAAEAAAABAAAAtHN0c3oAAAAAAAAAAAAAACgAAAKcAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAAsHN0Y28AAAAAAAAAKAAACiAAAAzEAAAM1gAADOQAAAz2AAANBAAADRYAAA0kAAANNgAADUgAAA1WAAANaAAADXYAAA2IAAANlgAADagAAA22AAANyAAADdoAAA3oAAAN+gAADggAAA4aAAAOKAAADjoAAA5MAAAOWgAADmwAAA56AAAOjAAADpoAAA6sAAAOugAADswAAA7eAAAO7AAADv4AAA8MAAAPHgAADywAAAV9dHJhawAAAFx0a2hkAAAAAwAAAAAAAAAAAAAAAgAAAAAAAB9AAAAAAAAAAAAAAAABAQAAAAABAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAJGVkdHMAAAAcZWxzdAAAAAAAAAABAAAfQAAABAAAAQAAAAAE9W1kaWEAAAAgbWRoZAAAAAAAAAAAAAAAAAAAH0AAAP4AVcQAAAAAAC1oZGxyAAAAAAAAAABzb3VuAAAAAAAAAAAAAAAAU291bmRIYW5kbGVyAAAABKBtaW5mAAAAEHNtaGQAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAABGRzdGJsAAAAfnN0c2QAAAAAAAAAAQAAAG5tcDRhAAAAAAAAAAEAAAAAAAAAAAABABAAAAAAH0AAAAAAADZlc2RzAAAAAAOAgIAlAAIABICAgBdAFQAAAAAAH0AAAAEMBYCAgAUViFblAAaAgIABAgAAABRidHJ0AAAAAAAAH0AAAAEMAAAAIHN0dHMAAAAAAAAAAgAAAD8AAAQAAAAAAQAAAgAAAAHAc3RzYwAAAAAAAAAkAAAAAQAAAAEAAAABAAAAAgAAAAIAAAABAAAABAAAAAEAAAABAAAABQAAAAIAAAABAAAABgAAAAEAAAABAAAABwAAAAIAAAABAAAACAAAAAEAAAABAAAACQAAAAIAAAABAAAACwAAAAEAAAABAAAADAAAAAIAAAABAAAADQAAAAEAAAABAAAADgAAAAIAAAABAAAADwAAAAEAAAABAAAAEAAAAAIAAAABAAAAEQAAAAEAAAABAAAAEgAAAAIAAAABAAAAFAAAAAEAAAABAAAAFQAAAAIAAAABAAAAFgAAAAEAAAABAAAAFwAAAAIAAAABAAAAGAAAAAEAAAABAAAAGQAAAAIAAAABAAAAGwAAAAEAAAABAAAAHAAAAAIAAAABAAAAHQAAAAEAAAABAAAAHgAAAAIAAAABAAAAHwAAAAEAAAABAAAAIAAAAAIAAAABAAAAIQAAAAEAAAABAAAAIgAAAAIAAAABAAAAJAAAAAEAAAABAAAAJQAAAAIAAAABAAAAJgAAAAEAAAABAAAAJwAAAAIAAAABAAAAKAAAAAEAAAABAAAAKQAAAAIAAAABAAABFHN0c3oAAAAAAAAAAAAAAEAAAAAVAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAAtHN0Y28AAAAAAAAAKQAACgsAAAy8AAAMzgAADOAAAAzuAAANAAAADQ4AAA0gAAANLgAADUAAAA1SAAANYAAADXIAAA2AAAANkgAADaAAAA2yAAANwAAADdIAAA3kAAAN8gAADgQAAA4SAAAOJAAADjIAAA5EAAAOVgAADmQAAA52AAAOhAAADpYAAA6kAAAOtgAADsQAAA7WAAAO6AAADvYAAA8IAAAPFgAADygAAA82AAAAGnNncGQBAAAAcm9sbAAAAAIAAAAB//8AAAAcc2JncAAAAAByb2xsAAAAAQAAAEAAAAABAAAAYnVkdGEAAABabWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAbWRpcmFwcGwAAAAAAAAAAAAAAAAtaWxzdAAAACWpdG9vAAAAHWRhdGEAAAABAAAAAExhdmY2MC4xNi4xMDEAAAAIZnJlZQAABTttZGF03gIATGF2YzYwLjMxLjEwMgACMEAOAAACegYF//923EXpvebZSLeWLNgg2SPu73gyNjQgLSBjb3JlIDE2NCByMzEwOCAzMWUxOWY5IC0gSC4yNjQvTVBFRy00IEFWQyBjb2RlYyAtIENvcHlsZWZ0IDIwMDMtMjAyMyAtIGh0dHA6Ly93d3cudmlkZW9sYW4ub3JnL3gyNjQuaHRtbCAtIG9wdGlvbnM6IGNhYmFjPTAgcmVmPTEgZGVibG9jaz0xOjA6MCBhbmFseXNlPTB4MToweDEgbWU9aGV4IHN1Ym1lPTIgcHN5PTEgcHN5X3JkPTEuMDA6MC4wMCBtaXhlZF9yZWY9MCBtZV9yYW5nZT0xNiBjaHJvbWFfbWU9MSB0cmVsbGlzPTAgOHg4ZGN0PTAgY3FtPTAgZGVhZHpvbmU9MjEsMTEgZmFzdF9wc2tpcD0xIGNocm9tYV9xcF9vZmZzZXQ9MCB0aHJlYWRzPTIgbG9va2FoZWFkX3RocmVhZHM9MSBzbGljZWRfdGhyZWFkcz0wIG5yPTAgZGVjaW1hdGU9MSBpbnRlcmxhY2VkPTAgYmx1cmF5X2NvbXBhdD0wIHN0aXRjaGFibGU9MSBjb25zdHJhaW5lZF9pbnRyYT0wIGJmcmFtZXM9MCB3ZWlnaHRwPTAga2V5aW50PTI1MCBrZXlpbnRfbWluPTUgc2NlbmVjdXQ9NDAgaW50cmFfcmVmcmVzaD0wIHJjX2xvb2thaGVhZD0xMCByYz1jcmYgbWJ0cmVlPTEgY3JmPTIzLjAgcWNvbXA9MC42MCBxcG1pbj0wIHFwbWF4PTY5IHFwc3RlcD00IGlwX3JhdGlvPTEuNDAgYXE9MToxLjAwAIAAAAAaZYiEBT///w9FAAEqvycnJ1111111111114ABGCAHARggBwAAAAZBmiAU8IwBGCAHARggBwAAAAZBmkAU8IwBGCAHAAAABkGaYBTwjAEYIAcBGCAHAAAABkGagBTwjAEYIAcAAAAGQZqgFPCMARggBwEYIAcAAAAGQZrAFPCMARggBwAAAAZBmuAU8IwBGCAHARggBwAAAAZBmwAU8IwBGCAHARggBwAAAAZBmyAU8IwBGCAHAAAABkGbQBTwjAEYIAcBGCAHAAAABkGbYBTwjAEYIAcAAAAGQZuAFPCMARggBwEYIAcAAAAGQZugFPCMARggBwAAAAZBm8AU8IwBGCAHARggBwAAAAZBm+AU8IwBGCAHAAAABkGaABTwjAEYIAcBGCAHAAAABkGaIBTwjAEYIAcBGCAHAAAABkGaQBTwjAEYIAcAAAAGQZpgFPCMARggBwEYIAcAAAAGQZqAFPCMARggBwAAAAZBmqAU8IwBGCAHARggBwAAAAZBmsAU8IwBGCAHAAAABkGa4BTwjAEYIAcBGCAHAAAABkGbABTwjAEYIAcBGCAHAAAABkGbIBTwjAEYIAcAAAAGQZtAFPCMARggBwEYIAcAAAAGQZtgFPCMARggBwAAAAZBm4AU8IwBGCAHARggBwAAAAZBm6AU8IwBGCAHAAAABkGbwBTwjAEYIAcBGCAHAAAABkGb4BTwjAEYIAcAAAAGQZoAFPCMARggBwEYIAcAAAAGQZogFPCMARggBwEYIAcAAAAGQZpAFPCMARggBwAAAAZBmmAU8IwBGCAHARggBwAAAAZBmoAU8IwBGCAHAAAABkGaoBTwjAEYIAcBGCAHAAAABkGawBPwjAEYIAcAAAAGQZrgEvCMARggBwEYIAc="</script>
@@ -123,12 +125,17 @@ h1,h2,h3,p{margin:0}
 <script>!function(i){"use strict";var v=function(r){var t,n=new Float64Array(16);if(r)for(t=0;t<r.length;t++)n[t]=r[t];return n},h=function(){throw new Error("no PRNG")},o=new Uint8Array(16),n=new Uint8Array(32);n[0]=9;var s=v(),u=v([1]),p=v([56129,1]),c=v([30883,4953,19914,30187,55467,16705,2637,112,59544,30585,16505,36039,65139,11119,27886,20995]),y=v([61785,9906,39828,60374,45398,33411,5274,224,53552,61171,33010,6542,64743,22239,55772,9222]),e=v([54554,36645,11616,51542,42930,38181,51040,26924,56412,64982,57905,49316,21502,52590,14035,8553]),a=v([26200,26214,26214,26214,26214,26214,26214,26214,26214,26214,26214,26214,26214,26214,26214,26214]),l=v([41136,18958,6951,50414,58488,44335,6150,12099,55207,15867,153,11085,57099,20417,9344,11139]);function f(r,t,n,e){r[t]=n>>24&255,r[t+1]=n>>16&255,r[t+2]=n>>8&255,r[t+3]=255&n,r[t+4]=e>>24&255,r[t+5]=e>>16&255,r[t+6]=e>>8&255,r[t+7]=255&e}function w(r,t,n,e,o){var i,h=0;for(i=0;i<o;i++)h|=r[t+i]^n[e+i];return(1&h-1>>>8)-1}function b(r,t,n,e){return w(r,t,n,e,16)}function g(r,t,n,e){return w(r,t,n,e,32)}function A(r,t,n,e){!function(r,t,n,e){for(var o,i=255&e[0]|(255&e[1])<<8|(255&e[2])<<16|(255&e[3])<<24,h=255&n[0]|(255&n[1])<<8|(255&n[2])<<16|(255&n[3])<<24,a=255&n[4]|(255&n[5])<<8|(255&n[6])<<16|(255&n[7])<<24,f=255&n[8]|(255&n[9])<<8|(255&n[10])<<16|(255&n[11])<<24,s=255&n[12]|(255&n[13])<<8|(255&n[14])<<16|(255&n[15])<<24,u=255&e[4]|(255&e[5])<<8|(255&e[6])<<16|(255&e[7])<<24,c=255&t[0]|(255&t[1])<<8|(255&t[2])<<16|(255&t[3])<<24,y=255&t[4]|(255&t[5])<<8|(255&t[6])<<16|(255&t[7])<<24,l=255&t[8]|(255&t[9])<<8|(255&t[10])<<16|(255&t[11])<<24,w=255&t[12]|(255&t[13])<<8|(255&t[14])<<16|(255&t[15])<<24,v=255&e[8]|(255&e[9])<<8|(255&e[10])<<16|(255&e[11])<<24,p=255&n[16]|(255&n[17])<<8|(255&n[18])<<16|(255&n[19])<<24,b=255&n[20]|(255&n[21])<<8|(255&n[22])<<16|(255&n[23])<<24,g=255&n[24]|(255&n[25])<<8|(255&n[26])<<16|(255&n[27])<<24,A=255&n[28]|(255&n[29])<<8|(255&n[30])<<16|(255&n[31])<<24,_=255&e[12]|(255&e[13])<<8|(255&e[14])<<16|(255&e[15])<<24,U=i,d=h,E=a,x=f,M=s,m=u,B=c,S=y,k=l,K=w,Y=v,L=p,T=b,z=g,R=A,P=_,N=0;N<20;N+=2)U^=(o=(T^=(o=(k^=(o=(M^=(o=U+T|0)<<7|o>>>25)+U|0)<<9|o>>>23)+M|0)<<13|o>>>19)+k|0)<<18|o>>>14,m^=(o=(d^=(o=(z^=(o=(K^=(o=m+d|0)<<7|o>>>25)+m|0)<<9|o>>>23)+K|0)<<13|o>>>19)+z|0)<<18|o>>>14,Y^=(o=(B^=(o=(E^=(o=(R^=(o=Y+B|0)<<7|o>>>25)+Y|0)<<9|o>>>23)+R|0)<<13|o>>>19)+E|0)<<18|o>>>14,P^=(o=(L^=(o=(S^=(o=(x^=(o=P+L|0)<<7|o>>>25)+P|0)<<9|o>>>23)+x|0)<<13|o>>>19)+S|0)<<18|o>>>14,U^=(o=(x^=(o=(E^=(o=(d^=(o=U+x|0)<<7|o>>>25)+U|0)<<9|o>>>23)+d|0)<<13|o>>>19)+E|0)<<18|o>>>14,m^=(o=(M^=(o=(S^=(o=(B^=(o=m+M|0)<<7|o>>>25)+m|0)<<9|o>>>23)+B|0)<<13|o>>>19)+S|0)<<18|o>>>14,Y^=(o=(K^=(o=(k^=(o=(L^=(o=Y+K|0)<<7|o>>>25)+Y|0)<<9|o>>>23)+L|0)<<13|o>>>19)+k|0)<<18|o>>>14,P^=(o=(R^=(o=(z^=(o=(T^=(o=P+R|0)<<7|o>>>25)+P|0)<<9|o>>>23)+T|0)<<13|o>>>19)+z|0)<<18|o>>>14;U=U+i|0,d=d+h|0,E=E+a|0,x=x+f|0,M=M+s|0,m=m+u|0,B=B+c|0,S=S+y|0,k=k+l|0,K=K+w|0,Y=Y+v|0,L=L+p|0,T=T+b|0,z=z+g|0,R=R+A|0,P=P+_|0,r[0]=U>>>0&255,r[1]=U>>>8&255,r[2]=U>>>16&255,r[3]=U>>>24&255,r[4]=d>>>0&255,r[5]=d>>>8&255,r[6]=d>>>16&255,r[7]=d>>>24&255,r[8]=E>>>0&255,r[9]=E>>>8&255,r[10]=E>>>16&255,r[11]=E>>>24&255,r[12]=x>>>0&255,r[13]=x>>>8&255,r[14]=x>>>16&255,r[15]=x>>>24&255,r[16]=M>>>0&255,r[17]=M>>>8&255,r[18]=M>>>16&255,r[19]=M>>>24&255,r[20]=m>>>0&255,r[21]=m>>>8&255,r[22]=m>>>16&255,r[23]=m>>>24&255,r[24]=B>>>0&255,r[25]=B>>>8&255,r[26]=B>>>16&255,r[27]=B>>>24&255,r[28]=S>>>0&255,r[29]=S>>>8&255,r[30]=S>>>16&255,r[31]=S>>>24&255,r[32]=k>>>0&255,r[33]=k>>>8&255,r[34]=k>>>16&255,r[35]=k>>>24&255,r[36]=K>>>0&255,r[37]=K>>>8&255,r[38]=K>>>16&255,r[39]=K>>>24&255,r[40]=Y>>>0&255,r[41]=Y>>>8&255,r[42]=Y>>>16&255,r[43]=Y>>>24&255,r[44]=L>>>0&255,r[45]=L>>>8&255,r[46]=L>>>16&255,r[47]=L>>>24&255,r[48]=T>>>0&255,r[49]=T>>>8&255,r[50]=T>>>16&255,r[51]=T>>>24&255,r[52]=z>>>0&255,r[53]=z>>>8&255,r[54]=z>>>16&255,r[55]=z>>>24&255,r[56]=R>>>0&255,r[57]=R>>>8&255,r[58]=R>>>16&255,r[59]=R>>>24&255,r[60]=P>>>0&255,r[61]=P>>>8&255,r[62]=P>>>16&255,r[63]=P>>>24&255}(r,t,n,e)}function _(r,t,n,e){!function(r,t,n,e){for(var o,i=255&e[0]|(255&e[1])<<8|(255&e[2])<<16|(255&e[3])<<24,h=255&n[0]|(255&n[1])<<8|(255&n[2])<<16|(255&n[3])<<24,a=255&n[4]|(255&n[5])<<8|(255&n[6])<<16|(255&n[7])<<24,f=255&n[8]|(255&n[9])<<8|(255&n[10])<<16|(255&n[11])<<24,s=255&n[12]|(255&n[13])<<8|(255&n[14])<<16|(255&n[15])<<24,u=255&e[4]|(255&e[5])<<8|(255&e[6])<<16|(255&e[7])<<24,c=255&t[0]|(255&t[1])<<8|(255&t[2])<<16|(255&t[3])<<24,y=255&t[4]|(255&t[5])<<8|(255&t[6])<<16|(255&t[7])<<24,l=255&t[8]|(255&t[9])<<8|(255&t[10])<<16|(255&t[11])<<24,w=255&t[12]|(255&t[13])<<8|(255&t[14])<<16|(255&t[15])<<24,v=255&e[8]|(255&e[9])<<8|(255&e[10])<<16|(255&e[11])<<24,p=255&n[16]|(255&n[17])<<8|(255&n[18])<<16|(255&n[19])<<24,b=255&n[20]|(255&n[21])<<8|(255&n[22])<<16|(255&n[23])<<24,g=255&n[24]|(255&n[25])<<8|(255&n[26])<<16|(255&n[27])<<24,A=255&n[28]|(255&n[29])<<8|(255&n[30])<<16|(255&n[31])<<24,_=255&e[12]|(255&e[13])<<8|(255&e[14])<<16|(255&e[15])<<24,U=0;U<20;U+=2)i^=(o=(b^=(o=(l^=(o=(s^=(o=i+b|0)<<7|o>>>25)+i|0)<<9|o>>>23)+s|0)<<13|o>>>19)+l|0)<<18|o>>>14,u^=(o=(h^=(o=(g^=(o=(w^=(o=u+h|0)<<7|o>>>25)+u|0)<<9|o>>>23)+w|0)<<13|o>>>19)+g|0)<<18|o>>>14,v^=(o=(c^=(o=(a^=(o=(A^=(o=v+c|0)<<7|o>>>25)+v|0)<<9|o>>>23)+A|0)<<13|o>>>19)+a|0)<<18|o>>>14,_^=(o=(p^=(o=(y^=(o=(f^=(o=_+p|0)<<7|o>>>25)+_|0)<<9|o>>>23)+f|0)<<13|o>>>19)+y|0)<<18|o>>>14,i^=(o=(f^=(o=(a^=(o=(h^=(o=i+f|0)<<7|o>>>25)+i|0)<<9|o>>>23)+h|0)<<13|o>>>19)+a|0)<<18|o>>>14,u^=(o=(s^=(o=(y^=(o=(c^=(o=u+s|0)<<7|o>>>25)+u|0)<<9|o>>>23)+c|0)<<13|o>>>19)+y|0)<<18|o>>>14,v^=(o=(w^=(o=(l^=(o=(p^=(o=v+w|0)<<7|o>>>25)+v|0)<<9|o>>>23)+p|0)<<13|o>>>19)+l|0)<<18|o>>>14,_^=(o=(A^=(o=(g^=(o=(b^=(o=_+A|0)<<7|o>>>25)+_|0)<<9|o>>>23)+b|0)<<13|o>>>19)+g|0)<<18|o>>>14;r[0]=i>>>0&255,r[1]=i>>>8&255,r[2]=i>>>16&255,r[3]=i>>>24&255,r[4]=u>>>0&255,r[5]=u>>>8&255,r[6]=u>>>16&255,r[7]=u>>>24&255,r[8]=v>>>0&255,r[9]=v>>>8&255,r[10]=v>>>16&255,r[11]=v>>>24&255,r[12]=_>>>0&255,r[13]=_>>>8&255,r[14]=_>>>16&255,r[15]=_>>>24&255,r[16]=c>>>0&255,r[17]=c>>>8&255,r[18]=c>>>16&255,r[19]=c>>>24&255,r[20]=y>>>0&255,r[21]=y>>>8&255,r[22]=y>>>16&255,r[23]=y>>>24&255,r[24]=l>>>0&255,r[25]=l>>>8&255,r[26]=l>>>16&255,r[27]=l>>>24&255,r[28]=w>>>0&255,r[29]=w>>>8&255,r[30]=w>>>16&255,r[31]=w>>>24&255}(r,t,n,e)}var U=new Uint8Array([101,120,112,97,110,100,32,51,50,45,98,121,116,101,32,107]);function d(r,t,n,e,o,i,h){var a,f,s=new Uint8Array(16),u=new Uint8Array(64);for(f=0;f<16;f++)s[f]=0;for(f=0;f<8;f++)s[f]=i[f];for(;64<=o;){for(A(u,s,h,U),f=0;f<64;f++)r[t+f]=n[e+f]^u[f];for(a=1,f=8;f<16;f++)a=a+(255&s[f])|0,s[f]=255&a,a>>>=8;o-=64,t+=64,e+=64}if(0<o)for(A(u,s,h,U),f=0;f<o;f++)r[t+f]=n[e+f]^u[f];return 0}function E(r,t,n,e,o){var i,h,a=new Uint8Array(16),f=new Uint8Array(64);for(h=0;h<16;h++)a[h]=0;for(h=0;h<8;h++)a[h]=e[h];for(;64<=n;){for(A(f,a,o,U),h=0;h<64;h++)r[t+h]=f[h];for(i=1,h=8;h<16;h++)i=i+(255&a[h])|0,a[h]=255&i,i>>>=8;n-=64,t+=64}if(0<n)for(A(f,a,o,U),h=0;h<n;h++)r[t+h]=f[h];return 0}function x(r,t,n,e,o){var i=new Uint8Array(32);_(i,e,o,U);for(var h=new Uint8Array(8),a=0;a<8;a++)h[a]=e[a+16];return E(r,t,n,h,i)}function M(r,t,n,e,o,i,h){var a=new Uint8Array(32);_(a,i,h,U);for(var f=new Uint8Array(8),s=0;s<8;s++)f[s]=i[s+16];return d(r,t,n,e,o,f,a)}var m=function(r){var t,n,e,o,i,h,a,f;this.buffer=new Uint8Array(16),this.r=new Uint16Array(10),this.h=new Uint16Array(10),this.pad=new Uint16Array(8),this.leftover=0,t=255&r[this.fin=0]|(255&r[1])<<8,this.r[0]=8191&t,n=255&r[2]|(255&r[3])<<8,this.r[1]=8191&(t>>>13|n<<3),e=255&r[4]|(255&r[5])<<8,this.r[2]=7939&(n>>>10|e<<6),o=255&r[6]|(255&r[7])<<8,this.r[3]=8191&(e>>>7|o<<9),i=255&r[8]|(255&r[9])<<8,this.r[4]=255&(o>>>4|i<<12),this.r[5]=i>>>1&8190,h=255&r[10]|(255&r[11])<<8,this.r[6]=8191&(i>>>14|h<<2),a=255&r[12]|(255&r[13])<<8,this.r[7]=8065&(h>>>11|a<<5),f=255&r[14]|(255&r[15])<<8,this.r[8]=8191&(a>>>8|f<<8),this.r[9]=f>>>5&127,this.pad[0]=255&r[16]|(255&r[17])<<8,this.pad[1]=255&r[18]|(255&r[19])<<8,this.pad[2]=255&r[20]|(255&r[21])<<8,this.pad[3]=255&r[22]|(255&r[23])<<8,this.pad[4]=255&r[24]|(255&r[25])<<8,this.pad[5]=255&r[26]|(255&r[27])<<8,this.pad[6]=255&r[28]|(255&r[29])<<8,this.pad[7]=255&r[30]|(255&r[31])<<8};function B(r,t,n,e,o,i){var h=new m(i);return h.update(n,e,o),h.finish(r,t),0}function S(r,t,n,e,o,i){var h=new Uint8Array(16);return B(h,0,n,e,o,i),b(r,t,h,0)}function k(r,t,n,e,o){var i;if(n<32)return-1;for(M(r,0,t,0,n,e,o),B(r,16,r,32,n-32,r),i=0;i<16;i++)r[i]=0;return 0}function K(r,t,n,e,o){var i,h=new Uint8Array(32);if(n<32)return-1;if(x(h,0,32,e,o),0!==S(t,16,t,32,n-32,h))return-1;for(M(r,0,t,0,n,e,o),i=0;i<32;i++)r[i]=0;return 0}function Y(r,t){var n;for(n=0;n<16;n++)r[n]=0|t[n]}function L(r){var t,n,e=1;for(t=0;t<16;t++)n=r[t]+e+65535,e=Math.floor(n/65536),r[t]=n-65536*e;r[0]+=e-1+37*(e-1)}function T(r,t,n){for(var e,o=~(n-1),i=0;i<16;i++)e=o&(r[i]^t[i]),r[i]^=e,t[i]^=e}function z(r,t){var n,e,o,i=v(),h=v();for(n=0;n<16;n++)h[n]=t[n];for(L(h),L(h),L(h),e=0;e<2;e++){for(i[0]=h[0]-65517,n=1;n<15;n++)i[n]=h[n]-65535-(i[n-1]>>16&1),i[n-1]&=65535;i[15]=h[15]-32767-(i[14]>>16&1),o=i[15]>>16&1,i[14]&=65535,T(h,i,1-o)}for(n=0;n<16;n++)r[2*n]=255&h[n],r[2*n+1]=h[n]>>8}function R(r,t){var n=new Uint8Array(32),e=new Uint8Array(32);return z(n,r),z(e,t),g(n,0,e,0)}function P(r){var t=new Uint8Array(32);return z(t,r),1&t[0]}function N(r,t){var n;for(n=0;n<16;n++)r[n]=t[2*n]+(t[2*n+1]<<8);r[15]&=32767}function O(r,t,n){for(var e=0;e<16;e++)r[e]=t[e]+n[e]}function C(r,t,n){for(var e=0;e<16;e++)r[e]=t[e]-n[e]}function F(r,t,n){var e,o,i=0,h=0,a=0,f=0,s=0,u=0,c=0,y=0,l=0,w=0,v=0,p=0,b=0,g=0,A=0,_=0,U=0,d=0,E=0,x=0,M=0,m=0,B=0,S=0,k=0,K=0,Y=0,L=0,T=0,z=0,R=0,P=n[0],N=n[1],O=n[2],C=n[3],F=n[4],I=n[5],Z=n[6],G=n[7],q=n[8],D=n[9],V=n[10],X=n[11],j=n[12],H=n[13],J=n[14],Q=n[15];i+=(e=t[0])*P,h+=e*N,a+=e*O,f+=e*C,s+=e*F,u+=e*I,c+=e*Z,y+=e*G,l+=e*q,w+=e*D,v+=e*V,p+=e*X,b+=e*j,g+=e*H,A+=e*J,_+=e*Q,h+=(e=t[1])*P,a+=e*N,f+=e*O,s+=e*C,u+=e*F,c+=e*I,y+=e*Z,l+=e*G,w+=e*q,v+=e*D,p+=e*V,b+=e*X,g+=e*j,A+=e*H,_+=e*J,U+=e*Q,a+=(e=t[2])*P,f+=e*N,s+=e*O,u+=e*C,c+=e*F,y+=e*I,l+=e*Z,w+=e*G,v+=e*q,p+=e*D,b+=e*V,g+=e*X,A+=e*j,_+=e*H,U+=e*J,d+=e*Q,f+=(e=t[3])*P,s+=e*N,u+=e*O,c+=e*C,y+=e*F,l+=e*I,w+=e*Z,v+=e*G,p+=e*q,b+=e*D,g+=e*V,A+=e*X,_+=e*j,U+=e*H,d+=e*J,E+=e*Q,s+=(e=t[4])*P,u+=e*N,c+=e*O,y+=e*C,l+=e*F,w+=e*I,v+=e*Z,p+=e*G,b+=e*q,g+=e*D,A+=e*V,_+=e*X,U+=e*j,d+=e*H,E+=e*J,x+=e*Q,u+=(e=t[5])*P,c+=e*N,y+=e*O,l+=e*C,w+=e*F,v+=e*I,p+=e*Z,b+=e*G,g+=e*q,A+=e*D,_+=e*V,U+=e*X,d+=e*j,E+=e*H,x+=e*J,M+=e*Q,c+=(e=t[6])*P,y+=e*N,l+=e*O,w+=e*C,v+=e*F,p+=e*I,b+=e*Z,g+=e*G,A+=e*q,_+=e*D,U+=e*V,d+=e*X,E+=e*j,x+=e*H,M+=e*J,m+=e*Q,y+=(e=t[7])*P,l+=e*N,w+=e*O,v+=e*C,p+=e*F,b+=e*I,g+=e*Z,A+=e*G,_+=e*q,U+=e*D,d+=e*V,E+=e*X,x+=e*j,M+=e*H,m+=e*J,B+=e*Q,l+=(e=t[8])*P,w+=e*N,v+=e*O,p+=e*C,b+=e*F,g+=e*I,A+=e*Z,_+=e*G,U+=e*q,d+=e*D,E+=e*V,x+=e*X,M+=e*j,m+=e*H,B+=e*J,S+=e*Q,w+=(e=t[9])*P,v+=e*N,p+=e*O,b+=e*C,g+=e*F,A+=e*I,_+=e*Z,U+=e*G,d+=e*q,E+=e*D,x+=e*V,M+=e*X,m+=e*j,B+=e*H,S+=e*J,k+=e*Q,v+=(e=t[10])*P,p+=e*N,b+=e*O,g+=e*C,A+=e*F,_+=e*I,U+=e*Z,d+=e*G,E+=e*q,x+=e*D,M+=e*V,m+=e*X,B+=e*j,S+=e*H,k+=e*J,K+=e*Q,p+=(e=t[11])*P,b+=e*N,g+=e*O,A+=e*C,_+=e*F,U+=e*I,d+=e*Z,E+=e*G,x+=e*q,M+=e*D,m+=e*V,B+=e*X,S+=e*j,k+=e*H,K+=e*J,Y+=e*Q,b+=(e=t[12])*P,g+=e*N,A+=e*O,_+=e*C,U+=e*F,d+=e*I,E+=e*Z,x+=e*G,M+=e*q,m+=e*D,B+=e*V,S+=e*X,k+=e*j,K+=e*H,Y+=e*J,L+=e*Q,g+=(e=t[13])*P,A+=e*N,_+=e*O,U+=e*C,d+=e*F,E+=e*I,x+=e*Z,M+=e*G,m+=e*q,B+=e*D,S+=e*V,k+=e*X,K+=e*j,Y+=e*H,L+=e*J,T+=e*Q,A+=(e=t[14])*P,_+=e*N,U+=e*O,d+=e*C,E+=e*F,x+=e*I,M+=e*Z,m+=e*G,B+=e*q,S+=e*D,k+=e*V,K+=e*X,Y+=e*j,L+=e*H,T+=e*J,z+=e*Q,_+=(e=t[15])*P,h+=38*(d+=e*O),a+=38*(E+=e*C),f+=38*(x+=e*F),s+=38*(M+=e*I),u+=38*(m+=e*Z),c+=38*(B+=e*G),y+=38*(S+=e*q),l+=38*(k+=e*D),w+=38*(K+=e*V),v+=38*(Y+=e*X),p+=38*(L+=e*j),b+=38*(T+=e*H),g+=38*(z+=e*J),A+=38*(R+=e*Q),i=(e=(i+=38*(U+=e*N))+(o=1)+65535)-65536*(o=Math.floor(e/65536)),h=(e=h+o+65535)-65536*(o=Math.floor(e/65536)),a=(e=a+o+65535)-65536*(o=Math.floor(e/65536)),f=(e=f+o+65535)-65536*(o=Math.floor(e/65536)),s=(e=s+o+65535)-65536*(o=Math.floor(e/65536)),u=(e=u+o+65535)-65536*(o=Math.floor(e/65536)),c=(e=c+o+65535)-65536*(o=Math.floor(e/65536)),y=(e=y+o+65535)-65536*(o=Math.floor(e/65536)),l=(e=l+o+65535)-65536*(o=Math.floor(e/65536)),w=(e=w+o+65535)-65536*(o=Math.floor(e/65536)),v=(e=v+o+65535)-65536*(o=Math.floor(e/65536)),p=(e=p+o+65535)-65536*(o=Math.floor(e/65536)),b=(e=b+o+65535)-65536*(o=Math.floor(e/65536)),g=(e=g+o+65535)-65536*(o=Math.floor(e/65536)),A=(e=A+o+65535)-65536*(o=Math.floor(e/65536)),_=(e=_+o+65535)-65536*(o=Math.floor(e/65536)),i=(e=(i+=o-1+37*(o-1))+(o=1)+65535)-65536*(o=Math.floor(e/65536)),h=(e=h+o+65535)-65536*(o=Math.floor(e/65536)),a=(e=a+o+65535)-65536*(o=Math.floor(e/65536)),f=(e=f+o+65535)-65536*(o=Math.floor(e/65536)),s=(e=s+o+65535)-65536*(o=Math.floor(e/65536)),u=(e=u+o+65535)-65536*(o=Math.floor(e/65536)),c=(e=c+o+65535)-65536*(o=Math.floor(e/65536)),y=(e=y+o+65535)-65536*(o=Math.floor(e/65536)),l=(e=l+o+65535)-65536*(o=Math.floor(e/65536)),w=(e=w+o+65535)-65536*(o=Math.floor(e/65536)),v=(e=v+o+65535)-65536*(o=Math.floor(e/65536)),p=(e=p+o+65535)-65536*(o=Math.floor(e/65536)),b=(e=b+o+65535)-65536*(o=Math.floor(e/65536)),g=(e=g+o+65535)-65536*(o=Math.floor(e/65536)),A=(e=A+o+65535)-65536*(o=Math.floor(e/65536)),_=(e=_+o+65535)-65536*(o=Math.floor(e/65536)),i+=o-1+37*(o-1),r[0]=i,r[1]=h,r[2]=a,r[3]=f,r[4]=s,r[5]=u,r[6]=c,r[7]=y,r[8]=l,r[9]=w,r[10]=v,r[11]=p,r[12]=b,r[13]=g,r[14]=A,r[15]=_}function I(r,t){F(r,t,t)}function Z(r,t){var n,e=v();for(n=0;n<16;n++)e[n]=t[n];for(n=253;0<=n;n--)I(e,e),2!==n&&4!==n&&F(e,e,t);for(n=0;n<16;n++)r[n]=e[n]}function G(r,t){var n,e=v();for(n=0;n<16;n++)e[n]=t[n];for(n=250;0<=n;n--)I(e,e),1!==n&&F(e,e,t);for(n=0;n<16;n++)r[n]=e[n]}function q(r,t,n){var e,o,i=new Uint8Array(32),h=new Float64Array(80),a=v(),f=v(),s=v(),u=v(),c=v(),y=v();for(o=0;o<31;o++)i[o]=t[o];for(i[31]=127&t[31]|64,i[0]&=248,N(h,n),o=0;o<16;o++)f[o]=h[o],u[o]=a[o]=s[o]=0;for(a[0]=u[0]=1,o=254;0<=o;--o)T(a,f,e=i[o>>>3]>>>(7&o)&1),T(s,u,e),O(c,a,s),C(a,a,s),O(s,f,u),C(f,f,u),I(u,c),I(y,a),F(a,s,a),F(s,f,c),O(c,a,s),C(a,a,s),I(f,a),C(s,u,y),F(a,s,p),O(a,a,u),F(s,s,a),F(a,u,y),F(u,f,h),I(f,c),T(a,f,e),T(s,u,e);for(o=0;o<16;o++)h[o+16]=a[o],h[o+32]=s[o],h[o+48]=f[o],h[o+64]=u[o];var l=h.subarray(32),w=h.subarray(16);return Z(l,l),F(w,w,l),z(r,w),0}function D(r,t){return q(r,t,n)}function V(r,t){return h(t,32),D(r,t)}function X(r,t,n){var e=new Uint8Array(32);return q(e,n,t),_(r,o,e,U)}m.prototype.blocks=function(r,t,n){for(var e,o,i,h,a,f,s,u,c,y,l,w,v,p,b,g,A,_,U,d=this.fin?0:2048,E=this.h[0],x=this.h[1],M=this.h[2],m=this.h[3],B=this.h[4],S=this.h[5],k=this.h[6],K=this.h[7],Y=this.h[8],L=this.h[9],T=this.r[0],z=this.r[1],R=this.r[2],P=this.r[3],N=this.r[4],O=this.r[5],C=this.r[6],F=this.r[7],I=this.r[8],Z=this.r[9];16<=n;)y=c=0,y+=(E+=8191&(e=255&r[t+0]|(255&r[t+1])<<8))*T,y+=(x+=8191&(e>>>13|(o=255&r[t+2]|(255&r[t+3])<<8)<<3))*(5*Z),y+=(M+=8191&(o>>>10|(i=255&r[t+4]|(255&r[t+5])<<8)<<6))*(5*I),y+=(m+=8191&(i>>>7|(h=255&r[t+6]|(255&r[t+7])<<8)<<9))*(5*F),c=(y+=(B+=8191&(h>>>4|(a=255&r[t+8]|(255&r[t+9])<<8)<<12))*(5*C))>>>13,y&=8191,y+=(S+=a>>>1&8191)*(5*O),y+=(k+=8191&(a>>>14|(f=255&r[t+10]|(255&r[t+11])<<8)<<2))*(5*N),y+=(K+=8191&(f>>>11|(s=255&r[t+12]|(255&r[t+13])<<8)<<5))*(5*P),y+=(Y+=8191&(s>>>8|(u=255&r[t+14]|(255&r[t+15])<<8)<<8))*(5*R),l=c+=(y+=(L+=u>>>5|d)*(5*z))>>>13,l+=E*z,l+=x*T,l+=M*(5*Z),l+=m*(5*I),c=(l+=B*(5*F))>>>13,l&=8191,l+=S*(5*C),l+=k*(5*O),l+=K*(5*N),l+=Y*(5*P),c+=(l+=L*(5*R))>>>13,l&=8191,w=c,w+=E*R,w+=x*z,w+=M*T,w+=m*(5*Z),c=(w+=B*(5*I))>>>13,w&=8191,w+=S*(5*F),w+=k*(5*C),w+=K*(5*O),w+=Y*(5*N),v=c+=(w+=L*(5*P))>>>13,v+=E*P,v+=x*R,v+=M*z,v+=m*T,c=(v+=B*(5*Z))>>>13,v&=8191,v+=S*(5*I),v+=k*(5*F),v+=K*(5*C),v+=Y*(5*O),p=c+=(v+=L*(5*N))>>>13,p+=E*N,p+=x*P,p+=M*R,p+=m*z,c=(p+=B*T)>>>13,p&=8191,p+=S*(5*Z),p+=k*(5*I),p+=K*(5*F),p+=Y*(5*C),b=c+=(p+=L*(5*O))>>>13,b+=E*O,b+=x*N,b+=M*P,b+=m*R,c=(b+=B*z)>>>13,b&=8191,b+=S*T,b+=k*(5*Z),b+=K*(5*I),b+=Y*(5*F),g=c+=(b+=L*(5*C))>>>13,g+=E*C,g+=x*O,g+=M*N,g+=m*P,c=(g+=B*R)>>>13,g&=8191,g+=S*z,g+=k*T,g+=K*(5*Z),g+=Y*(5*I),A=c+=(g+=L*(5*F))>>>13,A+=E*F,A+=x*C,A+=M*O,A+=m*N,c=(A+=B*P)>>>13,A&=8191,A+=S*R,A+=k*z,A+=K*T,A+=Y*(5*Z),_=c+=(A+=L*(5*I))>>>13,_+=E*I,_+=x*F,_+=M*C,_+=m*O,c=(_+=B*N)>>>13,_&=8191,_+=S*P,_+=k*R,_+=K*z,_+=Y*T,U=c+=(_+=L*(5*Z))>>>13,U+=E*Z,U+=x*I,U+=M*F,U+=m*C,c=(U+=B*O)>>>13,U&=8191,U+=S*N,U+=k*P,U+=K*R,U+=Y*z,E=y=8191&(c=(c=((c+=(U+=L*T)>>>13)<<2)+c|0)+(y&=8191)|0),x=l+=c>>>=13,M=w&=8191,m=v&=8191,B=p&=8191,S=b&=8191,k=g&=8191,K=A&=8191,Y=_&=8191,L=U&=8191,t+=16,n-=16;this.h[0]=E,this.h[1]=x,this.h[2]=M,this.h[3]=m,this.h[4]=B,this.h[5]=S,this.h[6]=k,this.h[7]=K,this.h[8]=Y,this.h[9]=L},m.prototype.finish=function(r,t){var n,e,o,i,h=new Uint16Array(10);if(this.leftover){for(i=this.leftover,this.buffer[i++]=1;i<16;i++)this.buffer[i]=0;this.fin=1,this.blocks(this.buffer,0,16)}for(n=this.h[1]>>>13,this.h[1]&=8191,i=2;i<10;i++)this.h[i]+=n,n=this.h[i]>>>13,this.h[i]&=8191;for(this.h[0]+=5*n,n=this.h[0]>>>13,this.h[0]&=8191,this.h[1]+=n,n=this.h[1]>>>13,this.h[1]&=8191,this.h[2]+=n,h[0]=this.h[0]+5,n=h[0]>>>13,h[0]&=8191,i=1;i<10;i++)h[i]=this.h[i]+n,n=h[i]>>>13,h[i]&=8191;for(h[9]-=8192,e=(1^n)-1,i=0;i<10;i++)h[i]&=e;for(e=~e,i=0;i<10;i++)this.h[i]=this.h[i]&e|h[i];for(this.h[0]=65535&(this.h[0]|this.h[1]<<13),this.h[1]=65535&(this.h[1]>>>3|this.h[2]<<10),this.h[2]=65535&(this.h[2]>>>6|this.h[3]<<7),this.h[3]=65535&(this.h[3]>>>9|this.h[4]<<4),this.h[4]=65535&(this.h[4]>>>12|this.h[5]<<1|this.h[6]<<14),this.h[5]=65535&(this.h[6]>>>2|this.h[7]<<11),this.h[6]=65535&(this.h[7]>>>5|this.h[8]<<8),this.h[7]=65535&(this.h[8]>>>8|this.h[9]<<5),o=this.h[0]+this.pad[0],this.h[0]=65535&o,i=1;i<8;i++)o=(this.h[i]+this.pad[i]|0)+(o>>>16)|0,this.h[i]=65535&o;r[t+0]=this.h[0]>>>0&255,r[t+1]=this.h[0]>>>8&255,r[t+2]=this.h[1]>>>0&255,r[t+3]=this.h[1]>>>8&255,r[t+4]=this.h[2]>>>0&255,r[t+5]=this.h[2]>>>8&255,r[t+6]=this.h[3]>>>0&255,r[t+7]=this.h[3]>>>8&255,r[t+8]=this.h[4]>>>0&255,r[t+9]=this.h[4]>>>8&255,r[t+10]=this.h[5]>>>0&255,r[t+11]=this.h[5]>>>8&255,r[t+12]=this.h[6]>>>0&255,r[t+13]=this.h[6]>>>8&255,r[t+14]=this.h[7]>>>0&255,r[t+15]=this.h[7]>>>8&255},m.prototype.update=function(r,t,n){var e,o;if(this.leftover){for(n<(o=16-this.leftover)&&(o=n),e=0;e<o;e++)this.buffer[this.leftover+e]=r[t+e];if(n-=o,t+=o,this.leftover+=o,this.leftover<16)return;this.blocks(this.buffer,0,16),this.leftover=0}if(16<=n&&(o=n-n%16,this.blocks(r,t,o),t+=o,n-=o),n){for(e=0;e<n;e++)this.buffer[this.leftover+e]=r[t+e];this.leftover+=n}};var j=k,H=K;var J=[1116352408,3609767458,1899447441,602891725,3049323471,3964484399,3921009573,2173295548,961987163,4081628472,1508970993,3053834265,2453635748,2937671579,2870763221,3664609560,3624381080,2734883394,310598401,1164996542,607225278,1323610764,1426881987,3590304994,1925078388,4068182383,2162078206,991336113,2614888103,633803317,3248222580,3479774868,3835390401,2666613458,4022224774,944711139,264347078,2341262773,604807628,2007800933,770255983,1495990901,1249150122,1856431235,1555081692,3175218132,1996064986,2198950837,2554220882,3999719339,2821834349,766784016,2952996808,2566594879,3210313671,3203337956,3336571891,1034457026,3584528711,2466948901,113926993,3758326383,338241895,168717936,666307205,1188179964,773529912,1546045734,1294757372,1522805485,1396182291,2643833823,1695183700,2343527390,1986661051,1014477480,2177026350,1206759142,2456956037,344077627,2730485921,1290863460,2820302411,3158454273,3259730800,3505952657,3345764771,106217008,3516065817,3606008344,3600352804,1432725776,4094571909,1467031594,275423344,851169720,430227734,3100823752,506948616,1363258195,659060556,3750685593,883997877,3785050280,958139571,3318307427,1322822218,3812723403,1537002063,2003034995,1747873779,3602036899,1955562222,1575990012,2024104815,1125592928,2227730452,2716904306,2361852424,442776044,2428436474,593698344,2756734187,3733110249,3204031479,2999351573,3329325298,3815920427,3391569614,3928383900,3515267271,566280711,3940187606,3454069534,4118630271,4000239992,116418474,1914138554,174292421,2731055270,289380356,3203993006,460393269,320620315,685471733,587496836,852142971,1086792851,1017036298,365543100,1126000580,2618297676,1288033470,3409855158,1501505948,4234509866,1607167915,987167468,1816402316,1246189591];function Q(r,t,n,e){for(var o,i,h,a,f,s,u,c,y,l,w,v,p,b,g,A,_,U,d,E,x,M,m,B,S=new Int32Array(16),k=new Int32Array(16),K=r[0],Y=r[1],L=r[2],T=r[3],z=r[4],R=r[5],P=r[6],N=r[7],O=t[0],C=t[1],F=t[2],I=t[3],Z=t[4],G=t[5],q=t[6],D=t[7],V=0;128<=e;){for(_=0;_<16;_++)U=8*_+V,S[_]=n[U+0]<<24|n[U+1]<<16|n[U+2]<<8|n[U+3],k[_]=n[U+4]<<24|n[U+5]<<16|n[U+6]<<8|n[U+7];for(_=0;_<80;_++)if(o=Y,i=L,h=T,c=C,y=F,l=I,x=65535&(E=D),M=E>>>16,m=65535&(d=N),B=d>>>16,x+=65535&(E=((w=Z)>>>14|(a=z)<<18)^(Z>>>18|z<<14)^(z>>>9|Z<<23)),M+=E>>>16,m+=65535&(d=(z>>>14|Z<<18)^(z>>>18|Z<<14)^(Z>>>9|z<<23)),B+=d>>>16,x+=65535&(E=Z&(v=G)^~Z&(p=q)),M+=E>>>16,m+=65535&(d=z&(f=R)^~z&(s=P)),B+=d>>>16,d=J[2*_],x+=65535&(E=J[2*_+1]),M+=E>>>16,m+=65535&d,B+=d>>>16,d=S[_%16],M+=(E=k[_%16])>>>16,m+=65535&d,B+=d>>>16,m+=(M+=(x+=65535&E)>>>16)>>>16,x=65535&(E=A=65535&x|M<<16),M=E>>>16,m=65535&(d=g=65535&m|(B+=m>>>16)<<16),B=d>>>16,x+=65535&(E=(O>>>28|K<<4)^(K>>>2|O<<30)^(K>>>7|O<<25)),M+=E>>>16,m+=65535&(d=(K>>>28|O<<4)^(O>>>2|K<<30)^(O>>>7|K<<25)),B+=d>>>16,M+=(E=O&C^O&F^C&F)>>>16,m+=65535&(d=K&Y^K&L^Y&L),B+=d>>>16,u=65535&(m+=(M+=(x+=65535&E)>>>16)>>>16)|(B+=m>>>16)<<16,b=65535&x|M<<16,x=65535&(E=l),M=E>>>16,m=65535&(d=h),B=d>>>16,M+=(E=A)>>>16,m+=65535&(d=g),B+=d>>>16,Y=K,L=o,T=i,z=h=65535&(m+=(M+=(x+=65535&E)>>>16)>>>16)|(B+=m>>>16)<<16,R=a,P=f,N=s,K=u,C=O,F=c,I=y,Z=l=65535&x|M<<16,G=w,q=v,D=p,O=b,_%16==15)for(U=0;U<16;U++)d=S[U],x=65535&(E=k[U]),M=E>>>16,m=65535&d,B=d>>>16,d=S[(U+9)%16],x+=65535&(E=k[(U+9)%16]),M+=E>>>16,m+=65535&d,B+=d>>>16,g=S[(U+1)%16],x+=65535&(E=((A=k[(U+1)%16])>>>1|g<<31)^(A>>>8|g<<24)^(A>>>7|g<<25)),M+=E>>>16,m+=65535&(d=(g>>>1|A<<31)^(g>>>8|A<<24)^g>>>7),B+=d>>>16,g=S[(U+14)%16],M+=(E=((A=k[(U+14)%16])>>>19|g<<13)^(g>>>29|A<<3)^(A>>>6|g<<26))>>>16,m+=65535&(d=(g>>>19|A<<13)^(A>>>29|g<<3)^g>>>6),B+=d>>>16,B+=(m+=(M+=(x+=65535&E)>>>16)>>>16)>>>16,S[U]=65535&m|B<<16,k[U]=65535&x|M<<16;x=65535&(E=O),M=E>>>16,m=65535&(d=K),B=d>>>16,d=r[0],M+=(E=t[0])>>>16,m+=65535&d,B+=d>>>16,B+=(m+=(M+=(x+=65535&E)>>>16)>>>16)>>>16,r[0]=K=65535&m|B<<16,t[0]=O=65535&x|M<<16,x=65535&(E=C),M=E>>>16,m=65535&(d=Y),B=d>>>16,d=r[1],M+=(E=t[1])>>>16,m+=65535&d,B+=d>>>16,B+=(m+=(M+=(x+=65535&E)>>>16)>>>16)>>>16,r[1]=Y=65535&m|B<<16,t[1]=C=65535&x|M<<16,x=65535&(E=F),M=E>>>16,m=65535&(d=L),B=d>>>16,d=r[2],M+=(E=t[2])>>>16,m+=65535&d,B+=d>>>16,B+=(m+=(M+=(x+=65535&E)>>>16)>>>16)>>>16,r[2]=L=65535&m|B<<16,t[2]=F=65535&x|M<<16,x=65535&(E=I),M=E>>>16,m=65535&(d=T),B=d>>>16,d=r[3],M+=(E=t[3])>>>16,m+=65535&d,B+=d>>>16,B+=(m+=(M+=(x+=65535&E)>>>16)>>>16)>>>16,r[3]=T=65535&m|B<<16,t[3]=I=65535&x|M<<16,x=65535&(E=Z),M=E>>>16,m=65535&(d=z),B=d>>>16,d=r[4],M+=(E=t[4])>>>16,m+=65535&d,B+=d>>>16,B+=(m+=(M+=(x+=65535&E)>>>16)>>>16)>>>16,r[4]=z=65535&m|B<<16,t[4]=Z=65535&x|M<<16,x=65535&(E=G),M=E>>>16,m=65535&(d=R),B=d>>>16,d=r[5],M+=(E=t[5])>>>16,m+=65535&d,B+=d>>>16,B+=(m+=(M+=(x+=65535&E)>>>16)>>>16)>>>16,r[5]=R=65535&m|B<<16,t[5]=G=65535&x|M<<16,x=65535&(E=q),M=E>>>16,m=65535&(d=P),B=d>>>16,d=r[6],M+=(E=t[6])>>>16,m+=65535&d,B+=d>>>16,B+=(m+=(M+=(x+=65535&E)>>>16)>>>16)>>>16,r[6]=P=65535&m|B<<16,t[6]=q=65535&x|M<<16,x=65535&(E=D),M=E>>>16,m=65535&(d=N),B=d>>>16,d=r[7],M+=(E=t[7])>>>16,m+=65535&d,B+=d>>>16,B+=(m+=(M+=(x+=65535&E)>>>16)>>>16)>>>16,r[7]=N=65535&m|B<<16,t[7]=D=65535&x|M<<16,V+=128,e-=128}return e}function W(r,t,n){var e,o=new Int32Array(8),i=new Int32Array(8),h=new Uint8Array(256),a=n;for(o[0]=1779033703,o[1]=3144134277,o[2]=1013904242,o[3]=2773480762,o[4]=1359893119,o[5]=2600822924,o[6]=528734635,o[7]=1541459225,i[0]=4089235720,i[1]=2227873595,i[2]=4271175723,i[3]=1595750129,i[4]=2917565137,i[5]=725511199,i[6]=4215389547,i[7]=327033209,Q(o,i,t,n),n%=128,e=0;e<n;e++)h[e]=t[a-n+e];for(h[n]=128,h[(n=256-128*(n<112?1:0))-9]=0,f(h,n-8,a/536870912|0,a<<3),Q(o,i,h,n),e=0;e<8;e++)f(r,8*e,o[e],i[e]);return 0}function $(r,t){var n=v(),e=v(),o=v(),i=v(),h=v(),a=v(),f=v(),s=v(),u=v();C(n,r[1],r[0]),C(u,t[1],t[0]),F(n,n,u),O(e,r[0],r[1]),O(u,t[0],t[1]),F(e,e,u),F(o,r[3],t[3]),F(o,o,y),F(i,r[2],t[2]),O(i,i,i),C(h,e,n),C(a,i,o),O(f,i,o),O(s,e,n),F(r[0],h,a),F(r[1],s,f),F(r[2],f,a),F(r[3],h,s)}function rr(r,t,n){var e;for(e=0;e<4;e++)T(r[e],t[e],n)}function tr(r,t){var n=v(),e=v(),o=v();Z(o,t[2]),F(n,t[0],o),F(e,t[1],o),z(r,e),r[31]^=P(n)<<7}function nr(r,t,n){var e,o;for(Y(r[0],s),Y(r[1],u),Y(r[2],u),Y(r[3],s),o=255;0<=o;--o)rr(r,t,e=n[o/8|0]>>(7&o)&1),$(t,r),$(r,r),rr(r,t,e)}function er(r,t){var n=[v(),v(),v(),v()];Y(n[0],e),Y(n[1],a),Y(n[2],u),F(n[3],e,a),nr(r,n,t)}function or(r,t,n){var e,o=new Uint8Array(64),i=[v(),v(),v(),v()];for(n||h(t,32),W(o,t,32),o[0]&=248,o[31]&=127,o[31]|=64,er(i,o),tr(r,i),e=0;e<32;e++)t[e+32]=r[e];return 0}var ir=new Float64Array([237,211,245,92,26,99,18,88,214,156,247,162,222,249,222,20,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,16]);function hr(r,t){var n,e,o,i;for(e=63;32<=e;--e){for(n=0,o=e-32,i=e-12;o<i;++o)t[o]+=n-16*t[e]*ir[o-(e-32)],n=Math.floor((t[o]+128)/256),t[o]-=256*n;t[o]+=n,t[e]=0}for(o=n=0;o<32;o++)t[o]+=n-(t[31]>>4)*ir[o],n=t[o]>>8,t[o]&=255;for(o=0;o<32;o++)t[o]-=n*ir[o];for(e=0;e<32;e++)t[e+1]+=t[e]>>8,r[e]=255&t[e]}function ar(r){var t,n=new Float64Array(64);for(t=0;t<64;t++)n[t]=r[t];for(t=0;t<64;t++)r[t]=0;hr(r,n)}function fr(r,t,n,e){var o,i,h=new Uint8Array(64),a=new Uint8Array(64),f=new Uint8Array(64),s=new Float64Array(64),u=[v(),v(),v(),v()];W(h,e,32),h[0]&=248,h[31]&=127,h[31]|=64;var c=n+64;for(o=0;o<n;o++)r[64+o]=t[o];for(o=0;o<32;o++)r[32+o]=h[32+o];for(W(f,r.subarray(32),n+32),ar(f),er(u,f),tr(r,u),o=32;o<64;o++)r[o]=e[o];for(W(a,r,n+64),ar(a),o=0;o<64;o++)s[o]=0;for(o=0;o<32;o++)s[o]=f[o];for(o=0;o<32;o++)for(i=0;i<32;i++)s[o+i]+=a[o]*h[i];return hr(r.subarray(32),s),c}function sr(r,t,n,e){var o,i=new Uint8Array(32),h=new Uint8Array(64),a=[v(),v(),v(),v()],f=[v(),v(),v(),v()];if(n<64)return-1;if(function(r,t){var n=v(),e=v(),o=v(),i=v(),h=v(),a=v(),f=v();if(Y(r[2],u),N(r[1],t),I(o,r[1]),F(i,o,c),C(o,o,r[2]),O(i,r[2],i),I(h,i),I(a,h),F(f,a,h),F(n,f,o),F(n,n,i),G(n,n),F(n,n,o),F(n,n,i),F(n,n,i),F(r[0],n,i),I(e,r[0]),F(e,e,i),R(e,o)&&F(r[0],r[0],l),I(e,r[0]),F(e,e,i),R(e,o))return 1;P(r[0])===t[31]>>7&&C(r[0],s,r[0]),F(r[3],r[0],r[1])}(f,e))return-1;for(o=0;o<n;o++)r[o]=t[o];for(o=0;o<32;o++)r[o+32]=e[o];if(W(h,r,n),ar(h),nr(a,f,h),er(f,t.subarray(32)),$(a,f),tr(i,a),n-=64,g(t,0,i,0)){for(o=0;o<n;o++)r[o]=0;return-1}for(o=0;o<n;o++)r[o]=t[o+64];return n}function ur(r,t){if(32!==r.length)throw new Error("bad key size");if(24!==t.length)throw new Error("bad nonce size")}function cr(){for(var r=0;r<arguments.length;r++)if(!(arguments[r]instanceof Uint8Array))throw new TypeError("unexpected type, use Uint8Array")}function yr(r){for(var t=0;t<r.length;t++)r[t]=0}i.lowlevel={crypto_core_hsalsa20:_,crypto_stream_xor:M,crypto_stream:x,crypto_stream_salsa20_xor:d,crypto_stream_salsa20:E,crypto_onetimeauth:B,crypto_onetimeauth_verify:S,crypto_verify_16:b,crypto_verify_32:g,crypto_secretbox:k,crypto_secretbox_open:K,crypto_scalarmult:q,crypto_scalarmult_base:D,crypto_box_beforenm:X,crypto_box_afternm:j,crypto_box:function(r,t,n,e,o,i){var h=new Uint8Array(32);return X(h,o,i),j(r,t,n,e,h)},crypto_box_open:function(r,t,n,e,o,i){var h=new Uint8Array(32);return X(h,o,i),H(r,t,n,e,h)},crypto_box_keypair:V,crypto_hash:W,crypto_sign:fr,crypto_sign_keypair:or,crypto_sign_open:sr,crypto_secretbox_KEYBYTES:32,crypto_secretbox_NONCEBYTES:24,crypto_secretbox_ZEROBYTES:32,crypto_secretbox_BOXZEROBYTES:16,crypto_scalarmult_BYTES:32,crypto_scalarmult_SCALARBYTES:32,crypto_box_PUBLICKEYBYTES:32,crypto_box_SECRETKEYBYTES:32,crypto_box_BEFORENMBYTES:32,crypto_box_NONCEBYTES:24,crypto_box_ZEROBYTES:32,crypto_box_BOXZEROBYTES:16,crypto_sign_BYTES:64,crypto_sign_PUBLICKEYBYTES:32,crypto_sign_SECRETKEYBYTES:64,crypto_sign_SEEDBYTES:32,crypto_hash_BYTES:64,gf:v,D:c,L:ir,pack25519:z,unpack25519:N,M:F,A:O,S:I,Z:C,pow2523:G,add:$,set25519:Y,modL:hr,scalarmult:nr,scalarbase:er},i.randomBytes=function(r){var t=new Uint8Array(r);return h(t,r),t},i.secretbox=function(r,t,n){cr(r,t,n),ur(n,t);for(var e=new Uint8Array(32+r.length),o=new Uint8Array(e.length),i=0;i<r.length;i++)e[i+32]=r[i];return k(o,e,e.length,t,n),o.subarray(16)},i.secretbox.open=function(r,t,n){cr(r,t,n),ur(n,t);for(var e=new Uint8Array(16+r.length),o=new Uint8Array(e.length),i=0;i<r.length;i++)e[i+16]=r[i];return e.length<32||0!==K(o,e,e.length,t,n)?null:o.subarray(32)},i.secretbox.keyLength=32,i.secretbox.nonceLength=24,i.secretbox.overheadLength=16,i.scalarMult=function(r,t){if(cr(r,t),32!==r.length)throw new Error("bad n size");if(32!==t.length)throw new Error("bad p size");var n=new Uint8Array(32);return q(n,r,t),n},i.scalarMult.base=function(r){if(cr(r),32!==r.length)throw new Error("bad n size");var t=new Uint8Array(32);return D(t,r),t},i.scalarMult.scalarLength=32,i.scalarMult.groupElementLength=32,i.box=function(r,t,n,e){var o=i.box.before(n,e);return i.secretbox(r,t,o)},i.box.before=function(r,t){cr(r,t),function(r,t){if(32!==r.length)throw new Error("bad public key size");if(32!==t.length)throw new Error("bad secret key size")}(r,t);var n=new Uint8Array(32);return X(n,r,t),n},i.box.after=i.secretbox,i.box.open=function(r,t,n,e){var o=i.box.before(n,e);return i.secretbox.open(r,t,o)},i.box.open.after=i.secretbox.open,i.box.keyPair=function(){var r=new Uint8Array(32),t=new Uint8Array(32);return V(r,t),{publicKey:r,secretKey:t}},i.box.keyPair.fromSecretKey=function(r){if(cr(r),32!==r.length)throw new Error("bad secret key size");var t=new Uint8Array(32);return D(t,r),{publicKey:t,secretKey:new Uint8Array(r)}},i.box.publicKeyLength=32,i.box.secretKeyLength=32,i.box.sharedKeyLength=32,i.box.nonceLength=24,i.box.overheadLength=i.secretbox.overheadLength,i.sign=function(r,t){if(cr(r,t),64!==t.length)throw new Error("bad secret key size");var n=new Uint8Array(64+r.length);return fr(n,r,r.length,t),n},i.sign.open=function(r,t){if(cr(r,t),32!==t.length)throw new Error("bad public key size");var n=new Uint8Array(r.length),e=sr(n,r,r.length,t);if(e<0)return null;for(var o=new Uint8Array(e),i=0;i<o.length;i++)o[i]=n[i];return o},i.sign.detached=function(r,t){for(var n=i.sign(r,t),e=new Uint8Array(64),o=0;o<e.length;o++)e[o]=n[o];return e},i.sign.detached.verify=function(r,t,n){if(cr(r,t,n),64!==t.length)throw new Error("bad signature size");if(32!==n.length)throw new Error("bad public key size");var e,o=new Uint8Array(64+r.length),i=new Uint8Array(64+r.length);for(e=0;e<64;e++)o[e]=t[e];for(e=0;e<r.length;e++)o[e+64]=r[e];return 0<=sr(i,o,o.length,n)},i.sign.keyPair=function(){var r=new Uint8Array(32),t=new Uint8Array(64);return or(r,t),{publicKey:r,secretKey:t}},i.sign.keyPair.fromSecretKey=function(r){if(cr(r),64!==r.length)throw new Error("bad secret key size");for(var t=new Uint8Array(32),n=0;n<t.length;n++)t[n]=r[32+n];return{publicKey:t,secretKey:new Uint8Array(r)}},i.sign.keyPair.fromSeed=function(r){if(cr(r),32!==r.length)throw new Error("bad seed size");for(var t=new Uint8Array(32),n=new Uint8Array(64),e=0;e<32;e++)n[e]=r[e];return or(t,n,!0),{publicKey:t,secretKey:n}},i.sign.publicKeyLength=32,i.sign.secretKeyLength=64,i.sign.seedLength=32,i.sign.signatureLength=64,i.hash=function(r){cr(r);var t=new Uint8Array(64);return W(t,r,r.length),t},i.hash.hashLength=64,i.verify=function(r,t){return cr(r,t),0!==r.length&&0!==t.length&&(r.length===t.length&&0===w(r,0,t,0,r.length))},i.setPRNG=function(r){h=r},function(){var o="undefined"!=typeof self?self.crypto||self.msCrypto:null;if(o&&o.getRandomValues){i.setPRNG(function(r,t){var n,e=new Uint8Array(t);for(n=0;n<t;n+=65536)o.getRandomValues(e.subarray(n,n+Math.min(t-n,65536)));for(n=0;n<t;n++)r[n]=e[n];yr(e)})}else"undefined"!=typeof require&&(o=require("crypto"))&&o.randomBytes&&i.setPRNG(function(r,t){var n,e=o.randomBytes(t);for(n=0;n<t;n++)r[n]=e[n];yr(e)})}()}("undefined"!=typeof module&&module.exports?module.exports:self.nacl=self.nacl||{});</script>
 <script>/* دقّة كاشير برو موبايل — الحسابات والحفظ */
 'use strict';
-const VER = '1.0.7';
-const STORES = ['products', 'customers', 'invoices', 'returns', 'payments', 'moves', 'log', 'snaps', 'meta'];
-const DATA = ['products', 'customers', 'invoices', 'returns', 'payments', 'moves', 'log'];
+const VER = '1.1.0', NS = 'dcm-', DBN = 'diqqa-cashier-mobile';
+const STORES = ['products', 'customers', 'invoices', 'returns', 'payments', 'moves', 'log', 'users', 'snaps', 'meta', 'out'];
+const DATA = ['products', 'customers', 'invoices', 'returns', 'payments', 'moves', 'log', 'users'];
 const D = {}; DATA.forEach((s) => D[s] = new Map());
 let META = { id: 'main', rev: 0, invNo: 0, retNo: 0, payNo: 0, shop: '', phone: '', address: '', logo: '', pin: null, lastExport: 0, lastSnap: 0 };
 let db, chan;
+/* المستخدم الحالي: المدير يفعل كل شيء، والبائع حسب صلاحياته */
+let ME = null;
+const can = (k) => !ME || ME.role === 'admin' || !!(ME.perms && ME.perms[k]);
+const isAdmin = () => !ME || ME.role === 'admin';
+const by = () => ME ? { bu: ME.id, by: ME.name } : {};
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
 const r0 = (n) => Math.round(n);
@@ -147,7 +154,7 @@ class UserError extends Error {}
 
 function openDB() {
   return new Promise((ok, no) => {
-    const q = indexedDB.open('diqqa-cashier-mobile', 1);
+    const q = indexedDB.open(DBN, 2);
     q.onupgradeneeded = () => STORES.forEach((s) => { if (!q.result.objectStoreNames.contains(s)) q.result.createObjectStore(s, { keyPath: 'id' }); });
     q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error);
   });
@@ -165,27 +172,47 @@ function loadAll() {
 let queue = Promise.resolve();
 /* fast: للمواد والعملاء، لا ينتظر تأكيد الكتابة على الذاكرة. الفواتير والتسديد والإرجاع تنتظره دائماً */
 function atomic(build, fast) { const p = queue.then(() => run(build, 0, fast)); queue = p.catch(() => {}); return p; }
-async function run(build, tries, fast) {
-  const ops = [], meta = { ...META };
-  const result = build((store, obj) => { ops.push([store, obj]); return obj; }, meta);
+/* ما يُرسل إلى هواتف المحل: السجلات كما هي، ومن المواد والعملاء ما تغيّر فقط.
+   كمية المادة لا تُرسل أبداً، بل حركاتها، فلا يمحو هاتف بيع هاتف آخر */
+const PATCH = ['products', 'customers', 'users'], SHARED = ['shop', 'phone', 'address', 'logo'];
+const wire = (s, o) => { if (s !== 'products') return o; const { qty, ...x } = o; return x; };
+function outgoing(ops, meta) {
+  const list = []; ops.forEach(([s, o]) => {
+    if (!D[s]) return; if (!PATCH.includes(s)) return list.push([s, o]);
+    const old = D[s].get(o.id), n = wire(s, o); if (!old) return list.push([s, n]);
+    const p = {}; Object.keys(n).forEach((k) => { if (JSON.stringify(n[k]) !== JSON.stringify(old[k])) p[k] = n[k] === undefined ? null : n[k]; }); if (Object.keys(p).length) list.push([s, { id: o.id, ...p }]);
+  });
+  const m = {}; SHARED.forEach((k) => { if (meta[k] !== META[k]) m[k] = meta[k]; }); if (Object.keys(m).length) list.push(['set', m]);
+  return list;
+}
+const bytes = (t) => new TextEncoder().encode(t).length;
+function chunks(list, max) { const out = []; let cur = [], n = 0; list.forEach((x) => { const t = JSON.stringify(x), b = bytes(t) + 1; if (n + b > max && cur.length) { out.push('[' + cur.join() + ']'); cur = []; n = 0; } cur.push(t); n += b; }); if (cur.length) out.push('[' + cur.join() + ']'); return out; }
+async function run(build, tries, fast, remote) {
+  const ops = [], meta = { ...META }, drop = [];
+  const result = build((store, obj) => { ops.push([store, obj]); return obj; }, meta, drop);
   const base = META.rev; meta.rev = base + 1;
+  const out = META.link && !remote ? chunks(outgoing(ops, meta), 6e5).map((j, i) => ({ id: String(meta.rev).padStart(10, '0') + '-' + String(i).padStart(3, '0'), j })) : [];
   const done = await new Promise((ok, no) => {
-    let tx; try { tx = db.transaction([...new Set(ops.map((o) => o[0])), 'meta'], 'readwrite', { durability: fast ? 'relaxed' : 'strict' }); } catch (e) { return no(e); }
+    let tx; try { tx = db.transaction([...new Set(ops.map((o) => o[0])), 'meta', 'out'], 'readwrite', { durability: fast ? 'relaxed' : 'strict' }); } catch (e) { return no(e); }
     let stale = false;
     const m = tx.objectStore('meta');
     m.get('main').onsuccess = (e) => {
       if (e.target.result && e.target.result.rev !== base) { stale = true; tx.abort(); return; }
-      try { ops.forEach(([s, o]) => tx.objectStore(s).put(o)); m.put(meta); } catch (x) { tx.abort(); }
+      try { ops.forEach(([s, o]) => tx.objectStore(s).put(o)); out.forEach((o) => tx.objectStore('out').put(o)); drop.forEach((k) => tx.objectStore('out').delete(k)); m.put(meta); } catch (x) { tx.abort(); }
     };
     tx.oncomplete = () => ok(true);
     tx.onabort = () => stale ? ok(false) : no(tx.error || new Error('abort'));
   });
-  if (!done) { await loadAll(); if (tries > 3) throw new UserError('البرنامج مفتوح في مكان آخر، أعد المحاولة'); return run(build, tries + 1, fast); }
+  if (!done) { await loadAll(); if (tries > 3) throw new UserError('البرنامج مفتوح في مكان آخر، أعد المحاولة'); return run(build, tries + 1, fast, remote); }
   ops.forEach(([s, o]) => { if (D[s]) D[s].set(o.id, o); });
-  META = meta; if (chan) chan.postMessage(meta.rev);
+  META = meta; if (chan) chan.postMessage(meta.rev); if (out.length) Sync.kick();
   return result;
 }
-const audit = (put, text) => put('log', { id: uid(), ts: Date.now(), text });
+const audit = (put, text) => put('log', { id: uid(), ts: Date.now(), text, ...by() });
+
+/* الهاتف الأول يرقّم 1، 2، 3 والثاني 2-1، 2-2، فلا يتكرر رقم فاتورة بين هاتفين */
+const noOf = (n) => META.pn > 1 ? META.pn + '-' + n : n;
+const lastNo = (rows, pn) => { let m = 0; rows.forEach((r) => { const p = String(r.no).split('-'), own = p.length === 1 ? 1 : +p[0]; if (own === pn) m = Math.max(m, +p[p.length - 1]); }); return m; };
 
 /* ===== المواد ===== */
 const products = () => [...D.products.values()].filter((p) => !p.del);
@@ -194,6 +221,8 @@ const isLow = (p) => p.qty <= p.min;
 function move(put, p, type, qty, ref) { put('moves', { id: uid(), ts: Date.now(), pid: p.id, type, qty: r3(qty), ref: ref || '' }); }
 function saveProduct(f) {
   return atomic((put) => {
+    /* ما لم يغيّره المستخدم في النافذة يبقى على آخر قيمة وصلت من الهاتف الآخر */
+    const now = f.id && f.base && D.products.get(f.id); if (now) { f = { ...f }; ['name', 'code', 'cat', 'cost', 'price', 'qty', 'min', 'pack', 'boxPrice', 'icon'].forEach((k) => { if ((f[k] || 0) === (f.base[k] || 0)) f[k] = now[k] || (typeof f[k] === 'string' ? '' : 0); }); }
     const name = f.name.trim(), code = digits(f.code).trim();
     if (!name) throw new UserError('اكتب اسم المادة');
     if (!(f.price > 0)) throw new UserError('اكتب سعر البيع');
@@ -266,7 +295,7 @@ function pay(cid, amt) {
     amt = r0(amt); const before = balance(cid);
     if (!(amt > 0)) throw new UserError('اكتب مبلغ التسديد');
     if (amt > before) throw new UserError('المبلغ أكبر من الدين (' + money(before) + ')');
-    return put('payments', { id: uid(), no: ++meta.payNo, ts: Date.now(), cid, name: D.customers.get(cid).name, amt, before, after: before - amt });
+    return put('payments', { id: uid(), no: noOf(++meta.payNo), ts: Date.now(), ...by(), cid, name: D.customers.get(cid).name, amt, before, after: before - amt });
   });
 }
 
@@ -292,7 +321,7 @@ function sell(s) {
     const paid = s.debt ? r0(s.paid || 0) : total;
     if (paid < 0 || paid > total) throw new UserError('المبلغ الواصل أكبر من الفاتورة');
     const before = c ? balance(c.id) : 0;
-    const inv = { id: uid(), no: ++meta.invNo, ts: Date.now(), cid: c ? c.id : '', name: c ? c.name : 'عميل نقدي', phone: c ? c.phone : '', items, sub, disc, total, paid, before, after: before + total - paid };
+    const inv = { id: uid(), no: noOf(++meta.invNo), ts: Date.now(), ...by(), cid: c ? c.id : '', name: c ? c.name : 'عميل نقدي', phone: c ? c.phone : '', items, sub, disc, total, paid, before, after: before + total - paid };
     Object.keys(need).forEach((id) => { const p = D.products.get(id); put('products', { ...p, qty: r3(p.qty - need[id]) }); move(put, p, 'بيع', -need[id], inv.id); });
     return put('invoices', inv);
   });
@@ -312,7 +341,7 @@ function giveBack(iid, want) {
     const amt = full ? inv.total - prevAmt : Math.min(inv.total - prevAmt, inv.sub ? r0(gross * inv.total / inv.sub) : 0);
     const due = inv.total - inv.paid - prev.reduce((t, r) => t + r.toDebt, 0);
     const toDebt = inv.cid ? Math.min(amt, Math.max(0, due), Math.max(0, balance(inv.cid))) : 0;
-    const ret = { id: uid(), no: ++meta.retNo, ts: Date.now(), invId: iid, invNo: inv.no, cid: inv.cid, name: inv.name, items, amt, toDebt, cash: amt - toDebt };
+    const ret = { id: uid(), no: noOf(++meta.retNo), ts: Date.now(), ...by(), invId: iid, invNo: inv.no, cid: inv.cid, name: inv.name, items, amt, toDebt, cash: amt - toDebt };
     const now = {}; items.forEach((i) => {
       const p = now[i.pid] || D.products.get(i.pid), had = Math.max(0, p.qty);
       now[i.pid] = put('products', { ...p, del: false, qty: r3(p.qty + i.qty), cost: (had * p.cost + i.qty * i.cost) / (had + i.qty) }); move(put, p, 'إرجاع', i.qty, iid);
@@ -323,16 +352,18 @@ function giveBack(iid, want) {
 }
 
 /* ===== التقارير ===== */
-function report(from, to) {
-  const end = addDays(to, 1), inR = (o) => o.ts >= from && o.ts < end;
+function report(from, to, who) {
+  const end = addDays(to, 1), inR = (o) => o.ts >= from && o.ts < end && (!who || o.bu === who);
   const inv = [...D.invoices.values()].filter(inR), ret = [...D.returns.values()].filter(inR), pays = [...D.payments.values()].filter(inR);
   const S = (a, f) => a.reduce((t, x) => t + f(x), 0), cost = (o) => S(o.items, (i) => i.qty * i.cost);
   const top = new Map(), add = (i, sg, k) => { const t = top.get(i.pid) || { name: i.name, qty: 0, amt: 0 }; t.qty = r3(t.qty + sg * i.qty); t.amt += sg * i.qty * i.price * k; top.set(i.pid, t); };
   inv.forEach((o) => o.items.forEach((i) => add(i, 1, o.sub ? o.total / o.sub : 0)));
   ret.forEach((r) => { const g = S(r.items, (i) => i.qty * i.price); r.items.forEach((i) => add(i, -1, g ? r.amt / g : 0)); });
   const sales = S(inv, (i) => i.total), back = S(ret, (r) => r.amt);
+  const sel = new Map(), seller = (o, a, n) => { const k = o.bu || '', t = sel.get(k) || { name: (D.users.get(k) || {}).name || o.by || 'غير محدد', amt: 0, n: 0 }; t.amt += a; t.n += n; sel.set(k, t); };
+  inv.forEach((i) => seller(i, i.total, 1)); ret.forEach((r) => seller(r, -r.amt, 0));
   return {
-    count: inv.length, sales, back, net: sales - back, disc: S(inv, (i) => i.disc),
+    sellers: [...sel.values()].sort((a, b) => b.amt - a.amt), count: inv.length, sales, back, net: sales - back, disc: S(inv, (i) => i.disc),
     profit: r0(S(inv, (i) => i.total - cost(i)) - S(ret, (r) => r.amt - cost(r))),
     credit: S(inv, (i) => i.total - i.paid), got: S(pays, (p) => p.amt),
     cash: S(inv, (i) => i.paid) + S(pays, (p) => p.amt) - S(ret, (r) => r.cash), refund: S(ret, (r) => r.cash),
@@ -349,6 +380,7 @@ function unpack(text) {
   let o, d; try { o = JSON.parse(text); d = JSON.parse(o.body); } catch (e) { throw new UserError('الملف ليس نسخة احتياطية صحيحة'); }
   if (o.app !== 'diqqa-cashier-mobile') throw new UserError('هذه النسخة لبرنامج آخر');
   if (hash(o.body) !== o.sum) throw new UserError('النسخة تالفة أو معدّلة');
+  if (!d.users) d.users = [];
   if (!d.meta || DATA.some((s) => !Array.isArray(d[s]) || d[s].some((x) => !x || !x.id))) throw new UserError('النسخة ناقصة');
   return { ts: o.ts, d };
 }
@@ -361,7 +393,7 @@ function check(d) {
   });
   const bal = {}; const ad = (c, n) => { if (c) bal[c] = (bal[c] || 0) + n; };
   d.customers.forEach((c) => ad(c.id, c.open || 0)); d.invoices.forEach((i) => ad(i.cid, i.total - i.paid)); d.returns.forEach((r) => ad(r.cid, -r.toDebt)); d.payments.forEach((p) => ad(p.cid, -p.amt));
-  d.customers.forEach((c) => { if (bal[c.id] < 0) bad.push('حساب ' + c.name + ' سالب'); });
+  d.customers.forEach((c) => { if (bal[c.id] < 0 && !(META.pn || (d.meta && d.meta.pn))) bad.push('حساب ' + c.name + ' سالب'); });
   return bad;
 }
 const live = () => { const d = {}; DATA.forEach((s) => d[s] = [...D[s].values()]); return d; };
@@ -372,16 +404,17 @@ async function snapshot() {
   while (keys.length > 5) { const k = keys.shift(); await idb('readwrite', (s) => s.delete(k)); }
   localStorageSet('snapInv', META.invNo); localStorageSet('snapDay', day0(ts));
 }
-const localStorageGet = (k) => { try { return +localStorage.getItem('dcm-' + k) || 0; } catch (e) { return 0; } };
-const localStorageSet = (k, v) => { try { localStorage.setItem('dcm-' + k, v); } catch (e) {} };
+const localStorageGet = (k) => { try { return +localStorage.getItem(NS + k) || 0; } catch (e) { return 0; } };
+const localStorageSet = (k, v) => { try { localStorage.setItem(NS + k, v); } catch (e) {} };
 function autoSnap() { if (META.invNo && (localStorageGet('snapDay') !== day0(Date.now()) || META.invNo - localStorageGet('snapInv') >= 10)) return snapshot().catch(() => {}); }
 async function restore(text) {
+  if (META.link) throw new UserError('الهاتف مرتبط بحساب المحل، وبياناته محفوظة فيه. افصل الهاتف عن الحساب أولاً من الإعدادات');
   const { d } = unpack(text), bad = check(d); if (bad.length) throw new UserError('النسخة فيها خلل: ' + bad[0]);
-  await snapshot();
+  d.users = [...D.users.values()]; await snapshot();
   await new Promise((ok, no) => {
     const tx = db.transaction([...DATA, 'meta'], 'readwrite');
     DATA.forEach((s) => { const o = tx.objectStore(s); o.clear(); d[s].forEach((x) => o.put(x)); });
-    tx.objectStore('meta').put({ ...d.meta, id: 'main', pin: META.pin, rev: Math.max(META.rev, d.meta.rev) + 1, born: Math.min(META.born || Infinity, d.meta.born || Infinity, Date.now()) });
+    tx.objectStore('meta').put({ ...d.meta, id: 'main', pin: META.pin, link: null, pn: META.pn || d.meta.pn || 0, rev: Math.max(META.rev, d.meta.rev) + 1, born: Math.min(META.born || Infinity, d.meta.born || Infinity, Date.now()) });
     tx.oncomplete = ok; tx.onerror = tx.onabort = () => no(tx.error);
   });
   await loadAll(); ledgerRev = -1; Lic.r.start = Math.min(Lic.r.start, META.born); await Lic.save();
@@ -396,8 +429,25 @@ async function pinHash(pin, salt) {
   }
   let h = salt + pin; for (let i = 0; i < 2000; i++) h = hash(h + pin); return 'h' + h;
 }
-async function setPin(pin) { const salt = uid(), h = await pinHash(pin, salt); return atomic((put, m) => { m.pin = { salt, h }; }); }
-const pinOk = async (pin) => META.pin && (await pinHash(pin, META.pin.salt)) === META.pin.h;
+const makePin = async (pin) => { const salt = uid(); return { salt, h: await pinHash(pin, salt) }; };
+const users = () => [...D.users.values()].filter((u) => !u.del);
+async function whoIs(pin) { for (const u of users()) if (u.active !== false && u.pin && (await pinHash(pin, u.pin.salt)) === u.pin.h) return u; return null; }
+/* أول مدير يُنشأ من رمز الدخول السابق، فلا يتغير الرمز على من يستعمل البرنامج الآن */
+const adoptPin = () => D.users.size || !META.pin ? null : atomic((put) => put('users', { id: 'admin', ts: Date.now(), name: 'المدير', role: 'admin', perms: {}, active: true, pin: META.pin }));
+async function setPin(pin, id) {
+  const p = await makePin(pin), u = D.users.get(id) || users().find((x) => x.role === 'admin');
+  return atomic((put, m) => { if (!u || u.role === 'admin') m.pin = p; return put('users', { ...(u || { id: 'admin', ts: Date.now(), name: 'المدير', role: 'admin', perms: {} }), active: true, pin: p }); });
+}
+const PERMS = [['debt', 'البيع بالدين'], ['pay', 'استلام تسديد الديون'], ['cust', 'إضافة العملاء وتعديلهم'], ['disc', 'الخصم على الفاتورة'], ['ret', 'إرجاع المواد'], ['prod', 'إضافة المواد وتعديل الأسعار والكميات'], ['rep', 'التقارير والأرباح وسعر الشراء']];
+async function saveUser(f) {
+  const name = f.name.trim(), old = D.users.get(f.id); if (!name) throw new UserError('اكتب اسم المستخدم');
+  if (users().some((u) => u.id !== f.id && norm(u.name) === norm(name))) throw new UserError('يوجد مستخدم بهذا الاسم');
+  if (!old && !/^\d{4}$/.test(f.pin)) throw new UserError('اكتب رمزاً من 4 أرقام'); if (f.pin && !/^\d{4}$/.test(f.pin)) throw new UserError('الرمز 4 أرقام فقط');
+  if (f.pin) { const w = await whoIs(f.pin); if (w && w.id !== f.id) throw new UserError('اختر رمزاً آخر، هذا الرمز مستعمل'); }
+  const role = f.role; if (old && old.role === 'admin' && (role !== 'admin' || !f.active) && !users().some((u) => u.id !== f.id && u.role === 'admin' && u.active !== false)) throw new UserError('يجب أن يبقى مدير واحد على الأقل');
+  const pin = f.pin ? await makePin(f.pin) : old.pin;
+  return atomic((put) => { audit(put, (old ? 'تعديل المستخدم ' : 'إضافة المستخدم ') + name); return put('users', { ...(old || { id: uid(), ts: Date.now() }), name, role, perms: f.perms, active: f.active, pin }); });
+}
 
 /* رسم الفواتير والكشوف ثم تحويلها إلى PDF */
 const FONT = 'Cairo, Tahoma, sans-serif';
@@ -410,7 +460,7 @@ function wrap(x, text, w) {
   }
   out.push(line); return out;
 }
-const C39 = { 0: 'nnnwwnwnn', 1: 'wnnwnnnnw', 2: 'nnwwnnnnw', 3: 'wnwwnnnnn', 4: 'nnnwwnnnw', 5: 'wnnwwnnnn', 6: 'nnwwwnnnn', 7: 'nnnwnnwnw', 8: 'wnnwnnwnn', 9: 'nnwwnnwnn', '*': 'nwnnwnwnn' };
+const C39 = { 0: 'nnnwwnwnn', 1: 'wnnwnnnnw', 2: 'nnwwnnnnw', 3: 'wnwwnnnnn', 4: 'nnnwwnnnw', 5: 'wnnwwnnnn', 6: 'nnwwwnnnn', 7: 'nnnwnnwnw', 8: 'wnnwnnwnn', 9: 'nnwwnnwnn', '*': 'nwnnwnwnn', '-': 'nwnnnnwnw' };
 /* d: {w, h?, title, meta:[[r,l]], cols:[{t,w}], rows:[[..]], totals:[[label,val,style]], code} */
 function drawDoc(d) {
   const W = d.w, pad = d.h ? 44 : 14, IW = W - pad * 2, fs = d.h ? 20 : 23, lh = Math.round(fs * 1.55);
@@ -520,7 +570,7 @@ function barsOf(code) {
 function genCodes(ids) {
   return atomic((put, meta) => {
     let n = 0; meta.codeNo = meta.codeNo || 0;
-    ids.forEach((id) => { const p = D.products.get(id); if (!p || p.del || p.code) return; let c; do { const b = '2' + String(++meta.codeNo).padStart(11, '0'); c = b + eanCheck(b); } while (byCode(c)); put('products', { ...p, code: c }); n++; });
+    ids.forEach((id) => { const p = D.products.get(id); if (!p || p.del || p.code) return; let c; do { const b = '2' + (META.pn > 1 ? String(META.pn).padStart(2, '0') + String(++meta.codeNo).padStart(9, '0') : String(++meta.codeNo).padStart(11, '0')); c = b + eanCheck(b); } while (byCode(c)); put('products', { ...p, code: c }); n++; });
     if (n) audit(put, 'توليد باركود لعدد ' + n + ' من المواد'); return n;
   });
 }
@@ -569,8 +619,8 @@ const daysW = (n) => n === 1 ? 'يوم واحد' : n === 2 ? 'يومان' : n % 
 const unb64 = (s) => { s = String(s).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), (c) => c.charCodeAt(0)); };
 const Lic = {
   r: { id: 'lic', dev: '', start: 0, seen: 0, key: '', used: [] }, back: false,
-  read() { try { return JSON.parse(localStorage.getItem('dcm-lic')) || {}; } catch (e) { return {}; } },
-  save() { try { localStorage.setItem('dcm-lic', JSON.stringify(Lic.r)); } catch (e) {} return new Promise((ok, no) => { const t = db.transaction('meta', 'readwrite', { durability: 'strict' }); t.objectStore('meta').put(Lic.r); t.oncomplete = () => ok(); t.onerror = t.onabort = () => no(t.error); }); },
+  read() { try { return JSON.parse(localStorage.getItem(NS + 'lic')) || {}; } catch (e) { return {}; } },
+  save() { try { localStorage.setItem(NS + 'lic', JSON.stringify(Lic.r)); } catch (e) {} return new Promise((ok, no) => { const t = db.transaction('meta', 'readwrite', { durability: 'strict' }); t.objectStore('meta').put(Lic.r); t.oncomplete = () => ok(); t.onerror = t.onabort = () => no(t.error); }); },
   /* رمز الجهاز وبداية التجربة محفوظان في مكانين، والأقدم يُعتمد. بداية التجربة تنتقل مع النسخة الاحتياطية */
   async init() {
     const a = await new Promise((ok, no) => { const q = db.transaction('meta').objectStore('meta').get('lic'); q.onsuccess = () => ok(q.result || {}); q.onerror = () => no(q.error); }), b = Lic.read(), AL = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
@@ -614,17 +664,132 @@ function licBody(why) {
 function gate() {
   if ($('.gate')) return; const s = Lic.state(); if (s.ok) return; closeAll();
   const el = document.createElement('div'); el.className = 'page gate'; el.style.zIndex = 38; $('#app').append(el);
-  el.innerHTML = `<header class="top"><h1>تفعيل البرنامج</h1></header><div class="scroll stack"><div class="debt" style="font-size:16px;line-height:26px">${esc(s.why)}</div><p style="line-height:27px">بياناتك محفوظة كما هي. أرسل رمز الجهاز إلى BYTE، ثم اختر ملف الترخيص الذي يصلك.</p>${licBody()}<button class="btn wh" data-a="export">حفظ نسخة احتياطية من بياناتي</button></div>`;
+  el.innerHTML = `<header class="top"><h1>تفعيل البرنامج</h1></header><div class="scroll stack"><div class="debt" style="font-size:16px;line-height:26px">${esc(s.why)}</div><p style="line-height:27px">بياناتك محفوظة كما هي. أرسل رمز الجهاز إلى BYTE، ثم اختر ملف الترخيص الذي يصلك.</p>${licBody()}${isAdmin() ? '<button class="btn wh" data-a="export">حفظ نسخة احتياطية من بياناتي</button>' : ''}</div>`;
 }
 async function licUse(text, why) {
   if (why) { await Lic.reset(text); Lic.onReset && Lic.onReset(); return; }
   const r = await Lic.put(text); $('.gate')?.remove(); if (stack.length) redraw(); render(true); toast(r.exp ? 'تم التفعيل حتى ' + r.exp : 'تم التفعيل دائمياً');
 }
 
+/* ===== حساب المحل: هاتفان أو أكثر على البيانات نفسها ===== */
+/* كلمة المرور لا تُرسل كما هي: يُشتق منها مفتاح طويل، وهو نفسه رمز الاستعادة المكتوب */
+const B32 = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+async function keyOf(user, pass) {
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits']);
+  const b = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode('diqqa-cashier-mobile|' + user), iterations: 250000 }, k, 160)); return [...b].map((x) => B32[x % 32]).join('');
+}
+const showKey = (k) => k.match(/.{4}/g).join('-'), readKey = (s) => digits(s).toUpperCase().replace(/[^A-Z0-9]/g, '');
+const userName = (s) => { const u = digits(s).trim().toLowerCase(); if (!/^[a-z0-9_-]{4,24}$/.test(u)) throw new UserError('اسم المستخدم من 4 إلى 24 حرفاً إنكليزياً أو رقماً، بلا فراغات'); return u; };
+const mailOf = (u) => u + '@cashier.byteiraq.com';
+const ERR = { 'auth/email-already-in-use': 'اسم المستخدم مستعمل، اختر اسماً آخر', 'auth/invalid-credential': 'اسم المستخدم أو كلمة المرور غير صحيحة', 'auth/invalid-login-credentials': 'اسم المستخدم أو كلمة المرور غير صحيحة', 'auth/wrong-password': 'اسم المستخدم أو كلمة المرور غير صحيحة', 'auth/user-not-found': 'اسم المستخدم أو كلمة المرور غير صحيحة', 'auth/too-many-requests': 'محاولات كثيرة، انتظر قليلاً ثم أعد المحاولة', 'auth/network-request-failed': 'لا يوجد اتصال بالإنترنت', unavailable: 'لا يوجد اتصال بالإنترنت', 'resource-exhausted': 'الخدمة مزدحمة الآن، أعد المحاولة لاحقاً' };
+const cloudErr = (e) => e instanceof UserError ? e : (console.error(e), new UserError(ERR[e && e.code] || (navigator.onLine === false || (e && e.message === 'network') ? 'لا يوجد اتصال بالإنترنت' : 'تعذّر الاتصال بحساب المحل، أعد المحاولة')));
+const within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('network')), ms))]);
+const Sync = {
+  st: 'off', pend: 0, sent: new Set(), un: null, busy: false, again: false, timer: 0, wait: 2000, onChange: () => {}, onData: () => {},
+  set(s) { if (Sync.st !== s) { Sync.st = s; Sync.onChange(); } },
+  load() { return Sync.lib ||= new Promise((ok, no) => { if (window.Cloud) return ok(); const s = document.createElement('script'); s.src = 'fb/cloud.js'; s.onload = () => ok(); s.onerror = () => { Sync.lib = null; s.remove(); no(new Error('network')); }; document.head.append(s); }).then(() => Cloud.init(NS + 'app')); },
+  outs: () => new Promise((ok, no) => { const q = db.transaction('out').objectStore('out').getAll(); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }),
+
+  /* إنشاء الحساب أو الدخول إليه. يعود رمز الاستعادة عند الإنشاء */
+  async create(user, pass) { user = userName(user); if (pass.length < 6) throw new UserError('كلمة المرور 6 أحرف أو أرقام على الأقل'); try { await within(Sync.load(), 3e4); const k = await keyOf(user, pass); await within(Cloud.create(mailOf(user), k), 3e4); await Sync.attach(user); return showKey(k); } catch (e) { throw cloudErr(e); } },
+  async login(user, pass, isKey) {
+    user = userName(user); if (META.link && META.link.user !== user) throw new UserError('هذا الهاتف مرتبط بحساب آخر: ' + META.link.user);
+    try { await within(Sync.load(), 3e4); const k = isKey ? readKey(pass) : await keyOf(user, pass); await within(Cloud.login(mailOf(user), k), 3e4); if (META.link) { Sync.start(); return; } await Sync.attach(user); } catch (e) { throw cloudErr(e); }
+  },
+  async newPass(user, old, pass, isKey) {
+    user = userName(user); if (META.link && META.link.user !== user) throw new UserError('هذا الهاتف مرتبط بحساب آخر: ' + META.link.user);
+    if (pass.length < 6) throw new UserError('كلمة المرور الجديدة 6 أحرف أو أرقام على الأقل');
+    try { await within(Sync.load(), 3e4); const k = isKey ? readKey(old) : await keyOf(user, old), n = await keyOf(user, pass); await within(Cloud.login(mailOf(user), k), 3e4); await within(Cloud.setPass(n), 3e4); if (META.link) Sync.start(); return showKey(n); } catch (e) { throw cloudErr(e); }
+  },
+  async attach(user) {
+    const uidNow = Cloud.user().uid, { n, acc } = await within(Cloud.claim(Lic.r.dev, { name: isIOS() ? 'آيفون' : /Android/.test(navigator.userAgent) ? 'أندرويد' : 'حاسبة', at: Date.now() }), 3e4), born = Math.min(META.born, acc.born || Infinity);
+    const link = { user, uid: uidNow, cur: 0, ev: 0, gen: '' };
+    if (acc.base) {
+      if (D.products.size || D.invoices.size) await snapshot();
+      const js = []; for (let i = 0; i < acc.base.n; i++) js.push(await within(Cloud.baseGet(acc.base.gen + '-' + i), 6e4));
+      await Sync.replace(js, { ...link, cur: acc.base.t, gen: acc.base.gen }, n, born);
+    } else { const gen = await Sync.base(0); await atomicLocal((m) => { const old = m.pn === n; ['invNo:invoices', 'retNo:returns', 'payNo:payments'].forEach((x) => { const [k, st] = x.split(':'), l = lastNo(D[st], n); m[k] = old ? Math.max(m[k], l) : l; }); m.pn = n; m.link = { ...link, gen }; }); }
+    if (acc.born !== META.born) Cloud.save({ born: META.born }).catch(() => {}); Lic.r.start = Math.min(Lic.r.start, META.born); await Lic.save();
+    /* ننتظر آخر العمليات والمستخدمين قبل فتح البرنامج */
+    const first = new Promise((ok) => { Sync.first = ok; }); Sync.start(); await within(first, 6e4);
+  },
+  /* نسخة كاملة في الحساب، حتى ينزّلها الهاتف الجديد دفعة واحدة بدل كل العمليات السابقة */
+  async base(t, old) {
+    const list = [['set', Object.fromEntries(SHARED.map((k) => [k, META[k]]))]]; DATA.forEach((s) => D[s].forEach((o) => list.push([s, wire(s, o)])));
+    const gen = uid(), js = chunks(list, 6e5); for (let i = 0; i < js.length; i++) await within(Cloud.basePut(gen + '-' + i, js[i]), 6e4);
+    await within(Cloud.save({ base: { gen, n: js.length, t }, born: META.born }), 6e4); if (old) for (let i = 0; i < old.n; i++) Cloud.baseDel(old.gen + '-' + i).catch(() => {}); return gen;
+  },
+  /* الهاتف الجديد: تحل بيانات المحل محل ما فيه، في عملية واحدة */
+  async replace(js, link, n, born) {
+    await queue; const M = {}, set = {}; DATA.forEach((s) => M[s] = new Map()); js.forEach((j) => JSON.parse(j).forEach(([s, o]) => s === 'set' ? Object.assign(set, o) : M[s] && M[s].set(o.id, o)));
+    const q = {}; M.moves.forEach((m) => q[m.pid] = r3((q[m.pid] || 0) + m.qty)); M.products.forEach((p) => p.qty = q[p.id] || 0);
+    const meta = { ...META, ...set, link, pn: n, born, rev: META.rev + 1, invNo: lastNo(M.invoices, n), retNo: lastNo(M.returns, n), payNo: lastNo(M.payments, n) };
+    await new Promise((ok, no) => { const tx = db.transaction([...DATA, 'out', 'meta'], 'readwrite', { durability: 'strict' }); tx.objectStore('out').clear(); DATA.forEach((s) => { const o = tx.objectStore(s); o.clear(); M[s].forEach((x) => o.put(x)); }); tx.objectStore('meta').put(meta); tx.oncomplete = ok; tx.onabort = tx.onerror = () => no(tx.error); });
+    await loadAll(); ledgerRev = -1; if (chan) chan.postMessage(meta.rev);
+  },
+
+  async start() {
+    if (!META.link) return Sync.set('off');
+    try { await Sync.load(); } catch (e) { Sync.set('wait'); clearTimeout(Sync.timer); Sync.timer = setTimeout(Sync.start, 15000); return; }
+    if (!Sync.seen) Sync.seen = Cloud.onUser((u) => { if (META.link && u !== META.link.uid) { Sync.stop(); Sync.set('login'); } });
+    const u = Cloud.user(); if (!u || u.uid !== META.link.uid) { Sync.stop(); return Sync.set('login'); }
+    Sync.stop(); Sync.set('wait'); Sync.sent.clear();
+    /* نعيد قراءة آخر دقيقتين احتياطاً، والمكرر لا يُحسب مرتين */
+    Sync.un = Cloud.listen(Math.max(0, META.link.cur - 12e4), (rows, live) => { if (rows.length) Sync.take(rows); Sync.live = live; Sync.show(); if (live && Sync.first) { queue.then(Sync.first); Sync.first = null; } if (live) { Sync.wait = 2000; Sync.kick(); } }, (e) => { console.warn(e); Sync.stop(); Sync.set(e.code === 'permission-denied' || e.code === 'unauthenticated' ? 'login' : 'wait'); if (Sync.st === 'wait') { clearTimeout(Sync.timer); Sync.timer = setTimeout(Sync.start, Sync.wait = Math.min(12e4, Sync.wait * 2)); } });
+    Sync.kick();
+  },
+  stop() { Sync.un && Sync.un(); Sync.un = null; Sync.live = false; clearTimeout(Sync.timer); },
+  show() { if (Sync.un) Sync.set(Sync.live && navigator.onLine !== false ? 'on' : 'wait'); },
+  async count() { const n = META.link ? (await Sync.outs()).length : 0; if (n !== Sync.pend) { Sync.pend = n; Sync.onChange(); } },
+  /* رفع العمليات بترتيبها. تبقى محفوظة في الهاتف إلى أن يعود تأكيدها من الحساب */
+  async kick() {
+    if (!META.link) return; Sync.count(); if (Sync.busy) { Sync.again = true; return; } if (!Sync.un) return; Sync.busy = true;
+    try {
+      const rows = (await Sync.outs()).filter((o) => !Sync.sent.has(o.id)); let i = 0;
+      while (i < rows.length && Sync.un) { const part = []; let b = 0; while (i < rows.length && part.length < 100 && (!part.length || b + rows[i].j.length * 2 < 4e6)) { b += rows[i].j.length * 2; part.push(rows[i++]); } await Cloud.push(part.map((o) => ({ id: Lic.r.dev + '-' + o.id, d: Lic.r.dev, j: o.j }))); part.forEach((o) => Sync.sent.add(o.id)); }
+    } catch (e) { console.warn(e); clearTimeout(Sync.re); Sync.re = setTimeout(Sync.kick, 2e4); }
+    finally { Sync.busy = false; if (Sync.again) { Sync.again = false; Sync.kick(); } }
+  },
+  /* تطبيق ما وصل، بالترتيب نفسه على كل الهواتف */
+  take(rows) {
+    const p = queue.then(async () => {
+      const outs = await Sync.outs(); let news = 0, neg = [];
+      await run((put, meta, drop) => {
+        news = 0; neg = []; drop.length = 0; const wait = new Map(), T = {}, dirty = new Set(), ready = {}; DATA.forEach((s) => T[s] = new Map());
+        outs.forEach((o) => JSON.parse(o.j).forEach(([s, x]) => { if (s === 'set' || PATCH.includes(s)) Object.keys(x).forEach((k) => { const w = s + '|' + (x.id || '') + '|' + k; if (!wait.has(w)) wait.set(w, new Set()); wait.get(w).add(o.id); }); }));
+        const mine = Lic.r.dev + '-', free = (s, id, k) => { const w = wait.get(s + '|' + (id || '') + '|' + k); return !w || !w.size; };
+        for (const r of rows) {
+          if (r.id.startsWith(mine)) { const id = r.id.slice(mine.length); drop.push(id); wait.forEach((w) => w.delete(id)); } else if (r.t > meta.link.cur) news++;
+          let list; try { list = JSON.parse(r.j); } catch (e) { continue; }
+          for (const [s, x] of list) {
+            if (s === 'set') { SHARED.forEach((k) => { if (k in x && free('set', '', k)) meta[k] = x[k]; }); continue; }
+            if (!D[s] || !x || !x.id) continue; const cur = T[s].get(x.id) || D[s].get(x.id);
+            if (!PATCH.includes(s)) { if (!cur) { T[s].set(x.id, x); if (s === 'moves') dirty.add(x.pid); } continue; }
+            if (!cur && x.name === undefined) continue; const o = cur ? { ...cur } : {}; Object.keys(x).forEach((k) => { if (k !== 'qty' && (!cur || free(s, x.id, k))) o[k] = x[k]; });
+            if (s === 'products') { if (!cur) { o.qty = 0; dirty.add(x.id); } } if (JSON.stringify(o) !== JSON.stringify(cur)) T[s].set(x.id, o);
+          }
+          meta.link = { ...meta.link, cur: Math.max(meta.link.cur, r.t), ev: (meta.link.ev || 0) + (r.t > meta.link.cur ? 1 : 0) };
+        }
+        if (dirty.size) { const add = (m) => { if (dirty.has(m.pid)) ready[m.pid] = r3((ready[m.pid] || 0) + m.qty); }; D.moves.forEach(add); T.moves.forEach(add); dirty.forEach((id) => { const p = T.products.get(id) || D.products.get(id); if (!p) return; const q = ready[id] || 0; if (q < 0 && p.qty >= 0) neg.push(p.name); T.products.set(id, { ...p, qty: q }); }); }
+        DATA.forEach((s) => T[s].forEach((o) => put(s, o)));
+      }, 0, true, true);
+      ledgerRev = -1; Sync.count(); Sync.onData(news, neg); if (META.link.ev >= 400) Sync.rebase();
+    });
+    queue = p.catch((e) => console.error(e)); return p;
+  },
+  async rebase() {
+    if (Sync.rb || !isAdmin() || !Sync.live) return; Sync.rb = true;
+    try { const a = await Cloud.account(); let gen = a.base.gen; if (gen === META.link.gen) gen = await Sync.base(META.link.cur, a.base); await queue; await atomicLocal((m) => { m.link = { ...m.link, gen, ev: 0 }; }); } catch (e) { console.warn(e); } finally { Sync.rb = false; }
+  },
+  async leave() { Sync.stop(); try { await Cloud.out(); } catch (e) {} await atomicLocal((m) => { m.link = null; }); await new Promise((ok) => { const t = db.transaction('out', 'readwrite'); t.objectStore('out').clear(); t.oncomplete = t.onabort = ok; }); Sync.pend = 0; Sync.set('off'); Sync.onChange(); }
+};
+const atomicLocal = (f) => { const p = queue.then(() => run((_, m) => f(m), 0, false, true)); queue = p.catch(() => {}); return p; };
+window.addEventListener('online', () => { if (META.link) { Sync.un ? Sync.show() : Sync.start(); Sync.kick(); } }); window.addEventListener('offline', () => Sync.show());
+
 /* الواجهة */
 const $ = (s, r) => (r || document).querySelector(s);
 const svg = (p, w) => `<svg aria-hidden="true" width="${w || 24}" height="${w || 24}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg>`;
-const P = { scan: 'M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7.5 8v8M11 8v8M14 8v8M17 8v8', back: 'M9 5l7 7-7 7', x: 'M6 6l12 12M18 6L6 18', plus: 'M12 5v14M5 12h14', gear: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2', cart: 'M3 4h2l2.5 11h10l2-8H6M9 20h.01M16 20h.01', bill: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6', box: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.500l8 4.500 8-4.500M12 12v9', user: 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21c0-4 3.500-7 8-7s8 3 8 7', chart: 'M5 20V11M10 20V5M15 20v-7M20 20V8M3 20h18', cal: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', tag: 'M4 5v14M7 5v14M10 5v9M13 5v14M16 5v9M20 5v14', save: 'M7 18a4.500 4.500 0 0 1-.5-9 6 6 0 0 1 11.500 1.500A3.800 3.800 0 0 1 17.500 18M12 21v-8M9 16l3-3 3 3' };
+const P = { scan: 'M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7.5 8v8M11 8v8M14 8v8M17 8v8', back: 'M9 5l7 7-7 7', x: 'M6 6l12 12M18 6L6 18', plus: 'M12 5v14M5 12h14', gear: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2', cart: 'M3 4h2l2.5 11h10l2-8H6M9 20h.01M16 20h.01', bill: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6', box: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.500l8 4.500 8-4.500M12 12v9', user: 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21c0-4 3.500-7 8-7s8 3 8 7', chart: 'M5 20V11M10 20V5M15 20v-7M20 20V8M3 20h18', cal: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', tag: 'M4 5v14M7 5v14M10 5v9M13 5v14M16 5v9M20 5v14', users: 'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7M2.500 20c0-3.500 3-6 6.500-6s6.500 2.500 6.500 6M16 4.500a3.500 3.500 0 0 1 0 6.500M18 14.500c2.200.8 3.500 2.900 3.500 5.500', save: 'M7 18a4.500 4.500 0 0 1-.5-9 6 6 0 0 1 11.500 1.500A3.800 3.800 0 0 1 17.500 18M12 21v-8M9 16l3-3 3 3' };
 const ICONS = [
   [P.box, '#8C8AF5,#4F46C8'], ['M10 2h4v4l2 3v11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V9l2-3zM8 13h8', '#4FB3F6,#1769D2'], ['M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 11h1.500a2.500 2.500 0 0 1 0 5H17M8 3v2M12 3v2', '#F78A5B,#C93F1D'], ['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M9 9h.01M15 10h.01M10 15h.01M15 15h.01', '#F5B740,#B96A08'], ['M8 3h8v3l2 4v11H6V10l2-4zM6 10h12', '#48C78E,#157F57'],
   ['M8 4l4 2 4-2 5 4-3 4-1-1v9H7v-9l-1 1-3-4z', '#F272A8,#BE1D62'], ['M7 3h10v18H7zM11 18h2', '#7C8594,#3B4350'], ['M10 3h4v3h-4zM8 9a3 3 0 0 1 3-3h2a3 3 0 0 1 3 3v12H8z', '#B57BF2,#7429C4'], ['M4 20L15 9M14 4l6 6-3 3-6-6z', '#4CC7D1,#0E7482'], ['M12 20s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11', '#F0736F,#B91C1C']];
@@ -636,7 +801,7 @@ const HOME = [['tab', 'sale', 'البيع', P.cart, '#FFA23F,#EA6A0A', '#A34400'
 
 const U = { lab: new Map(), labF: '', start: 1, tab: 'home', cat: '', q: '', cart: new Map(), disc: 0, debt: false, cid: '', paid: 0, lowOnly: false, debtOnly: false, from: day0(Date.now()), to: day0(Date.now()), preset: 'today', set: 'gen', max: 60 };
 let stack = [], unlocked = false;
-const input = (id, label, val, o = {}) => `<div class="f"><label for="${id}">${label}</label><input class="in" id="${id}" value="${esc(val)}" ${o.num ? 'inputmode="decimal" data-num' : ''} ${o.tel ? 'inputmode="tel"' : ''} ${o.list ? `list="${o.list}"` : ''} placeholder="${esc(o.ph || '')}" autocomplete="off" ${o.on ? `data-i="${o.on}"` : ''}></div>`;
+const input = (id, label, val, o = {}) => `<div class="f"><label for="${id}">${label}</label><input class="in" id="${id}" value="${esc(val)}" ${o.num ? 'inputmode="decimal" data-num' : ''} ${o.tel ? 'inputmode="tel"' : ''} ${o.list ? `list="${o.list}"` : ''} placeholder="${esc(o.ph || '')}" autocomplete="off" ${o.pass ? 'type="password" dir="ltr"' : o.ltr ? 'dir="ltr" autocapitalize="none" spellcheck="false"' : ''} ${o.on ? `data-i="${o.on}"` : ''}></div>`;
 const val = (id) => $('#' + id).value, nval = (id) => num(val(id));
 let toastT;
 function toast(t, err) { $('.toast')?.remove(); const e = document.createElement('div'); e.className = 'toast' + (err ? ' err' : ''); e.setAttribute('role', 'status'); e.textContent = t; $('#app').append(e); clearTimeout(toastT); toastT = setTimeout(() => e.remove(), err ? 3800 : 2200); }
@@ -651,10 +816,10 @@ const cats = () => [...new Set(products().map((p) => p.cat).filter(Boolean))].so
 const licNote = () => { const s = Lic.state(); return s.ok && (s.trial || (s.left >= 0 && s.left <= 7)) ? `<button class="card between" style="width:100%;margin-top:22px" data-a="goSet" data-v="lic"><span>${s.trial ? 'نسخة تجريبية' : 'ينتهي اشتراكك قريباً'}</span><b style="color:#A84300">المتبقي ${daysW(s.left)}</b></button>` : ''; };
 const VIEWS = {
   home() {
-    const t = day0(Date.now()), r = report(t, t), low = products().filter(isLow).length, deb = customers().filter((c) => balance(c.id) > 0).length;
-    return `<header class="top" style="padding-bottom:18px"><div class="row">${META.logo ? `<img src="${esc(META.logo)}" alt="" style="width:44px;height:44px;object-fit:contain;background:#fff;border-radius:12px">` : LOGO(46)}<div style="flex:1;min-width:0"><h1>${esc(META.shop || 'دقّة كاشير برو موبايل')}</h1><div style="font-size:13px;color:#D3D4D9;line-height:20px">${['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'][new Date().getDay()]} ${dstr(t)}</div></div></div>
-      <button class="today" data-a="todayRep"><span><span class="l">مبيعات اليوم</span><b>${money(r.net)} <small>د.ع</small></b></span><span><span class="l">الفواتير</span><b>${r.count}</b></span></button></header>
-      <div class="scroll"><div class="home">${HOME.map(([a, v, n, p, g, s]) => { const b = v === 'stock' ? low : v === 'cust' ? deb : 0; return `<button data-a="${a}" data-v="${v}"><span class="wrap3"><span class="i3" style="--s:${s};background:linear-gradient(150deg,${g})">${svg(p)}</span>${b ? `<span class="badge">${b > 99 ? '99+' : b}</span>` : ''}</span><span>${n}</span></button>`; }).join('')}</div>${licNote()}${products().length ? '' : '<div class="stack" style="margin-top:22px"><button class="btn or" data-a="prod">إضافة أول مادة</button><button class="btn wh" data-a="demo">تجربة بمواد جاهزة</button></div>'}</div>`;
+    const t = day0(Date.now()), all = can('rep'), r = report(t, t, all ? '' : ME.id), neg = products().filter((p) => p.qty < 0), low = products().filter(isLow).length, deb = customers().filter((c) => balance(c.id) > 0).length;
+    return `<header class="top" style="padding-bottom:18px"><div class="row">${META.logo ? `<img src="${esc(META.logo)}" alt="" style="width:44px;height:44px;object-fit:contain;background:#fff;border-radius:12px">` : LOGO(46)}<div style="flex:1;min-width:0"><h1>${esc(META.shop || 'دقّة كاشير برو موبايل')}</h1><div style="font-size:13px;color:#D3D4D9;line-height:20px">${['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'][new Date().getDay()]} ${dstr(t)}${users().length > 1 && ME ? ' · ' + esc(ME.name) : ''}</div>${META.link ? `<button id="syn" class="syn" data-a="goSet" data-v="${isAdmin() ? 'shop' : 'me'}">${synText()}</button>` : ''}</div></div>
+      <button class="today" data-a="todayRep"><span><span class="l">${all ? 'مبيعات اليوم' : 'مبيعاتي اليوم'}</span><b>${money(r.net)} <small>د.ع</small></b></span><span><span class="l">الفواتير</span><b>${r.count}</b></span></button></header>
+      <div class="scroll">${neg.length ? `<button class="debt" style="width:100%;text-align:right;margin-bottom:14px" data-a="negs">بيعت أكثر من الموجود: ${neg.slice(0, 3).map((p) => esc(p.name) + ' (' + fmt(p.qty) + ')').join('، ')}${neg.length > 3 ? ' وغيرها' : ''}. راجع الكمية في المخزون.</button>` : ''}<div class="home">${HOME.filter(([, v]) => v === 'rep' ? all : v === 'bak' ? isAdmin() : true).map(([a, v, n, p, g, s]) => { const b = v === 'stock' ? low : v === 'cust' ? deb : 0; return `<button data-a="${a}" data-v="${v}"><span class="wrap3"><span class="i3" style="--s:${s};background:linear-gradient(150deg,${g})">${svg(p)}</span>${b ? `<span class="badge">${b > 99 ? '99+' : b}</span>` : ''}</span><span>${n}</span></button>`; }).join('')}</div>${licNote()}${products().length || !can('prod') ? '' : '<div class="stack" style="margin-top:22px"><button class="btn or" data-a="prod">إضافة أول مادة</button><button class="btn wh" data-a="demo">تجربة بمواد جاهزة</button></div>'}</div>`;
   },
   labels() {
     const s = labSize(), no = products().filter((p) => !p.code).length, c = labCfg();
@@ -664,8 +829,8 @@ const VIEWS = {
   },
   sale: () => head('نقطة البيع', searchBar('ابحث باسم المادة أو الباركود', 'sale')) + `<div class="chips">${['', ...cats()].map((c) => `<button class="chip ${U.cat === c ? 'on' : ''}" data-a="cat" data-v="${esc(c)}">${esc(c || 'الكل')}</button>`).join('')}</div><div class="scroll" id="list"></div><div id="bar"></div>`,
   bills: () => head('الفواتير', searchBar('ابحث برقم الفاتورة أو اسم العميل')) + '<div class="scroll" id="list"></div>',
-  stock: () => head('المخزون', searchBar('ابحث باسم المادة أو الباركود', 'stock')) + `<div class="chips"><button class="chip ${U.lowOnly ? '' : 'on'}" data-a="low" data-v="">كل المواد</button><button class="chip ${U.lowOnly ? 'on' : ''}" data-a="low" data-v="1">قاربت على النفاد (${products().filter(isLow).length})</button></div><div class="scroll" id="list"></div><div class="foot"><button class="btn or" data-a="prod">${svg(P.plus)}مادة جديدة</button></div>`,
-  cust: () => head('العملاء', searchBar('ابحث باسم العميل أو هاتفه')) + `<div class="chips"><button class="chip ${U.debtOnly ? '' : 'on'}" data-a="debtors" data-v="">كل العملاء</button><button class="chip ${U.debtOnly ? 'on' : ''}" data-a="debtors" data-v="1">عليهم ديون</button></div><div class="scroll" id="list"></div><div class="foot"><button class="btn or" data-a="cust">${svg(P.plus)}عميل جديد</button></div>`,
+  stock: () => head('المخزون', searchBar('ابحث باسم المادة أو الباركود', 'stock')) + `<div class="chips"><button class="chip ${U.lowOnly ? '' : 'on'}" data-a="low" data-v="">كل المواد</button><button class="chip ${U.lowOnly ? 'on' : ''}" data-a="low" data-v="1">قاربت على النفاد (${products().filter(isLow).length})</button></div><div class="scroll" id="list"></div>${can('prod') ? `<div class="foot"><button class="btn or" data-a="prod">${svg(P.plus)}مادة جديدة</button></div>` : ''}`,
+  cust: () => head('العملاء', searchBar('ابحث باسم العميل أو هاتفه')) + `<div class="chips"><button class="chip ${U.debtOnly ? '' : 'on'}" data-a="debtors" data-v="">كل العملاء</button><button class="chip ${U.debtOnly ? 'on' : ''}" data-a="debtors" data-v="1">عليهم ديون</button></div><div class="scroll" id="list"></div>${can('cust') ? `<div class="foot"><button class="btn or" data-a="cust">${svg(P.plus)}عميل جديد</button></div>` : ''}`,
   rep: () => {
     const r = report(U.from, U.to), k = (i, l, v) => `<div class="card stack" style="gap:6px">${`<span class="ico" style="width:40px;height:40px;background:linear-gradient(160deg,${i[1]})">${svg(i[0])}</span>`}<span class="mut">${l}</span><span class="kpi">${v}</span></div>`;
     return head('تقارير البيع', `<div style="padding:0 2px"><div style="color:#E4E5E8;font-size:14px">صافي المبيعات</div><div style="font-size:34px;font-weight:800;line-height:50px">${money(r.net)} <span style="font-size:17px">د.ع</span></div></div>`) +
@@ -673,6 +838,7 @@ const VIEWS = {
       <div class="g2">${k([P.chart, '#48C78E,#157F57'], 'الأرباح', money(r.profit))}${k(['M3 8h18v12H3zM6 8V4h12v4M15 14h2', '#FFA23F,#DB5C00'], 'النقد الداخل', money(r.cash))}${k(['M5 3h14v18H5zM9 8h6M9 12h6M9 16h3', '#F0736F,#B91C1C'], 'مبيعات بالدين', money(r.credit))}${k([P.user, '#8C8AF5,#4F46C8'], 'ديون مستلمة', money(r.got))}</div>
       ${r.noCost ? '<div class="debt">توجد مواد بيعت بلا سعر شراء، فالربح أعلى من الحقيقي</div>' : ''}
       <div class="list">${[['عدد الفواتير', r.count], ['مجموع الفواتير', money(r.sales)], ['الخصومات', money(r.disc)], ['المرتجع', money(r.back)], ['منه أُعيد نقداً', money(r.refund)]].map(([a, b]) => `<div class="li between" style="min-height:46px"><span>${a}</span><b>${b}</b></div>`).join('')}</div>
+      ${r.sellers.length > 1 ? `<h2 style="font-size:16px;font-weight:800">المبيعات حسب البائع</h2><div class="list">${r.sellers.map((t) => `<div class="li"><span class="g nm">${esc(t.name)}</span><span class="mut">${t.n} فاتورة</span><b>${money(t.amt)}</b></div>`).join('')}</div>` : ''}
       <h2 style="font-size:16px;font-weight:800">أكثر المواد مبيعاً</h2>${r.top.length ? `<div class="list">${r.top.slice(0, 10).map((t) => `<div class="li"><span class="g nm">${esc(t.name)}</span><span class="mut">${fmt(t.qty)}</span><b>${money(t.amt)}</b></div>`).join('')}</div>` : '<div class="empty">لا توجد مبيعات في هذه المدة</div>'}
       <div class="list">${[['قيمة البضاعة الحالية', money(stockValue())], ['مجموع ديون العملاء الآن', money(totalDebts())]].map(([a, b]) => `<div class="li between" style="min-height:46px"><span>${a}</span><b>${b}</b></div>`).join('')}</div>
       <button class="btn dk" data-a="repPdf">مشاركة التقرير PDF</button></div>`;
@@ -687,20 +853,20 @@ const LISTS = {
   sale() {
     const all = products().filter((p) => (!U.cat || p.cat === U.cat) && match(p));
     cartBar();
-    if (!products().length) return `<div class="empty">لا توجد مواد بعد. أضف موادك من المخزون لتبدأ البيع.<div class="stack" style="margin-top:16px"><button class="btn or" data-a="prod">إضافة أول مادة</button><button class="btn wh" data-a="demo">تجربة بمواد جاهزة</button></div></div>`;
+    if (!products().length) return `<div class="empty">لا توجد مواد بعد. ${can('prod') ? 'أضف موادك من المخزون لتبدأ البيع.<div class="stack" style="margin-top:16px"><button class="btn or" data-a="prod">إضافة أول مادة</button><button class="btn wh" data-a="demo">تجربة بمواد جاهزة</button></div>' : 'يضيفها المدير.'}</div>`;
     if (!all.length) return '<div class="empty">لا توجد مادة بهذا الاسم</div>';
     const nr = U.cart.size; return (U.resume && nr ? `<div class="resume"><b>لديك بيع غير مكتمل</b><span>${nr === 1 ? 'مادة واحدة' : nr === 2 ? 'مادتان' : count(nr, 'مادة', '', 'مواد')}، ${money(sum().sub)} د.ع</span><div class="g2"><button class="btn or" data-a="resume">متابعة</button><button class="btn rd" data-a="cancelSale">إلغاء البيع</button></div></div>` : '') + `<div class="grid">${all.slice(0, U.max).map((p) => { const n = inCart(p.id); return `<div class="tw"><button class="tile ${n ? 'on' : ''} ${p.qty <= 0 ? 'out' : ''}" data-a="add" data-v="${p.id}">${ico(p.icon)}<span><span class="nm">${esc(p.name)}</span><br><span class="mut">${p.qty <= 0 ? 'نفدت' : money(p.price) + ' للقطعة'}</span></span>${n ? `<span class="badge">${fmt(n)}</span>` : ''}</button>${n ? `<button class="step tm" data-a="dec" data-v="${U.cart.has(p.id) ? p.id : p.id + '#'}" aria-label="إنقاص ${esc(p.name)}">−</button>` : ''}${p.pack > 1 && p.qty >= p.pack ? `<button class="boxb" data-a="add" data-v="${p.id}#">+ كارتونة (${fmt(p.pack)})</button>` : ''}</div>`; }).join('')}</div>` + more(all.length);
   },
   bills() {
-    const q = norm(U.q), all = [...D.invoices.values()].filter((i) => !q || String(i.no) === q || norm(i.name).includes(q)).sort((a, b) => b.no - a.no);
+    const q = norm(U.q), all = [...D.invoices.values()].filter((i) => !q || String(i.no) === q || norm(i.name).includes(q)).sort((a, b) => b.ts - a.ts);
     if (!all.length) return `<div class="empty">${q ? 'لا توجد نتيجة' : 'لا توجد فواتير بعد'}</div>`;
     const ret = new Set([...D.returns.values()].map((r) => r.invId));
-    return `<div class="list">${all.slice(0, U.max).map((i) => `<button class="li" data-a="inv" data-v="${i.id}"><span class="g"><span class="nm">${i.no} — ${esc(i.name)}</span><br><span class="mut">${dstr(i.ts)} ${tstr(i.ts)}</span></span><span style="text-align:left"><b>${money(i.total)}</b><br><span class="mut" style="${i.total > i.paid ? 'color:#9B1C1C' : ''}">${ret.has(i.id) ? 'فيها مرتجع' : i.total > i.paid ? 'بالدين' : 'نقداً'}</span></span></button>`).join('')}</div>` + more(all.length);
+    return `<div class="list">${all.slice(0, U.max).map((i) => `<button class="li" data-a="inv" data-v="${i.id}"><span class="g"><span class="nm"><bdi>${i.no}</bdi> — ${esc(i.name)}</span><br><span class="mut">${dstr(i.ts)} ${tstr(i.ts)}${i.by && users().length > 1 ? ' · ' + esc(i.by) : ''}</span></span><span style="text-align:left"><b>${money(i.total)}</b><br><span class="mut" style="${i.total > i.paid ? 'color:#9B1C1C' : ''}">${ret.has(i.id) ? 'فيها مرتجع' : i.total > i.paid ? 'بالدين' : 'نقداً'}</span></span></button>`).join('')}</div>` + more(all.length);
   },
   stock() {
     const all = products().filter((p) => (!U.lowOnly || isLow(p)) && match(p));
     if (!all.length) return `<div class="empty">${products().length ? 'لا توجد مواد هنا' : 'أضف أول مادة لتبدأ'}</div>`;
-    return `<div class="list">${all.slice(0, U.max).map((p) => `<button class="li" data-a="prod" data-v="${p.id}">${ico(p.icon)}<span class="g"><span class="nm">${esc(p.name)}</span><br><span class="mut">بيع ${money(p.price)} · شراء ${money(p.cost)}${inBoxes(p.qty, p.pack) ? '<br>' + inBoxes(p.qty, p.pack) : ''}</span></span><span style="text-align:left"><b style="${isLow(p) ? 'color:#B91C1C' : ''}">${fmt(p.qty)}</b><br><span class="mut">${p.qty <= 0 ? 'نفدت' : isLow(p) ? 'قليلة' : 'متوفر'}</span></span></button>`).join('')}</div>` + more(all.length);
+    return `<div class="list">${all.slice(0, U.max).map((p) => `<button class="li" data-a="prod" data-v="${p.id}">${ico(p.icon)}<span class="g"><span class="nm">${esc(p.name)}</span><br><span class="mut">بيع ${money(p.price)}${can('rep') ? ' · شراء ' + money(p.cost) : ''}${inBoxes(p.qty, p.pack) ? '<br>' + inBoxes(p.qty, p.pack) : ''}</span></span><span style="text-align:left"><b style="${isLow(p) ? 'color:#B91C1C' : ''}">${fmt(p.qty)}</b><br><span class="mut">${p.qty <= 0 ? 'نفدت' : isLow(p) ? 'قليلة' : 'متوفر'}</span></span></button>`).join('')}</div>` + more(all.length);
   },
   cust() {
     const q = norm(U.q), all = customers().filter((c) => (!U.debtOnly || balance(c.id) > 0) && (!q || norm(c.name).includes(q) || c.phone.includes(q))).sort((a, b) => balance(b.id) - balance(a.id) || a.name.localeCompare(b.name, 'ar'));
@@ -738,7 +904,8 @@ function render(keep) {
 function open(kind, fn, after) { const el = document.createElement('div'); el.className = kind; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); $('#app').append(el); el.style.zIndex = 10 + stack.length; const s = { el, fn, after }; stack.push(s); draw(s); return s; }
 function draw(s) { const y = $('.scroll', s.el)?.scrollTop; s.el.innerHTML = s.fn(); if (y) $('.scroll', s.el).scrollTop = y; s.after && s.after(s.el); }
 const redraw = () => stack.length && draw(stack[stack.length - 1]);
-function close() { const s = stack.pop(); if (s) { s.el.remove(); s.end && s.end(); } }
+let stale = false;
+function close() { const s = stack.pop(); if (s) { s.el.remove(); s.end && s.end(); } if (stale && !stack.length) { stale = false; render(true); } }
 function closeAll() { while (stack.length) close(); }
 const page = (title, body, foot) => `<header class="top"><div class="row"><button class="ib" data-a="close" aria-label="رجوع">${svg(P.back)}</button><h1>${title}</h1></div></header><div class="scroll stack">${body}</div>${foot ? `<div class="foot">${foot}</div>` : ''}`;
 const ask = (title, text, yes, act, red) => { const s = open('dim', () => `<div class="pop"><h2>${title}</h2><p style="line-height:26px">${text}</p><div class="g2"><button class="btn ${red ? 'rd' : 'or'}" data-a="yes">${yes}</button><button class="btn" data-a="close">رجوع</button></div></div>`); s.yes = act; };
@@ -747,10 +914,10 @@ function cartPage() {
   open('page', () => {
     const { sub, total } = sum(), c = U.cid && D.customers.get(U.cid), bal = c ? balance(c.id) : 0;
     return page('السلة والدفع', `<div class="list">${[...U.cart.keys()].map(cl).map((l) => { const p = l.p; return `<div class="li" style="flex-wrap:wrap"><span class="g"><span class="nm">${esc(p.name)}</span><br><span class="mut">${nOf(l.n, l.box)}${l.box ? ' (' + fmt(l.qty) + ' قطعة)' : ''} × ${money(l.price)} = <b>${money(l.price * l.n)}</b></span></span><button class="step" data-a="dec" data-v="${l.key}" aria-label="إنقاص">−</button><input class="q" inputmode="decimal" value="${fmt(l.n)}" data-c="qty" data-v="${l.key}" aria-label="عدد ${esc(p.name)}"><button class="step p" data-a="inc" data-v="${l.key}" aria-label="زيادة">+</button>${!l.box && p.pack > 1 && !U.cart.has(p.id + '#') ? `<button class="boxb in" data-a="boxOf" data-v="${p.id}">+ كارتونة (${fmt(p.pack)} قطعة) بـ ${money(boxPrice(p))}</button>` : ''}</div>`; }).join('')}</div>
-      <div class="g2"><button class="btn ${U.debt ? 'wh' : 'dk'}" data-a="mode" data-v="">نقداً</button><button class="btn ${U.debt ? 'dk' : 'wh'}" data-a="mode" data-v="1">بالدين</button></div>
+      ${can('debt') ? `<div class="g2"><button class="btn ${U.debt ? 'wh' : 'dk'}" data-a="mode" data-v="">نقداً</button><button class="btn ${U.debt ? 'dk' : 'wh'}" data-a="mode" data-v="1">بالدين</button></div>` : ''}
       <button class="card between" style="width:100%;min-height:54px" data-a="pick"><span>العميل</span><b>${c ? esc(c.name) : U.debt ? 'اختر العميل' : 'عميل نقدي'}</b></button>
       ${c && bal ? `<div class="debt between"><span>عليه دين سابق</span><span>${money(bal)} د.ع</span></div>` : ''}
-      <div class="g2">${input('disc', 'الخصم', U.disc ? money(U.disc) : '', { num: 1, ph: '0', on: 'disc' })}${U.debt ? input('paid', 'المبلغ الواصل الآن', U.paid ? money(U.paid) : '', { num: 1, ph: '0', on: 'paid' }) : ''}</div>
+      <div class="g2">${can('disc') ? input('disc', 'الخصم', U.disc ? money(U.disc) : '', { num: 1, ph: '0', on: 'disc' }) : ''}${U.debt ? input('paid', 'المبلغ الواصل الآن', U.paid ? money(U.paid) : '', { num: 1, ph: '0', on: 'paid' }) : ''}</div>
       ${U.debt ? `<div class="card between"><span>ديونه بعد الفاتورة</span><b id="aft">${money(bal + total - U.paid)} د.ع</b></div>` : ''}
       <button class="btn rd" data-a="clear">إفراغ السلة</button>`,
       `<div class="between"><b>إجمالي الحساب</b><span style="font-size:27px;font-weight:800" id="tot">${money(total)} د.ع</span></div><button class="btn or big" data-a="sell">حفظ الفاتورة</button>`);
@@ -758,13 +925,14 @@ function cartPage() {
 }
 function pickPage() {
   let q = '';
-  const l = () => { const n = norm(q), a = customers().filter((c) => !n || norm(c.name).includes(n) || c.phone.includes(n)).sort((a, b) => a.name.localeCompare(b.name, 'ar')); return `${n && !a.some((c) => norm(c.name) === n) ? `<button class="btn or" data-a="quick">إضافة «${esc(q.trim())}» عميلاً جديداً</button>` : ''}<div class="list">${a.slice(0, 80).map((c) => `<button class="li" data-a="setCust" data-v="${c.id}"><span class="g nm">${esc(c.name)}</span><b>${money(balance(c.id))}</b></button>`).join('') || '<div class="empty">اكتب اسم العميل لإضافته</div>'}</div>`; };
+  const l = () => { const n = norm(q), a = customers().filter((c) => !n || norm(c.name).includes(n) || c.phone.includes(n)).sort((a, b) => a.name.localeCompare(b.name, 'ar')); return `${can('cust') && n && !a.some((c) => norm(c.name) === n) ? `<button class="btn or" data-a="quick">إضافة «${esc(q.trim())}» عميلاً جديداً</button>` : ''}<div class="list">${a.slice(0, 80).map((c) => `<button class="li" data-a="setCust" data-v="${c.id}"><span class="g nm">${esc(c.name)}</span><b>${money(balance(c.id))}</b></button>`).join('') || '<div class="empty">اكتب اسم العميل لإضافته</div>'}</div>`; };
   const s = open('page', () => page('اختيار العميل', `<input class="in" id="pq" data-i="pq" placeholder="اكتب اسم العميل" aria-label="اسم العميل" autocomplete="off">${U.debt ? '' : '<button class="btn wh" data-a="setCust" data-v="">عميل نقدي</button>'}<div id="pl" class="stack">${l()}</div>`));
   s.pq = (v) => { q = v; $('#pl').innerHTML = l(); }; s.name = () => q;
 }
 function docPage(title, d, btns, top) { open('page', () => page(title, (top || '') + '<div class="paper"></div>', btns), (el) => { try { $('.paper', el).append(...drawDoc(d())); } catch (e) { console.error(e); } }); }
-const invPage = (id, fresh) => docPage(fresh ? 'حُفظت الفاتورة' : 'فاتورة ' + D.invoices.get(id).no, () => invoiceDoc(D.invoices.get(id)), `<div class="g2"><button class="btn gr" data-a="invWa" data-v="${id}">واتساب</button><button class="btn dk" data-a="invPdf" data-v="${id}">مشاركة PDF</button><button class="btn" data-a="invPrint" data-v="${id}">طباعة</button><button class="btn rd" data-a="ret" data-v="${id}">إرجاع</button></div>${fresh ? '<button class="btn or big" data-a="newSale">بيع جديد</button>' : ''}`);
+const invPage = (id, fresh) => docPage(fresh ? 'حُفظت الفاتورة' : 'فاتورة ' + D.invoices.get(id).no, () => invoiceDoc(D.invoices.get(id)), `<div class="g2"><button class="btn gr" data-a="invWa" data-v="${id}">واتساب</button><button class="btn dk" data-a="invPdf" data-v="${id}">مشاركة PDF</button><button class="btn" data-a="invPrint" data-v="${id}">طباعة</button>${can('ret') ? `<button class="btn rd" data-a="ret" data-v="${id}">إرجاع</button>` : ''}</div>${fresh ? '<button class="btn or big" data-a="newSale">بيع جديد</button>' : ''}`);
 function retPage(id) {
+  if (no('ret')) return;
   const inv = D.invoices.get(id), was = returned(id), W = {}; const left = (i) => r3(i.qty - (was[ik(i)] || 0));
   if (!inv.items.some((i) => left(i) > 0)) return toast('أُرجعت هذه الفاتورة كاملة سابقاً', 1);
   const s = open('page', () => page('إرجاع من فاتورة ' + inv.no, `<div class="list">${inv.items.map((i) => `<div class="li"><span class="g"><span class="nm">${esc(i.name)}</span><br><span class="mut">${i.box ? 'بيعت بالكارتونة، ' : ''}المتاح للإرجاع ${fmt(left(i))} قطعة</span></span><button class="step" data-a="rDec" data-v="${ik(i)}" aria-label="إنقاص">−</button><input class="q" inputmode="decimal" value="${fmt(W[ik(i)] || 0)}" data-c="rQty" data-v="${ik(i)}" aria-label="كمية إرجاع ${esc(i.name)}"><button class="step p" data-a="rInc" data-v="${ik(i)}" aria-label="زيادة">+</button></div>`).join('')}</div><button class="btn wh" data-a="rAll">إرجاع كل المواد</button><p class="mut">تعود المواد إلى المخزون، ويُخصم المبلغ من دين الفاتورة إن وجد، والباقي يُعاد نقداً.</p>`, '<button class="btn or big" data-a="rSave">حفظ الإرجاع</button>'));
@@ -775,6 +943,7 @@ const boxFields = (pack, cost) => `<div class="g2">${input('bn', 'عدد الك�
 const readBox = () => ({ boxes: nval('bn'), pack: nval('bp'), boxCost: nval('bc'), extra: nval('bx') });
 function segSet(s, on) { s.box = !!on; s.el.querySelectorAll('.seg button').forEach((b, i) => { b.className = 'btn ' + (!!i === s.box ? 'dk' : 'wh'); }); s.el.querySelectorAll('[data-box]').forEach((e) => { e.hidden = (e.dataset.box === '1') !== s.box; }); s.calc(); }
 function prodPage(id, code, after) {
+  if (no('prod')) return;
   const old = D.products.get(id), p = old || { name: '', code: code || '', cat: '', cost: '', price: '', qty: '', min: 5, icon: 0 }; let icon = p.icon;
   const s = open('page', () => page(id ? 'تعديل مادة' : 'مادة جديدة', `${id ? `<button class="btn dk" data-a="stockIn" data-v="${id}">${svg(P.plus)}إضافة كمية واصلة</button>` : ''}
     <div class="row" style="align-items:flex-end"><div style="flex:1;min-width:0">${input('pcode', 'الباركود', p.code, { ph: 'اختياري' })}</div><button class="ib or" style="height:50px" data-a="scan" data-v="form" aria-label="قراءة الباركود">${svg(P.scan, 26)}</button></div>
@@ -792,7 +961,7 @@ function prodPage(id, code, after) {
     let cost = nval('pcost'); if (b) { const ok = b.pack > 0; cost = ok ? b.boxCost / b.pack : 0; c.value = ok && b.boxCost ? money(cost) : ''; q.value = ok && (b.boxes || b.extra) ? fmt(r3(b.boxes * b.pack + b.extra)) : ''; }
     const pr = nval('pprice'), e = $('#psum', s.el); e.hidden = !(cost && pr); if (!e.hidden) { const g = pr - cost; e.className = 'sumline' + (g < 0 ? ' bad' : ''); e.textContent = (g < 0 ? 'خسارة القطعة ' : 'ربح القطعة ') + money(Math.abs(g)) + (b ? '، والكارتونة ' + money(Math.abs(g * b.pack)) : ''); }
   };
-  s.read = () => { const b = s.box ? readBox() : null, c = b && carton(b); return { id, name: val('pname'), code: val('pcode'), cat: val('pcat'), cost: c ? c.cost : id && val('pcost') === money(p.cost) ? p.cost : nval('pcost'), price: nval('pprice'), qty: c ? c.qty : nval('pqty'), min: nval('pmin'), pack: b ? b.pack : id ? nval('ppack') : 0, boxPrice: b || id ? nval('pbp') : 0, icon }; };
+  s.read = () => { const b = s.box ? readBox() : null, c = b && carton(b); return { id, base: old, name: val('pname'), code: val('pcode'), cat: val('pcat'), cost: c ? c.cost : id && val('pcost') === money(p.cost) ? p.cost : nval('pcost'), price: nval('pprice'), qty: c ? c.qty : nval('pqty'), min: nval('pmin'), pack: b ? b.pack : id ? nval('ppack') : 0, boxPrice: b || id ? nval('pbp') : 0, icon }; };
   /* مادة أخرى: يبقى القسم والأيقونة وطريقة الشراء وعدد قطع الكارتونة */
   s.next = () => { ['pcode', 'pname', 'pcost', 'pprice', 'pqty', 'pbp', 'bn', 'bc', 'bx'].forEach((k) => { $('#' + k, s.el).value = ''; }); s.dirty = true; s.calc(); const l = $('#cl', s.el), c = val('pcat').trim(); if (c && ![...l.options].some((o) => o.value === c)) l.append(new Option('', c)); $('.scroll', s.el).scrollTop = 0; $('#pname', s.el).focus({ preventScroll: true }); };
   s.end = () => { if (s.dirty) render(true); };
@@ -801,6 +970,7 @@ function prodPage(id, code, after) {
 /* سعر القطعة يشبه سعر الكارتونة */
 const oddPrice = (f) => f.pack > 1 && ((f.cost > 0 && f.price >= 3 * f.cost && f.price >= .8 * f.cost * f.pack) || (f.boxPrice > 0 && f.price >= .9 * f.boxPrice));
 function stockPage(id) {
+  if (no('prod')) return;
   const p = D.products.get(id), pk = p.pack > 1;
   const s = open('dim', () => `<div class="pop"><h2>إضافة كمية — ${esc(p.name)}</h2><p class="mut">الموجود الآن ${fmt(p.qty)} ${inBoxes(p.qty, p.pack) ? '(' + inBoxes(p.qty, p.pack) + ')' : ''}</p>${seg(pk)}<div data-box="1">${boxFields(p.pack, pk ? p.cost * p.pack : 0)}</div><div data-box="0" class="g2">${input('iq', 'الكمية الواصلة', '', { num: 1, on: 'box' })}${input('ic', 'سعر شراء القطعة', money(p.cost), { num: 1, on: 'box' })}</div><div class="sumline" id="isum"></div><div class="g2"><button class="btn or" data-a="stockSave" data-v="${id}">حفظ</button><button class="btn" data-a="close">رجوع</button></div></div>`);
   s.val = () => { if (!s.box) return { qty: nval('iq'), cost: val('ic') === money(p.cost) ? p.cost : nval('ic'), pack: 0 }; const b = readBox(), c = carton(b); if (pk && b.pack === p.pack && val('bc') === money(p.cost * p.pack)) c.cost = p.cost; return { ...c, pack: b.pack }; };
@@ -810,14 +980,15 @@ function stockPage(id) {
 function custPage(id) {
   open('page', () => { const c = D.customers.get(id), b = balance(id), l = [...entries(id)].reverse();
     return page(esc(c.name), `<div class="card between"><span>الدين الحالي</span><b style="font-size:25px;${b ? 'color:#9B1C1C' : ''}">${money(b)} د.ع</b></div>
-      <div class="g2"><button class="btn or" data-a="payOpen" data-v="${id}">تسديد</button><button class="btn dk" data-a="custPdf" data-v="${id}">كشف حساب PDF</button><button class="btn gr" data-a="custWa" data-v="${id}">واتساب</button><button class="btn wh" data-a="custEdit" data-v="${id}">تعديل</button></div>
+      <div class="g2">${can('pay') ? `<button class="btn or" data-a="payOpen" data-v="${id}">تسديد</button>` : ''}<button class="btn dk" data-a="custPdf" data-v="${id}">كشف حساب PDF</button><button class="btn gr" data-a="custWa" data-v="${id}">واتساب</button>${can('cust') ? `<button class="btn wh" data-a="custEdit" data-v="${id}">تعديل</button>` : ''}</div>
       ${l.length ? `<div class="list">${l.map((e) => { const t = e.inv ? ['inv', e.inv] : e.pay ? ['payDoc', e.pay] : null; return `<${t ? `button data-a="${t[0]}" data-v="${t[1]}"` : 'div'} class="li"><span class="g"><span class="nm">${esc(e.text)}</span><br><span class="mut">${dstr(e.ts)} ${tstr(e.ts)}</span></span><span style="text-align:left"><b style="color:${e.amt > 0 ? '#9B1C1C' : '#17713F'}" dir="ltr">${e.amt > 0 ? '+' : ''}${money(e.amt)}</b><br><span class="mut">الرصيد ${money(e.bal)}</span></span></${t ? 'button' : 'div'}>`; }).join('')}</div>` : '<div class="empty">لا توجد حركات لهذا العميل</div>'}`); });
 }
 function custForm(id) {
+  if (no('cust')) return;
   const c = D.customers.get(id) || { name: '', phone: '' };
   const s = open('page', () => page(id ? 'تعديل عميل' : 'عميل جديد', `${input('cname', 'اسم العميل', c.name)}${input('cphone', 'رقم الهاتف', c.phone, { tel: 1, ph: '07' })}${id ? `<button class="btn rd" data-a="delCust" data-v="${id}">حذف العميل</button>` : input('copen', 'دين سابق عليه', '', { num: 1, ph: '0' })}`, '<button class="btn or big" data-a="saveCust">حفظ</button>')); s.id = id;
 }
-function payPage(id) { const b = balance(id); if (!b) return toast('لا يوجد دين على هذا العميل'); const s = open('dim', () => `<div class="pop"><h2>تسديد دين</h2><div class="debt between"><span>${esc(D.customers.get(id).name)}</span><span>${money(b)} د.ع</span></div>${input('pamt', 'المبلغ الواصل', '', { num: 1 })}<button class="btn" data-a="payAll" data-v="${b}">تسديد كامل المبلغ</button><div class="g2"><button class="btn or" data-a="paySave" data-v="${id}">حفظ</button><button class="btn" data-a="close">رجوع</button></div></div>`); $('#pamt', s.el).focus(); }
+function payPage(id) { if (no('pay')) return; const b = balance(id); if (!b) return toast('لا يوجد دين على هذا العميل'); const s = open('dim', () => `<div class="pop"><h2>تسديد دين</h2><div class="debt between"><span>${esc(D.customers.get(id).name)}</span><span>${money(b)} د.ع</span></div>${input('pamt', 'المبلغ الواصل', '', { num: 1 })}<button class="btn" data-a="payAll" data-v="${b}">تسديد كامل المبلغ</button><div class="g2"><button class="btn or" data-a="paySave" data-v="${id}">حفظ</button><button class="btn" data-a="close">رجوع</button></div></div>`); $('#pamt', s.el).focus(); }
 const payDocPage = (id) => docPage('وصل تسديد', () => payDoc(D.payments.get(id)), `<div class="g2"><button class="btn dk" data-a="payPdf" data-v="${id}">مشاركة PDF</button><button class="btn" data-a="payPrint" data-v="${id}">طباعة</button></div>`);
 function calPage() {
   let a = null, b = null, m = new Date(U.to); m.setDate(1); m.setHours(0, 0, 0, 0);
@@ -828,18 +999,70 @@ function calPage() {
   s.mon = (n) => { m.setMonth(m.getMonth() + n); redraw(); }; s.day = (t) => { if (!a || b) { a = t; b = null; } else if (t < a) { b = a; a = t; } else b = t; redraw(); }; s.go = () => { if (!a) return toast('اختر اليوم أولاً', 1); U.from = a; U.to = b || a; U.preset = ''; close(); render(); };
 }
 function setPage() {
+  if (!isAdmin() && !['me', 'lic', 'about'].includes(U.set)) U.set = 'me';
   open('page', () => {
-    const tabs = [['gen', 'العامة'], ['bak', 'النسخ الاحتياطي'], ['safe', 'سلامة البيانات'], ['lic', 'الترخيص'], ['about', 'حول']];
+    const tabs = !isAdmin() ? [['me', 'حسابي'], ['lic', 'الترخيص'], ['about', 'حول']] : [['gen', 'العامة'], ['shop', 'حساب المحل'], ['users', 'المستخدمون'], ['bak', 'النسخ الاحتياطي'], ['safe', 'سلامة البيانات'], ['lic', 'الترخيص'], ['about', 'حول']];
     const B = {
+      me: () => `<div class="card between"><span>المستخدم</span><b>${esc(ME ? ME.name : '')}</b></div>${META.link ? `<div class="card between"><span>الاتصال بالمحل</span><b class="synb">${synText()}</b></div>${Sync.st === 'login' ? '<button class="btn or" data-a="acc" data-v="login">إعادة الدخول إلى حساب المحل</button>' : ''}` : ''}<button class="btn dk" data-a="pinChange">تغيير رمز الدخول</button><button class="btn wh" data-a="lock">قفل البرنامج الآن</button><div class="card between"><span>إبقاء الشاشة مضاءة</span><b id="wk">${wakeText()}</b></div>`,
+      shop: shopTab, users: usersTab,
       gen: () => `${input('sname', 'اسم المحل', META.shop)}${input('sphone', 'هاتف المحل', META.phone, { tel: 1 })}${input('saddr', 'العنوان', META.address)}<div class="card between"><span>${META.logo ? `<img src="${esc(META.logo)}" alt="شعار المحل" style="max-height:48px;max-width:120px;display:block">` : 'شعار المحل'}</span><span class="row"><button class="btn" data-a="logo">${META.logo ? 'تغيير' : 'اختيار صورة'}</button>${META.logo ? '<button class="btn rd" data-a="logoDel">حذف</button>' : ''}</span></div><button class="btn or" data-a="saveSet">حفظ</button><button class="btn dk" data-a="pinChange">تغيير رمز الدخول</button><button class="btn wh" data-a="lock">قفل البرنامج الآن</button><div class="card between"><span>إبقاء الشاشة مضاءة</span><b id="wk">${wakeText()}</b></div>`,
-      bak: () => `<div class="card stack"><p style="line-height:26px">احفظ نسخة خارج الهاتف باستمرار، على Google Drive أو واتساب. ضياع الهاتف أو حذف البرنامج يعني ضياع البيانات إن لم تكن لديك نسخة.</p><span class="mut">آخر نسخة خارجية: ${META.lastExport ? dstr(META.lastExport) + ' ' + tstr(META.lastExport) : 'لم تُحفظ بعد'}</span></div><button class="btn or" data-a="export">حفظ نسخة احتياطية</button><button class="btn dk" data-a="import">استرجاع نسخة</button><button class="btn wh" data-a="testBak">اختبار الاسترجاع</button><p class="mut">يحفظ البرنامج أيضاً آخر 5 نسخ داخلية تلقائياً، كل يوم وبعد كل 10 فواتير.</p>`,
-      safe: () => `<button class="btn or" data-a="check">فحص سلامة البيانات</button><h2 style="font-size:16px">سجل التعديلات</h2>${D.log.size ? `<div class="list">${[...D.log.values()].sort((a, b) => b.ts - a.ts).slice(0, 80).map((l) => `<div class="li"><span class="g"><span class="nm">${esc(l.text)}</span><br><span class="mut">${dstr(l.ts)} ${tstr(l.ts)}</span></span></div>`).join('')}</div>` : '<div class="empty">لا توجد تعديلات</div>'}`,
+      bak: () => `<div class="card stack"><p style="line-height:26px">احفظ نسخة خارج الهاتف باستمرار، على Google Drive أو واتساب. ضياع الهاتف أو حذف البرنامج يعني ضياع البيانات إن لم تكن لديك نسخة.</p><span class="mut">آخر نسخة خارجية: ${META.lastExport ? dstr(META.lastExport) + ' ' + tstr(META.lastExport) : 'لم تُحفظ بعد'}</span></div><button class="btn or" data-a="export">حفظ نسخة احتياطية</button>${META.link ? '<p class="mut">بيانات المحل محفوظة أيضاً في حساب المحل على الإنترنت. لاسترجاع نسخة قديمة، افصل الهاتف عن الحساب أولاً.</p>' : '<button class="btn dk" data-a="import">استرجاع نسخة</button>'}<button class="btn wh" data-a="testBak">اختبار الاسترجاع</button><p class="mut">يحفظ البرنامج أيضاً آخر 5 نسخ داخلية تلقائياً، كل يوم وبعد كل 10 فواتير.</p>`,
+      safe: () => `<button class="btn or" data-a="check">فحص سلامة البيانات</button><h2 style="font-size:16px">سجل التعديلات</h2>${D.log.size ? `<div class="list">${[...D.log.values()].sort((a, b) => b.ts - a.ts).slice(0, 80).map((l) => `<div class="li"><span class="g"><span class="nm">${esc(l.text)}</span><br><span class="mut">${dstr(l.ts)} ${tstr(l.ts)}${l.by ? ' · ' + esc(l.by) : ''}</span></span></div>`).join('')}</div>` : '<div class="empty">لا توجد تعديلات</div>'}`,
       lic: () => { const s = Lic.state(); return `<div class="sumline ${s.ok ? '' : 'bad'}" style="font-size:16px">${esc(licTitle(s))}</div>${s.ok && !s.trial && !s.exp ? `<div class="card between"><span>رمز الجهاز</span><b dir="ltr">${Lic.r.dev}</b></div>` : licBody()}`; },
-      about: () => `<div class="card" style="background:#2E2F34;color:#fff;padding:24px">${BRAND(84)}</div>${installed() ? '' : '<button class="btn or" data-a="install">تثبيت البرنامج على الهاتف</button>'}<button class="btn wh" data-a="shareApp">مشاركة رابط البرنامج</button><div class="card between"><span>الإصدار</span><b>${VER}</b></div><div class="card between"><span>واتساب</span><b dir="ltr">0786 749 2096</b></div>`
+      about: () => `<div class="card" style="background:#2E2F34;color:#fff;padding:24px">${BRAND(84)}</div>${installed() ? '' : '<button class="btn or" data-a="install">تثبيت البرنامج على الهاتف</button>'}<button class="btn wh" data-a="shareApp">مشاركة رابط البرنامج</button><div class="card between"><span>الإصدار</span><b>${VER}${NS === 'dcm-' ? '' : ' تجربة'}</b></div><div class="card between"><span>واتساب</span><b dir="ltr">0786 749 2096</b></div>`
     };
     return page('الإعدادات', `<div class="chips" style="padding:0;margin:0 -16px;padding-inline:16px">${tabs.map(([k, t]) => `<button class="chip ${U.set === k ? 'on' : ''}" data-a="setTab" data-v="${k}">${t}</button>`).join('')}</div>${B[U.set]()}`);
   });
 }
+
+/* ===== حساب المحل والمستخدمون ===== */
+const no = (k) => { if (can(k)) return false; toast('هذه العملية يسمح بها المدير فقط', 1); return true; };
+const ops = (n) => n === 1 ? 'عملية واحدة' : n === 2 ? 'عمليتان' : count(n, 'عملية', '', 'عمليات');
+const synText = () => Sync.st === 'login' ? '<i class="d r"></i>يلزم الدخول إلى حساب المحل' : (Sync.st === 'on' ? Sync.pend ? '<i class="d y"></i>جارٍ الرفع' : '<i class="d g"></i>متصل' : '<i class="d y"></i>بلا اتصال') + (Sync.pend ? '، ' + ops(Sync.pend) + ' بانتظار الرفع' : '');
+function shopTab() {
+  if (!META.link) return `<div class="card stack"><b>هاتفان أو أكثر على البيانات نفسها</b><p style="line-height:26px">أنشئ حساباً للمحل، ثم ادخل به من الهاتف الثاني. ما يبيعه أحدهما يظهر عند الآخر، والمخزون والديون واحدة. وإن ضاع الهاتف تبقى بياناتك في الحساب.</p></div><button class="btn or" data-a="acc" data-v="create">إنشاء حساب المحل</button><button class="btn dk" data-a="acc" data-v="login">الدخول إلى حساب موجود</button>`;
+  return `<div class="card between"><span>اسم المستخدم</span><b dir="ltr">${esc(META.link.user)}</b></div><div class="card between"><span>الحالة</span><b class="synb">${synText()}</b></div>${Sync.st === 'login' ? '<button class="btn or" data-a="acc" data-v="login">إعادة الدخول</button>' : ''}<button class="btn dk" data-a="phones">هواتف المحل</button><button class="btn wh" data-a="acc" data-v="pass">تغيير كلمة المرور</button><p class="mut">تغيير كلمة المرور يوقف المزامنة في كل الهواتف الأخرى خلال ساعة تقريباً، إلى أن تدخل بالكلمة الجديدة. استعمله إذا ضاع هاتف أو ترك بائع العمل.</p><button class="btn rd" data-a="leave">فصل هذا الهاتف عن الحساب</button>`;
+}
+const usersTab = () => `<div class="list">${users().sort((a, b) => a.ts - b.ts).map((u) => `<button class="li" data-a="user" data-v="${u.id}"><span class="g"><span class="nm">${esc(u.name)}</span><br><span class="mut">${u.role === 'admin' ? 'مدير، كل الصلاحيات' : 'بائع'}${u.active === false ? '، موقوف' : ''}</span></span></button>`).join('')}</div><button class="btn or" data-a="user">${svg(P.plus)}إضافة مستخدم</button><p class="mut">لكل مستخدم رمز من 4 أرقام، ويظهر اسمه على الفواتير والتسديدات التي يسجّلها.</p>`;
+function userPage(id) {
+  const u = D.users.get(id), f = { role: u ? u.role : 'seller', perms: { ...(u ? u.perms : { debt: 1, pay: 1, cust: 1 }) }, active: !u || u.active !== false }, sw = (a, v, on, t) => `<button class="li" data-a="${a}" data-v="${v}" aria-pressed="${!!on}"><span class="g nm">${t}</span><span class="sw ${on ? 'on' : ''}"></span></button>`; let nm = u ? u.name : '', pn = '';
+  const s = open('page', () => page(u ? 'تعديل مستخدم' : 'مستخدم جديد', `${input('uname', 'الاسم', nm)}${input('upin', u ? 'رمز جديد (اتركه فارغاً ليبقى الحالي)' : 'رمز الدخول من 4 أرقام', pn, { tel: 1, ltr: 1 })}<div class="g2"><button class="btn ${f.role === 'admin' ? 'wh' : 'dk'}" data-a="uSet" data-v="seller">بائع</button><button class="btn ${f.role === 'admin' ? 'dk' : 'wh'}" data-a="uSet" data-v="admin">مدير</button></div>${f.role === 'admin' ? '<p class="mut">المدير يستعمل كل شيء، وفيه الإعدادات والمستخدمون.</p>' : `<div class="list">${PERMS.map(([k, t]) => sw('uSet', k, f.perms[k], t)).join('')}</div>`}${u ? `<div class="list">${sw('uSet', 'active', f.active, 'السماح له بالدخول')}</div>` : ''}`, '<button class="btn or big" data-a="userSave">حفظ</button>'));
+  s.set = (k) => { nm = val('uname'); pn = val('upin'); if (k === 'admin' || k === 'seller') f.role = k; else if (k === 'active') f.active = !f.active; else f.perms[k] = f.perms[k] ? 0 : 1; redraw(); };
+  s.read = () => ({ id, name: val('uname'), pin: digits(val('upin')).trim(), ...f });
+}
+/* mode: create, login, key (رمز الاستعادة), pass */
+function accPage(mode, first) {
+  const T = { create: 'إنشاء حساب المحل', login: 'الدخول إلى حساب المحل', key: 'نسيت كلمة المرور', pass: 'تغيير كلمة المرور' }, link = META.link; let done = false, u0 = link ? link.user : '';
+  const s = open('page', () => page(T[mode], `${mode === 'pass' ? '' : `<p style="line-height:26px">${{ create: 'اختر اسماً وكلمة مرور للمحل. ستكتبهما مرة واحدة على كل هاتف، ثم يدخل كل شخص برمزه من 4 أرقام.', login: 'اكتب اسم المستخدم وكلمة المرور كما أنشأهما صاحب المحل.', key: 'اكتب رمز الاستعادة الذي ظهر لك عند إنشاء الحساب، ثم اختر كلمة مرور جديدة.' }[mode]}</p>${link ? `<div class="card between"><span>اسم المستخدم</span><b dir="ltr">${esc(link.user)}</b></div>` : input('auser', 'اسم المستخدم (إنكليزي أو رقم هاتف)', u0, { ltr: 1 })}`}
+    ${mode === 'key' ? input('aold', 'رمز الاستعادة', '', { ltr: 1, ph: 'XXXX-XXXX-XXXX-XXXX-XXXX' }) : mode === 'pass' ? input('aold', 'كلمة المرور الحالية', '', { pass: 1 }) : ''}${input('apass', mode === 'login' ? 'كلمة المرور' : mode === 'create' ? 'كلمة المرور (6 أحرف أو أكثر)' : 'كلمة المرور الجديدة', '', { pass: 1 })}${mode === 'login' ? '' : input('apass2', 'أعد كتابة كلمة المرور', '', { pass: 1 })}
+    <button class="btn" data-a="eye">إظهار كلمة المرور</button>${mode === 'login' ? `<button class="btn wh" data-a="accKey">نسيت كلمة المرور؟</button>${!link && (D.products.size || D.invoices.size) ? '<div class="debt">ستحل بيانات المحل محل البيانات الموجودة في هذا الهاتف، وتُحفظ نسخة داخلية منها أولاً.</div>' : ''}` : mode === 'pass' ? '<button class="btn wh" data-a="accKey">نسيت كلمة المرور الحالية؟</button>' : ''}`,
+    `<button class="btn or big" data-a="accGo">${{ create: 'إنشاء الحساب', login: 'دخول', key: 'حفظ والدخول', pass: 'حفظ كلمة المرور' }[mode]}</button>`));
+  s.to = (m) => { u0 = $('#auser') ? val('auser') : u0; mode = m; redraw(); };
+  s.end = () => { if (first && !done) welcome(); };
+  s.go = async () => {
+    const u = link ? link.user : val('auser'), p = val('apass'); if (mode !== 'login' && p !== val('apass2')) throw new UserError('كلمتا المرور غير متطابقتين');
+    let key = ''; toast('جارٍ الاتصال بحساب المحل، انتظر قليلاً');
+    if (mode === 'create') key = await Sync.create(u, p); else if (mode === 'login') await Sync.login(u, p); else { key = await Sync.newPass(u, val('aold'), p, mode === 'key'); if (!link) await Sync.login(u, p); }
+    done = true; await loadLogo(); $('.toast')?.remove(); if (!link && mode !== 'create') resetCart(); const next = () => { closeAll(); render(); if (first || (!link && mode !== 'create')) { ME = null; lockScreen(users().some((x) => x.pin) ? 'in' : 'new'); } };
+    if (!key) { next(); return toast('تم الدخول إلى حساب المحل'); }
+    close(); const k = open('page', () => page('احفظ رمز الاستعادة', `<p style="line-height:27px">إذا نسيت كلمة المرور فهذا الرمز هو الطريق الوحيد إلى حسابك. احفظه خارج هذا الهاتف، ولا تعطه لأحد.</p><div class="card stack"><div class="between"><span>اسم المستخدم</span><b dir="ltr">${esc(userName(u))}</b></div><b dir="ltr" id="rkey" style="font-size:20px;text-align:center;line-height:34px;letter-spacing:1px;user-select:text;-webkit-user-select:text">${key}</b></div><div class="g2"><button class="btn gr" data-a="keyShare">إرسال إلى واتساب أو غيره</button><button class="btn wh" data-a="keyCopy">نسخ الرمز</button></div>`, '<button class="btn or big" data-a="keyDone">حفظت الرمز</button>')); k.key = `حساب المحل في دقّة كاشير برو موبايل\nاسم المستخدم: ${userName(u)}\nرمز الاستعادة: ${key}`; k.next = next; k.end = () => { if (!k.ok) { k.ok = 1; setTimeout(next, 0); } };
+  };
+}
+async function phonesPage() { let a; try { a = await within(Cloud.account(), 2e4); } catch (e) { throw cloudErr(e); } const l = Object.entries(a.phones || {}).sort((x, y) => x[1].n - y[1].n); open('page', () => page('هواتف المحل', `<div class="list">${l.map(([d, x]) => `<div class="li"><span class="g"><span class="nm">هاتف ${x.n} — ${esc(x.name)}${d === Lic.r.dev ? ' (هذا الهاتف)' : ''}</span><br><span class="mut">دخل في ${dstr(x.at)} · <bdi>${esc(d)}</bdi></span></span></div>`).join('')}</div><p class="mut">فواتير الهاتف الأول أرقامها 1، 2، 3، وفواتير الهاتف الثاني 2-1، 2-2، حتى لا يتكرر رقم.</p>`)); }
+/* أول فتح */
+function welcome() {
+  $('.lock:not(.splash)')?.remove(); const el = document.createElement('div'); el.className = 'lock'; $('#app').append(el); $('#main').inert = true;
+  el.innerHTML = `${BRAND(92)}<div class="stack" style="width:100%;max-width:360px"><button class="btn or big" data-w="create">محل جديد</button><button class="btn dk2 big" data-w="login">الدخول إلى محل موجود</button><button class="btn dk2" data-w="later">العمل على هذا الهاتف فقط</button><p class="tip" style="text-align:center">حساب المحل يحفظ بياناتك، ويتيح العمل من أكثر من هاتف. يمكنك إنشاؤه لاحقاً من الإعدادات.</p></div>`;
+  el.onclick = (e) => { const b = e.target.closest('[data-w]'); if (!b) return; el.remove(); $('#main').inert = false; if (b.dataset.w === 'later') lockScreen('new'); else accPage(b.dataset.w, true); };
+}
+Sync.onChange = () => { const h = synText(); document.querySelectorAll('#syn,.synb').forEach((e) => e.innerHTML = h); };
+let logoWas = '';
+Sync.onData = (news, neg) => {
+  if (ME) { const u = D.users.get(ME.id); if (u && u !== ME) ME = u; if ((!u || u.active === false || u.del) && unlocked && !$('.lock')) { closeAll(); resetCart(); lockScreen('in'); } }
+  if (logoWas !== META.logo) { logoWas = META.logo; loadLogo(); } if (!news && !neg.length) return;
+  const a = document.activeElement; if (stack.length || (a && a.matches('#list input'))) stale = true; else if (a && a.id === 'q') list(); else render(true);
+  if (neg.length && isAdmin()) toast('بيعت مادة أكثر من الموجود: ' + neg[0], 1);
+};
 
 /* ===== قراءة الباركود: نافذة صغيرة فيها شريط فقط ===== */
 const FORMATS = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf', 'codabar'];
@@ -946,6 +1169,10 @@ function resetCart() { U.cart.clear(); U.disc = 0; U.paid = 0; U.debt = false; U
 /* ===== الأوامر ===== */
 const topS = () => stack[stack.length - 1];
 const A = {
+  acc: (v) => accPage(v), accGo: () => topS().go(), accKey: () => topS().to('key'), eye() { topS().el.querySelectorAll('#aold,#apass,#apass2').forEach((i) => { i.type = i.type === 'password' ? 'text' : 'password'; }); }, phones: phonesPage, keyDone() { const k = topS(); k.ok = 1; k.next(); }, async keyCopy() { try { await navigator.clipboard.writeText(topS().key); toast('نُسخ الرمز'); } catch (e) { toast('اضغط مطولاً على الرمز لنسخه', 1); } },
+  async keyShare() { const text = topS().key; try { if (navigator.share) return await navigator.share({ text }); } catch (e) { if (e.name === 'AbortError') return; } whats('', text); },
+  leave() { ask('فصل الهاتف عن الحساب', 'تبقى البيانات في هذا الهاتف وفي الحساب، لكن لن يصل ما يحدث في أحدهما إلى الآخر.' + (Sync.pend ? ' توجد ' + ops(Sync.pend) + ' لم تُرفع بعد، ولن تصل إلى الهواتف الأخرى.' : ''), 'فصل', async () => { await Sync.leave(); close(); redraw(); render(true); toast('فُصل الهاتف عن الحساب'); }, 1); },
+  user: userPage, uSet: (v) => topS().set(v), async userSave() { const u = await saveUser(topS().read()); if (ME && ME.id === u.id) ME = u; close(); redraw(); render(true); toast('حُفظ المستخدم'); }, negs() { U.tab = 'stock'; U.lowOnly = true; U.q = ''; render(); },
   licWa: (v) => licWa(v ? 'نسيت رمز الدخول' : 'أرغب بتفعيل'), async licCopy() { try { await navigator.clipboard.writeText(Lic.r.dev); toast('نُسخ رمز الجهاز'); } catch (e) { toast(Lic.r.dev); } },
   licFile(v) { readLic().then((t) => licUse(t, v)).catch(oops); }, licText(v) { const t = [...document.querySelectorAll('#ltxt')].pop().value; if (!t.trim()) throw new UserError('الصق نص الملف أولاً'); return licUse(t, v); },
   install: () => installPage(), async shareApp() { const url = APP_URL, title = 'دقّة كاشير برو موبايل'; try { if (navigator.share) return await navigator.share({ title, url }); } catch (e) { if (e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(url); toast('نُسخ الرابط'); } catch (e) { toast(url); } },
@@ -994,13 +1221,15 @@ const I = {
 const Ch = { scan: (v) => topS().type(num(v)), lab: (v, id) => setLab(id, num(v)), start: (v) => topS().start(num(v)), qty: (v, id) => setQty(id, num(v)), rQty: (v, id) => topS().set(id, num(v)) };
 function tots() { const { total } = sum(); $('#tot').textContent = money(total) + ' د.ع'; if ($('#aft')) $('#aft').textContent = money((U.cid ? balance(U.cid) : 0) + total - U.paid) + ' د.ع'; }
 function oops(e) { if (!(e instanceof UserError)) console.error(e); toast(e instanceof UserError ? e.message : 'لم تُحفظ العملية، أعد المحاولة', 1); }
+/* حماية ثانية: الأمر الذي لا يملك المستخدم صلاحيته لا يُنفّذ حتى لو ظهر زره */
+const NEED = { prod: 'prod', saveProd: 'prod', delProd: 'prod', stockIn: 'prod', stockSave: 'prod', scanNew: 'prod', gen: 'prod', genAll: 'prod', demo: 'prod', ret: 'ret', rSave: 'ret', payOpen: 'pay', paySave: 'pay', cust: 'cust', custEdit: 'cust', saveCust: 'cust', quick: 'cust', delCust: 'cust', todayRep: 'rep', preset: 'rep', repPdf: 'rep', cal: 'rep', user: 'admin', userSave: 'admin', export: 'admin', import: 'admin', saveSet: 'admin', logo: 'admin', logoDel: 'admin', leave: 'admin', phones: 'admin' };
 let busy = false;
-const FREE = ['licWa', 'licCopy', 'licFile', 'licText', 'export', 'close', 'install', 'shareApp'];
-async function act(name, v, b) { if (busy) return; if (!FREE.includes(name) && !Lic.state().ok) return gate(); busy = true; b && b.classList.add('wait'); try { await A[name](v); } catch (e) { oops(e); } finally { busy = false; b && b.classList.remove('wait'); } }
+const FREE = ['licWa', 'licCopy', 'licFile', 'licText', 'export', 'close', 'install', 'shareApp', 'acc', 'accGo', 'accKey', 'eye', 'keyShare', 'keyCopy', 'keyDone'];
+async function act(name, v, b) { if (busy) return; if (NEED[name] && no(NEED[name])) return; if (name === 'mode' && v && no('debt')) return; if (!FREE.includes(name) && !Lic.state().ok) return gate(); busy = true; b && b.classList.add('wait'); try { await A[name](v); } catch (e) { oops(e); } finally { busy = false; b && b.classList.remove('wait'); } }
 
 /* ===== الدخول ===== */
 function lockScreen(mode) {
-  let pin = '', first = '', msg = '', tries = 0, until = 0; $('.lock:not(.splash)')?.remove();
+  let who = null, pin = '', first = '', msg = '', tries = 0, until = 0; $('.lock:not(.splash)')?.remove();
   const el = document.createElement('div'); el.className = 'lock'; $('#app').append(el); $('#main').inert = mode === 'in' || mode === 'new';
   const T = { in: 'اكتب رمز الدخول', new: 'اختر رمزاً من 4 أرقام', again: 'أعد كتابة الرمز للتأكيد', old: 'اكتب الرمز الحالي' };
   const dr = () => { el.innerHTML = `${BRAND(92)}<div class="stack" style="align-items:center;gap:20px"><div style="text-align:center;line-height:26px" role="status">${msg || T[mode]}</div><div class="dots">${[0, 1, 2, 3].map((i) => `<i class="${i < pin.length ? 'on' : ''}"></i>`).join('')}</div><div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button data-k="${n}">${n}</button>`).join('')}${stack.length ? '<button class="no" data-k="x">رجوع</button>' : mode === 'in' ? '<button class="no" data-k="f">نسيت الرمز؟</button>' : '<i></i>'}<button data-k="0">0</button><button class="no" data-k="d">مسح</button></div></div>`; el.querySelectorAll('.hex,.cube,.t').forEach((n) => n.style.animation = 'none'); };
@@ -1010,9 +1239,9 @@ function lockScreen(mode) {
     if (Date.now() < until) { msg = 'محاولات كثيرة، انتظر ' + Math.ceil((until - Date.now()) / 1000) + ' ثانية'; return dr(); }
     if (pin.length > 3) return; pin += k; msg = ''; dr(); if (pin.length < 4) return;
     wait = true; const p = pin; pin = '';
-    if (mode === 'in' || mode === 'old') { if (await pinOk(p)) { if (mode === 'in') { wait = false; return done(); } mode = 'new'; } else { msg = 'الرمز غير صحيح'; if (++tries % 5 === 0) until = Date.now() + 30000; navigator.vibrate && navigator.vibrate(120); } }
+    if (mode === 'in' || mode === 'old') { const w = await whoIs(p); if (w && (mode === 'in' || !ME || w.id === ME.id)) { if (mode === 'in') { who = w; wait = false; return done(); } mode = 'new'; who = w; } else { msg = 'الرمز غير صحيح'; if (++tries % 5 === 0) until = Date.now() + 30000; navigator.vibrate && navigator.vibrate(120); } }
     else if (mode === 'new') { first = p; mode = 'again'; }
-    else if (p === first) { await setPin(p); wait = false; done(); return toast('حُفظ رمز الدخول'); } else { mode = 'new'; msg = 'الرمزان غير متطابقين، اختر الرمز من جديد'; }
+    else if (p === first) { const w = await whoIs(p); if (w && who ? w.id !== who.id : w && w.role !== 'admin') { mode = 'new'; msg = 'اختر رمزاً آخر، هذا الرمز مستعمل'; wait = false; return dr(); } who = await setPin(p, who && who.id); wait = false; done(); return toast('حُفظ رمز الدخول'); } else { mode = 'new'; msg = 'الرمزان غير متطابقين، اختر الرمز من جديد'; }
     wait = false; dr();
   };
   const forgot = () => {
@@ -1022,7 +1251,7 @@ function lockScreen(mode) {
     const back = () => { p.remove(); Lic.onReset = null; el.style.display = ''; document.addEventListener('keydown', kb, true); };
     $('.ib', p).onclick = back; Lic.onReset = () => { back(); mode = 'new'; pin = ''; msg = ''; until = 0; dr(); };
   };
-  const done = () => { el.remove(); document.removeEventListener('keydown', kb, true); $('#main').inert = false; unlocked = true; gate(); };
+  const done = () => { if (who) ME = who; el.remove(); document.removeEventListener('keydown', kb, true); $('#main').inert = false; unlocked = true; render(true); gate(); };
   const kb = (e) => { const k = digits(e.key); if (/^\d$/.test(k)) key(k); else if (e.key === 'Backspace') key('d'); else return; e.preventDefault(); e.stopPropagation(); };
   el.onclick = (e) => { const b = e.target.closest('[data-k]'); b && key(b.dataset.k); }; document.addEventListener('keydown', kb, true); dr();
 }
@@ -1099,12 +1328,12 @@ document.addEventListener('wheel', (e) => { if (e.ctrlKey) e.preventDefault(); }
 async function boot() {
   const sp = $('.splash'); const t0 = Date.now(); wake();
   try {
-    db = await openDB(); db.onversionchange = () => db.close(); await loadAll(); await Lic.init();
-    if ('BroadcastChannel' in window) { chan = new BroadcastChannel('dcm'); chan.onmessage = async () => { await queue; await loadAll(); ledgerRev = -1; if (!stack.length && document.activeElement?.id !== 'q') render(true); }; }
+    db = await openDB(); db.onversionchange = () => db.close(); await loadAll(); await Lic.init(); await adoptPin(); logoWas = META.logo;
+    if ('BroadcastChannel' in window) { chan = new BroadcastChannel(NS + 'ch'); chan.onmessage = async () => { await queue; await loadAll(); ledgerRev = -1; if (!stack.length && document.activeElement?.id !== 'q') render(true); }; }
     navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {});
     await Promise.all([document.fonts.load('600 20px Cairo', 'دقّة 1'), document.fonts.load('800 20px Cairo', 'دقّة 1'), loadLogo()]).catch(() => {});
-    render(); lockScreen(META.pin ? 'in' : 'new'); autoSnap();
-    if (location.protocol === 'https:' || location.hostname === 'localhost') { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch((e) => console.warn(e)); if (!installed() && !META.pin && /Android|iPhone|iPad|iPod/.test(navigator.userAgent) || (!installed() && !META.pin && isIOS())) installPage(true); }
+    const old = users().some((u) => u.pin); render(); old ? lockScreen('in') : META.link ? lockScreen('new') : welcome(); autoSnap(); if (META.link) Sync.start();
+    if (location.protocol === 'https:' || location.hostname === 'localhost') { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch((e) => console.warn(e)); if (!installed() && !old && /Android|iPhone|iPad|iPod/.test(navigator.userAgent) || (!installed() && !old && isIOS())) installPage(true); }
     history.pushState(1, ''); window.addEventListener('popstate', () => { history.pushState(1, ''); if ($('.lock')) return; if (stack.length) close(); else if (U.tab !== 'home') A.tab('home'); });
   } catch (e) { console.error(e); sp.innerHTML = '<p style="line-height:30px;text-align:center;font-size:17px">تعذّر فتح بيانات البرنامج. افتحه من متصفح Chrome أو Safari، وليس من وضع التصفح الخفي.</p>'; return; }
   setTimeout(() => sp.remove(), Math.max(0, 2100 - (Date.now() - t0)));
