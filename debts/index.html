@@ -825,8 +825,12 @@ function persist(k,val){ // كتابة متتابعة: إذا جاء حفظ أث
   const q=WQ[k]||(WQ[k]={busy:false,again:false});
   if(q.busy){q.again=true;return;}
   q.busy=true;
-  (async()=>{do{q.again=false;try{await stPut(k,val());}catch(e){storeFail(e);}}while(q.again);q.busy=false;})();
+  (async()=>{do{q.again=false;try{
+    // سجل المزامنة لا يسبق البيانات أبداً: إن كانت نسخة أحدث من البيانات تنتظر الحفظ، يُحفظ الاثنان في عملية واحدة
+    if(k==='sync'&&WQ.db&&WQ.db.again)await stPutAll({db:JSON.stringify(DB),sync:val()});else await stPut(k,val());
+  }catch(e){storeFail(e);}}while(q.again);q.busy=false;})();
 }
+function stPutAll(o){return new Promise((res,rej)=>{try{const t=STORE.idb.transaction('kv','readwrite'),s=t.objectStore('kv');Object.keys(o).forEach(k=>s.put(o[k],k));t.oncomplete=()=>res(true);t.onerror=t.onabort=()=>rej(t.error||new Error('abort'));}catch(e){rej(e);}});}
 let SAVE_WARNED=0;
 function storeFail(e){console.error(e);
   if(Date.now()-SAVE_WARNED>60e3){SAVE_WARNED=Date.now();setTimeout(()=>alertBox('⚠️ لم يتم الحفظ!','ذاكرة الجهاز ممتلئة، فلم تُحفظ آخر عملية.<br>وفّر مساحة في الجهاز ثم أعد المحاولة، أو اربط السحابة.'),50);}}
@@ -878,7 +882,7 @@ const pScore=p=>(p.iqd||0)+(p.usd||0)*1500; // للترتيب فقط
 const balText=p=>{const parts=CURS.filter(c=>Math.abs(p[c]||0)>=0.005).map(c=>p[c]>0?money(p[c],c):money(-p[c],c)+' له');return parts.length?parts.join(' + '):money(0,BASE());};
 const shopTitle=()=>DB.settings.shop||'دقّة للديون';
 const shopSub=()=>DB.settings.shop?(DB.settings.tag||''):'من BYTE للحلول البرمجية';
-const APP_VER='2.3.7';
+const APP_VER='2.3.8';
 const RLM='\u200F';
 const fdate=s=>{if(!s)return '—';const [y,m,d]=esc(s).split('-');return RLM+d+RLM+'/'+m+RLM+'/'+y+RLM};
 /* ---------- 2.3.7: الوقت مع التاريخ (صباحاً / مساءً) ----------
@@ -1203,9 +1207,11 @@ async function startSync(fresh){
     }else if(cloudHas){COLS.forEach(c=>DB[c]=[]);saveLocal();}
     if(cloudHas)lastSync.settings=stable(sharedSettings()); // let cloud settings win
   }
-  listen();cloudOn=true;
+  OWN={};OWNLOG={};cloudOn=true;
+  const got=listen();
   await cloudPush(true);licCloudSave();
-  setCloud('on');refresh();
+  if(fresh)await Promise.race([got,new Promise(r=>setTimeout(r,2e4))]);
+  if(!FULLING)setCloud('on');refresh();
 }
 function chooseSync(){return new Promise(res=>{
   sheet.innerHTML=`<div class="grab"></div><div class="confirm-box"><div style="font-size:40px">☁️</div><h3>توجد بيانات في السحابة وعلى هذا الجهاز</h3><p>ماذا تريد أن تفعل؟</p></div>
@@ -1213,22 +1219,28 @@ function chooseSync(){return new Promise(res=>{
   <button class="btn ghost" id="chM">🔀 دمج بيانات هذا الجهاز مع السحابة</button>`;
   ov.classList.add('on');chC.onclick=()=>{closeSheet();res('cloud')};chM.onclick=()=>{closeSheet();res('merge')};
 });}
+/* ===== المزامنة الاقتصادية (2.3.8) =====
+   كل رفع يكتب معه سطراً في «سجل التغييرات» chg بوقت الخادم. الهاتف يحفظ وقت آخر تغيير وصله، ويطلب ما بعده فقط،
+   بدل إعادة قراءة كل سجلات المحل عند كل فتح. المجموعات الأصلية تبقى كما هي، فالنسخ القديمة تعمل معها.
+   القراءة الكاملة: عند ربط هاتف، ومرة كل أسبوع للتأكد، وإذا اختلف عدد السجلات عن السحابة. */
+const LOGC='chg',OVERLAP=12e4,FULL_EVERY=7*864e5,LOG_KEEP=60*864e5,RELISTEN=25*60e3;
+let OWN={},OWNLOG={},TOUCH=null,FULLING=null,LOGUN=null,LSINCE=0,SGEN=0,CCAT=0,CCT=0,FRT=0;
+const ownDone=id=>{(OWNLOG[id]||[]).forEach(k=>{if(--OWN[k]<=0)delete OWN[k];});delete OWNLOG[id];};
+function applyDoc(col,id,data){ // يرجع true إذا تغيّرت بيانات هذا الهاتف
+  if(!DB[col])DB[col]=[];if(!lastSync[col])lastSync[col]={};
+  const m=applyDoc.idx,arr=DB[col];let i;
+  if(m){if(!m[col]){m[col]=new Map();arr.forEach((x,n)=>m[col].set(x.id,n));}i=m[col].has(id)?m[col].get(id):-1;}else i=arr.findIndex(x=>x.id===id);
+  if(data===null){delete lastSync[col][id];if(i<0)return false;arr.splice(i,1);if(m)delete m[col];return true;}
+  if(!SAFEID.test(id))return false;
+  const d={...data,id};if(d.cid!==undefined&&!SAFEID.test(String(d.cid)))return false;
+  const j=stable(d);lastSync[col][id]=j;
+  if(i<0){arr.push(d);if(m)m[col].set(id,arr.length-1);return true;}
+  if(stable(arr[i])!==j){arr[i]=d;return true;}
+  return false;
+}
 function listen(){
-  unsubs.forEach(u=>u());unsubs=[];
-  COLS.forEach(col=>unsubs.push(shopRef().collection(col).onSnapshot(snap=>{
-    let changed=false;
-    snap.docChanges().forEach(ch=>{
-      if(!DB[col])DB[col]=[];if(!lastSync[col])lastSync[col]={};
-      const id=ch.doc.id,arr=DB[col],i=arr.findIndex(x=>x.id===id);
-      if(ch.type==='removed'){if(i>=0){arr.splice(i,1);changed=true;}delete lastSync[col][id];return;}
-      if(!SAFEID.test(id))return;
-      const d={...ch.doc.data(),id};if(d.cid!==undefined&&!SAFEID.test(String(d.cid)))return;const j=stable(d);
-      if(i<0){arr.push(d);changed=true;}else if(stable(arr[i])!==j){arr[i]=d;changed=true;}
-      lastSync[col][id]=j;
-    });
-    saveSync();if(changed)remoteApplied();
-    if(!snap.metadata.hasPendingWrites){const c=cloudCfg();c.last=Date.now();setCloudCfg(c);if(cloudOn)setCloud('on',snap.metadata.fromCache?'☁️ بدون إنترنت — تُرفع التغييرات لاحقاً':null);}
-  },e=>setCloud('err','⚠️ '+fbErr(e)))));
+  unsubs.forEach(u=>u());unsubs=[];LOGUN=null;SGEN++;FULLING=null;TOUCH=null;clearTimeout(CCT);clearTimeout(FRT);
+  unsubs.push(()=>{if(LOGUN)LOGUN();LOGUN=null;SGEN++;clearTimeout(CCT);clearTimeout(FRT);});
   unsubs.push(shopRef().onSnapshot(doc=>{
     if(doc.exists){licCloudCheck(doc.data().licenses);trialCloud(doc.data().trialStart);}
     const s=doc.exists&&doc.data().settings;if(!s)return;
@@ -1236,7 +1248,107 @@ function listen(){
     if(j!==stable(sharedSettings())){DB.settings={...DB.settings,...s};remoteApplied();}
     lastSync.settings=j;saveSync();
   },e=>setCloud('err','⚠️ '+fbErr(e))));
+  const need=typeof lastSync.cur!=='number'||Date.now()-(lastSync.live||0)>LOG_KEEP*.75;
+  if(!need)listenLog();
+  if(need||Date.now()-(lastSync.full||0)>FULL_EVERY)return fullRead();
+  return Promise.resolve();
 }
+function listenLog(){
+  if(LOGUN)LOGUN();
+  LSINCE=Date.now();const g=SGEN;
+  LOGUN=shopRef().collection(LOGC).where('t','>',firebase.firestore.Timestamp.fromMillis(Math.max(0,lastSync.cur-OVERLAP))).orderBy('t').onSnapshot({includeMetadataChanges:true},snap=>{
+    if(g!==SGEN||INACTIVE)return;
+    const rows=[];
+    snap.docChanges({includeMetadataChanges:true}).forEach(ch=>{
+      if(ch.type==='removed'||ch.doc.metadata.hasPendingWrites)return;
+      const d=ch.doc.data();if(d.t&&d.t.toMillis)rows.push({id:ch.doc.id,t:d.t.toMillis(),j:d.j});
+    });
+    const changed=rows.length?applyLog(rows):false,live=!snap.metadata.fromCache;
+    if(live){let m=lastSync.cur;snap.docs.forEach(x=>{const d=x.data();if(!x.metadata.hasPendingWrites&&d.t&&d.t.toMillis)m=Math.max(m,d.t.toMillis());});
+      lastSync.cur=m;lastSync.live=Date.now();
+      const kt=lastSync.kt||{};Object.keys(kt).forEach(k=>{if(kt[k]<m-2*OVERLAP)delete kt[k];});}
+    if(changed)remoteApplied();
+    if(changed||rows.length||live)saveSync();
+    const c=cloudCfg();if(live)c.last=Date.now();setCloudCfg(c);
+    if(cloudOn&&!FULLING)setCloud('on',live?null:'☁️ بدون إنترنت — تُرفع التغييرات لاحقاً');
+    if(live){clearTimeout(CCT);CCT=setTimeout(()=>countCheck().catch(()=>{}),6000);}
+  },e=>{if(g!==SGEN)return;LOGUN=null;setCloud('err','⚠️ '+fbErr(e));});
+}
+function applyLog(rows){
+  rows.sort((a,b)=>a.t-b.t);let changed=false;const kt=lastSync.kt=lastSync.kt||{};applyDoc.idx={};
+  rows.forEach(r=>{
+    ownDone(r.id);let ops;try{ops=JSON.parse(r.j);}catch(e){return;}
+    (Array.isArray(ops)?ops:[]).forEach(o=>{
+      if(!o||!COLS.includes(o.c)||typeof o.id!=='string')return;const k=o.c+'/'+o.id;
+      if(kt[k]>=r.t)return;           // وصل أحدث منه
+      kt[k]=r.t;if(OWN[k]>0)return;   // تعديل هذا الهاتف أحدث وهو في الطريق
+      if(TOUCH)TOUCH[k]=1;
+      if(applyDoc(o.c,o.id,o.x?null:o.v))changed=true;
+    });
+  });
+  applyDoc.idx=null;return changed;
+}
+/* قراءة كاملة من الخادم. ما تغيّر أثناء القراءة لا يُمس، لأنه يصل من سجل التغييرات بعدها */
+function fullRead(){
+  if(FULLING)return FULLING;
+  const g=SGEN,ref=shopRef(),touch=TOUCH={};clearTimeout(FRT);
+  const run=(async()=>{
+    const last=await ref.collection(LOGC).orderBy('t','desc').limit(20).get({source:'server'});
+    let cur=0;last.docs.some(x=>{const d=x.data();if(!x.metadata.hasPendingWrites&&d.t&&d.t.toMillis){cur=d.t.toMillis();return true;}});
+    const snaps=await Promise.all(COLS.map(c=>ref.collection(c).get({source:'server'})));
+    if(g!==SGEN||INACTIVE)return;
+    let changed=false;const skip={};applyDoc.idx={};
+    COLS.forEach((c,n)=>{
+      const there=new Set(),free=id=>!touch[c+'/'+id]&&!(OWN[c+'/'+id]>0);
+      snaps[n].docs.forEach(x=>{there.add(x.id);if(free(x.id)&&applyDoc(c,x.id,x.data()))changed=true;});
+      const gone=new Set(Object.keys(lastSync[c]||{}).filter(id=>!there.has(id)&&free(id)));
+      gone.forEach(id=>delete lastSync[c][id]);
+      if(gone.size){const b=(DB[c]||[]).length;DB[c]=(DB[c]||[]).filter(x=>!gone.has(x.id));if(DB[c].length!==b)changed=true;delete applyDoc.idx[c];}
+      let bad=0;there.forEach(id=>{if(!(id in lastSync[c])&&free(id))bad++;});skip[c]=bad;
+    });
+    applyDoc.idx=null;
+    if(!LOGUN||typeof lastSync.cur!=='number')lastSync.cur=cur;
+    lastSync.skip=skip;lastSync.full=lastSync.live=Date.now();
+    if(changed)remoteApplied();saveSync();
+    if(!LOGUN)listenLog();
+    logClean(ref).catch(()=>{});
+  })();
+  FULLING=run.catch(e=>{
+    if(g!==SGEN)return;console.warn(e);applyDoc.idx=null;
+    if(e.code&&e.code!=='unavailable')setCloud('err','⚠️ '+fbErr(e));else setCloud('on','☁️ بدون إنترنت — تُرفع التغييرات لاحقاً');
+    FRT=setTimeout(()=>{if(g===SGEN&&cloudOn&&!INACTIVE)fullRead();},e.code==='unavailable'?3e4:6e5);
+  }).then(()=>{if(g===SGEN){FULLING=null;TOUCH=null;}});
+  return FULLING;
+}
+/* حذف سطور السجل الأقدم من 60 يوماً (مرة مع القراءة الأسبوعية) */
+async function logClean(ref){
+  const q=await ref.collection(LOGC).where('t','<',firebase.firestore.Timestamp.fromMillis(Date.now()-LOG_KEEP)).limit(300).get({source:'server'});
+  if(q.empty)return;const b=fdb.batch();q.docs.forEach(x=>b.delete(x.ref));await b.commit();
+}
+/* هل عدد السجلات هنا يساوي عددها في السحابة؟ (نحو 7 قراءات) — يكشف ما كتبه هاتف ما زال على نسخة قديمة */
+async function cloudCounts(){
+  const tok=await fUser.getIdToken(),c=DEFAULT_FB_CONFIG||cloudCfg().config,out={};
+  await Promise.all(COLS.map(async col=>{
+    const r=await fetch('https://firestore.googleapis.com/v1/projects/'+c.projectId+'/databases/(default)/documents/accounts/'+fUser.uid+':runAggregationQuery',{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},
+      body:JSON.stringify({structuredAggregationQuery:{structuredQuery:{from:[{collectionId:col}]},aggregations:[{alias:'n',count:{}}]}})});
+    if(!r.ok)throw new Error('count '+r.status);const j=await r.json();out[col]=+j[0].result.aggregateFields.n.integerValue;
+    if(!Number.isFinite(out[col]))throw new Error('count');
+  }));return out;
+}
+async function countCheck(force){
+  if(!cloudOn||INACTIVE||FULLING||!LOGUN||navigator.onLine===false||(!force&&Date.now()-CCAT<36e5))return;
+  const g=SGEN,idle=()=>g===SGEN&&cloudOn&&!FULLING&&!Object.keys(OWN).length;
+  const settled=await Promise.race([fdb.waitForPendingWrites().then(()=>true),new Promise(r=>setTimeout(()=>r(false),8000))]);
+  if(!settled||!idle())return;CCAT=Date.now();
+  const diff=async()=>{const n=await cloudCounts();return COLS.some(c=>n[c]!==Object.keys(lastSync[c]||{}).length+((lastSync.skip||{})[c]||0));};
+  if(!await diff())return;
+  await new Promise(r=>setTimeout(r,5000));if(!idle())return; // قد يكون تغييراً في الطريق
+  if(await diff()&&idle())await fullRead();
+}
+/* بعد غياب طويل نبدأ من آخر تغيير وصل، لا من وقت فتح البرنامج */
+function cloudResume(){if(cloudOn&&!INACTIVE&&LOGUN&&!FULLING&&Date.now()-LSINCE>RELISTEN)listenLog();}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cloudResume();});
+window.addEventListener('online',()=>{if(cloudOn&&!INACTIVE&&!LOGUN&&!FULLING&&fdb&&fUser)fullRead();else cloudResume();});
 function remoteApplied(){
   try{sessionGuard();}catch(e){}
   scheduleOrphanCheck();
@@ -1267,18 +1379,24 @@ async function cloudPush(wait){
   const batches=[];let curB=[];
   // المجموعة الأكبر من حد الدفعة (زبون له مئات العمليات) تُقسَّم حتى لا تفشل الدفعة دائماً
   const parts=[];all.forEach(g=>{for(let i=0;i<g.length;i+=450)parts.push(g.slice(i,i+450));});
-  const isX=g=>!!(g[0]&&['sup','stx','bin'].includes(g[0].col));parts.sort((a,b)=>isX(a)-isX(b));let curX=null;
+  const isX=g=>!!(g[0]&&['sup','stx','bin'].includes(g[0].col));parts.sort((a,b)=>isX(a)-isX(b));let curX=null,curW=0;
   // مجموعات الموردين والسلة في دفعات مستقلة: فشلها لا يوقف مزامنة الزبائن والديون
-  parts.forEach(g=>{const x=isX(g);if(curB.length&&(curB.length+g.length>450||x!==curX)){batches.push(curB);curB=[];}curB=curB.concat(g);curX=x;});
+  parts.forEach(g=>{const x=isX(g);const w=g.reduce((s,o)=>s+(o.val||'').length,0);if(curB.length&&(curB.length+g.length>450||x!==curX||curW+w>15e5)){batches.push(curB);curB=[];curW=0;}curB=curB.concat(g);curW+=w;curX=x;});
   if(curB.length)batches.push(curB);
   const commits=batches.map(ops=>{
     const b=fdb.batch();
     ops.forEach(o=>{if(o.settings!==undefined)b.set(base,{settings:JSON.parse(o.settings),updated:Date.now()},{merge:true});
       else if(o.del)b.delete(base.collection(o.col).doc(o.id));else b.set(base.collection(o.col).doc(o.id),JSON.parse(o.val));});
+    // سطر «سجل التغييرات» في الدفعة نفسها: ينجح معها أو يفشل معها
+    const logs=[];let row=[],w=0;const cut=()=>{if(!row.length)return;const r=base.collection(LOGC).doc();b.set(r,{t:firebase.firestore.FieldValue.serverTimestamp(),j:'['+row.map(x=>x.s).join(',')+']'});
+      OWNLOG[r.id]=row.map(x=>x.k);row.forEach(x=>{OWN[x.k]=(OWN[x.k]||0)+1;if(TOUCH)TOUCH[x.k]=1;});logs.push(r.id);row=[];w=0;};
+    ops.forEach(o=>{if(o.settings!==undefined)return;const s='{"c":'+JSON.stringify(o.col)+',"id":'+JSON.stringify(o.id)+(o.del?',"x":1}':',"v":'+o.val+'}');
+      if(w+s.length>25e4)cut();row.push({s,k:o.col+'/'+o.id});w+=s.length;});cut();
     // نعلّمها كمرفوعة مسبقاً لمنع تكرار الرفع، ونرجعها إذا فشلت الدفعة
     const prev=ops.map(o=>o.settings!==undefined?['settings',lastSync.settings]:[o.col,o.id,lastSync[o.col][o.id]]);
     ops.forEach(o=>{if(o.settings!==undefined)lastSync.settings=o.settings;else if(o.del)delete lastSync[o.col][o.id];else lastSync[o.col][o.id]=o.val;});
     return b.commit().then(()=>saveSync()).catch(e=>{
+      logs.forEach(ownDone);
       prev.forEach(p=>{if(p[0]==='settings')lastSync.settings=p[1];else if(p[2]===undefined)delete lastSync[p[0]][p[1]];else lastSync[p[0]][p[1]]=p[2];});
       saveSync();setCloud('err','⚠️ '+fbErr(e));
     });
@@ -1287,12 +1405,12 @@ async function cloudPush(wait){
   PUSHING=Promise.all(commits).finally(()=>{PUSHING=null;});
   if(wait)await Promise.race([PUSHING,new Promise(r=>setTimeout(r,4000))]);
 }
-async function cloudSyncNow(){if(!cloudOn)return;setCloud('busy','⟳ جاري المزامنة...');await cloudPush(true);try{await fdb.waitForPendingWrites();}catch(e){}const c=cloudCfg();c.last=Date.now();setCloudCfg(c);setCloud('on');toast('تمت المزامنة');}
+async function cloudSyncNow(){if(!cloudOn)return;setCloud('busy','⟳ جاري المزامنة...');await cloudPush(true);try{await fdb.waitForPendingWrites();}catch(e){}if(!LOGUN)await fullRead();else await countCheck(true).catch(()=>{});const c=cloudCfg();c.last=Date.now();setCloudCfg(c);setCloud('on');toast('تمت المزامنة');}
 async function cloudDisconnect(){
   unsubs.forEach(u=>u());unsubs=[];cloudOn=false;
   try{await firebase.auth().signOut();}catch(e){}
   const c=cloudCfg();delete c.email;setCloudCfg(c);
-  lastSync=emptySync();saveSync();fbEmail.value='';setCloud('off');toast('تم فصل السحابة');
+  lastSync=emptySync();OWN={};OWNLOG={};saveSync();fbEmail.value='';setCloud('off');toast('تم فصل السحابة');
 }
 async function cloudBoot(){
   const c=cloudCfg();setCloud('off');
