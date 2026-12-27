@@ -411,7 +411,7 @@ if (typeof module !== 'undefined') module.exports = DiqqaSerial;
 /* ===== دقّة قسطك — النواة: الأدوات، التخزين المحلي، المزامنة، الدخول، التفعيل ===== */
 'use strict';
 /* PLATFORM و PROG_ID و APP_VER و SEAL_PUB تُحقن عند البناء (build.js) */
-var APP_VER = "1.2.13", PLATFORM = "web", PROG_ID = +"14", APP_NAME = "دقّة قسطك", BYTE_WA = '07867492096';
+var APP_VER = "1.2.14", PLATFORM = "web", PROG_ID = +"14", APP_NAME = "دقّة قسطك", BYTE_WA = '07867492096';
 var LOCAL_ONLY = PLATFORM !== 'web';
 
 /* ---------- أدوات عامة ---------- */
@@ -1593,6 +1593,30 @@ function computeInvoice(o) {
   return { off: off, shown: count + off, price: price, rate: rate, total: total, down: down, count: count, amount: amount, rest: rest };
 }
 
+/* 1.2.14: المقدمة التلقائية = مبلغ القسط الأول. تُستعمل ما دام المستخدم لم يكتب مبلغاً بيده */
+function autoDown(o) {
+  if (!o.downIn) return 0;
+  var r = computeInvoice(Object.assign({}, o, { down: 0 }));
+  if (!(r.total > 0) || !(r.amount > 0) || r.amount >= r.total) return 0;
+  return o.amountManual || Math.round(num(o.count)) > 1 ? r.amount : 0;
+}
+/* 1.2.14: تغيير المقدمة بعد الحفظ (من «تعديل القسط»). الكلي والربح الكلي والدفعات لا تتغير، والباقي يُقسَّم على العدد نفسه.
+   cnt: العدد المعروض (يشمل المقدمة إذا كانت قسطاً أول) */
+function downCalc(i, d, cnt) {
+  var n = JSON.parse(JSON.stringify(i)), st = invState(i), got = st.paid + st.disc, off0 = downOff(i); d = num(d);
+  var rest = num(i.total) - d - num(i.prevPaid), shown = Math.max(1, Math.round(num(cnt)) || cntShow(i));
+  if (d < 0) return { err: 'المقدمة غير صحيحة' };
+  if (rest < -0.5) return { err: 'المقدمة أكبر من المبلغ الكلي (' + fmt(i.total) + ')' };
+  if (rest < got - 0.5) return { err: 'المقدمة مع الدفعات المستلمة (' + fmt(got) + ') أكبر من المبلغ الكلي (' + fmt(i.total) + ')' };
+  n.down = d; if (!(d > 0)) delete n.downIn; else if (!(num(i.down) > 0) && S().rules.downFirst && shown > 1) n.downIn = 1;
+  if (downOff(n) && rest > 0.5 && shown < 2) return { err: 'المقدمة محسوبة قسطاً أول، فاكتب عدد الأقساط 2 أو أكثر' };
+  delete n.plan; if (downOff(n) !== off0) delete n.ext;
+  var c = Math.max(1, shown - downOff(n)), a;
+  if (rest <= 0.5) c = 1;
+  else { a = c === 1 ? rest : Math.ceil(rest / c / 250) * 250; if (c > 1 && a * (c - 1) >= rest) a = Math.max(250, Math.floor(rest / c / 250) * 250); n.amount = a; }
+  n.count = c;
+  return { inv: n, rest: rest, left: Math.max(0, Math.round(rest - got)), boxOut: num(i.down) - d };
+}
 /* أقساط الفاتورة: [{due, amount}] — مخصّصة (inv.plan) أو محسوبة من مبلغ القسط والعدد، مع التأجيل */
 // 1.2.12: inv.ext = { ترتيب القسط: أيام } — تمديد قسط بعينه دون بقية الأشهر. بلا تمديد يبقى الجدول كما كان تماماً
 function planOf(inv) {
@@ -2133,14 +2157,48 @@ page('invoice', function (id) {
 });
 function editInv(id) {
   var i = DB.get('invoices', id); if (!i) return;
+  var dn = !i.opening && canFixInv(i), autoA = null;   // 1.2.14: المقدمة تُعدَّل من هنا بصلاحية «تصحيح المبلغ»
   formSheet('تعديل القسط', [
     { type: 'html', html: Contacts.btn('ctGuar', 'الكفيل من جهات الاتصال') },
     { k: 'guarantor', label: 'اسم الكفيل', val: i.guarantor }, { k: 'guarantorPhone', label: 'هاتف الكفيل', val: i.guarantorPhone, type: 'tel' },
     { k: 'guarantorId', label: 'رقم بطاقة الكفيل', val: i.guarantorId }, { k: 'guarantorAddr', label: 'عنوان الكفيل', val: i.guarantorAddr },
+  ].concat(dn ? [{ k: 'down', label: 'المقدمة' + (downOff(i) ? ' (القسط الأول)' : ''), val: num(i.down) || '', num: true }, { type: 'html', html: '<div class="hidden" id="edV" style="margin-bottom:10px"></div>' }] : [], [
     { k: 'amount', label: 'مبلغ القسط', val: i.amount, num: true, req: true }, { k: 'count', label: downOff(i) ? 'عدد الأقساط (مع المقدمة)' : 'عدد الأقساط', val: cntShow(i), num: true, req: true },
     { k: 'freq', label: 'نوع القسط', type: 'select', val: i.freq || 'm', opts: Object.keys(FREQ).map(function (k) { return [k, FREQ[k]]; }) },
     { k: 'firstDue', label: downOff(i) ? 'تاريخ القسط الثاني' : 'تاريخ أول قسط', type: 'date', val: i.firstDue }, { k: 'note', label: 'ملاحظات', type: 'textarea', val: i.note }
-  ], function (r) { if (num(r.amount) <= 0) return 'مبلغ القسط غير صحيح'; r.count = Math.max(1, Math.round(num(r.count)) - downOff(i)); if (num(r.amount) !== num(i.amount) && num(r.count) === num(i.count)) r.count = Math.max(1, Math.ceil((num(i.total) - num(i.down) - num(i.prevPaid)) / num(r.amount))); return tx(function () { if (i.ext && (r.freq !== (i.freq || 'm') || r.firstDue !== (i.firstDue || ''))) delete i.ext; if (i.plan && (num(r.amount) !== num(i.amount) || num(r.count) !== num(i.count) || r.freq !== i.freq || r.firstDue !== i.firstDue)) delete i.plan; Object.assign(i, r); DB.save('invoices', i); resplit(i.id); log('تعديل قسط ' + custName(i.customerId)); toast('تم الحفظ'); }); }, { ready: function (el) { Contacts.bind($('#ctGuar', el), $('#f_guarantor', el), $('#f_guarantorPhone', el)); } });
+  ]), function (r, o) { if (num(r.amount) <= 0) return 'مبلغ القسط غير صحيح';
+    if (dn && num(r.down) !== num(i.down)) return editInvDown(id, r, o);
+    delete r.down; r.count = Math.max(1, Math.round(num(r.count)) - downOff(i)); if (num(r.amount) !== num(i.amount) && num(r.count) === num(i.count)) r.count = Math.max(1, Math.ceil((num(i.total) - num(i.down) - num(i.prevPaid)) / num(r.amount))); return tx(function () { if (i.ext && (r.freq !== (i.freq || 'm') || r.firstDue !== (i.firstDue || ''))) delete i.ext; if (i.plan && (num(r.amount) !== num(i.amount) || num(r.count) !== num(i.count) || r.freq !== i.freq || r.firstDue !== i.firstDue)) delete i.plan; Object.assign(i, r); DB.save('invoices', i); resplit(i.id); log('تعديل قسط ' + custName(i.customerId)); toast('تم الحفظ'); }); }, { ready: function (el, o, get) {
+    Contacts.bind($('#ctGuar', el), $('#f_guarantor', el), $('#f_guarantorPhone', el));
+    if (!dn) return;
+    var A = $('#f_amount', el), typed = false, V = $('#edV', el);
+    var draw = function () {
+      var r = get(), ch = num(r.down) !== num(i.down); V.classList.toggle('hidden', !ch);
+      if (!ch) { if (autoA != null && !typed) { A.value = fmt(i.amount, false); autoA = null; } return; }
+      var x = downCalc(i, r.down, r.count);
+      if (x.err) { V.innerHTML = '<div class="err" style="margin:0">' + x.err + '</div>'; return; }
+      if (!typed && x.rest > 0.5) { autoA = x.inv.amount; A.value = fmt(autoA, false); }
+      V.innerHTML = '<div class="card" style="margin:0"><div class="kv" style="margin:0"><span>المبلغ الكلي (لا يتغيّر)</span><span class="money">' + fmt(i.total) + '</span><span>المتبقي بعد التعديل</span><span class="money" style="color:var(--org)">' + fmt(x.left) + '</span><span>الصندوق بتاريخ البيع</span><span class="money">' + (x.boxOut > 0 ? 'ينقص ' : 'يزيد ') + fmt(Math.abs(x.boxOut)) + '</span></div>' + (i.plan && i.plan.length ? '<div class="warn" style="margin:8px 0 0">لهذا القسط جدول مخصّص، وسيُستبدل بأقساط متساوية</div>' : '') + '</div>';
+    };
+    A.addEventListener('input', function () { typed = true; });
+    $('#f_down', el).addEventListener('input', draw); $('#f_count', el).addEventListener('input', draw);
+  } });
+}
+// 1.2.14: حفظ «تعديل القسط» مع مقدمة جديدة — في معاملة واحدة مع فحص الصندوق وسجل قبل/بعد
+function editInvDown(id, r, o) {
+  var i = DB.get('invoices', id); if (!canFixInv(i)) return 'لا يمكن تغيير مقدمة هذا القسط';
+  var x = downCalc(i, r.down, r.count); if (x.err) return x.err;
+  return cashOk(x.boxOut, 'إنقاص المقدمة', o, function () {
+    var n = x.inv, d0 = num(i.down);
+    if (x.rest > 0.5 && num(r.amount) !== num(n.amount)) { n.amount = Math.min(num(r.amount), x.rest); n.count = Math.max(1, Math.ceil(x.rest / n.amount - 1e-9)); }
+    if (n.ext && (r.freq !== (i.freq || 'm') || r.firstDue !== (i.firstDue || ''))) delete n.ext;
+    ['guarantor', 'guarantorPhone', 'guarantorId', 'guarantorAddr', 'freq', 'firstDue', 'note'].forEach(function (k) { n[k] = r[k]; });
+    n.fixes = (i.fixes || []).concat([{ at: Date.now(), by: Session.user.name, from: num(i.total), to: num(n.total), down0: d0 + num(i.prevPaid), down1: num(n.down) + num(n.prevPaid), why: 'تعديل المقدمة' }]);
+    if (x.left <= 0.5 && !n.closed) { n.closed = true; n.closedAt = today(); } else if (x.left > 0.5 && n.closed) { n.closed = false; delete n.closedAt; }
+    DB.save('invoices', n, true); buildIndex(); resplit(id);
+    log('تعديل مقدمة ' + custName(i.customerId) + ' — ' + invTitle(i) + ' من ' + fmt(d0) + ' إلى ' + fmt(n.down));
+    buildIndex(); DB.changed(); toast('تم الحفظ');
+  });
 }
 /* ===== 1.2.9: تصحيح المبلغ =====
    لخطأ الإدخال فقط (كُتب 650 والصحيح 550). يُعدَّل السعر/الفائدة/المقدمة على القسط نفسه، وتبقى الدفعات المستلمة كما هي بمبالغها وتواريخها.
@@ -2350,7 +2408,7 @@ var NI = null;
 page('newInvoice', function (preCust) {
   if (!can('newInvoice')) return noPerm();
   var s = S();
-  if (!NI || NI._for !== (preCust || '')) NI = { _for: preCust || '', customerId: preCust || '', items: [], price: 0, rate: Local.get('lastRate', 0), down: 0, count: 10, freq: 'm', date: today(), firstDue: addMonths(today(), 1), amountManual: false, amount: 0, guarantor: '', guarantorPhone: '', guarantorId: '', guarantorAddr: '', downIn: !!s.rules.downFirst, note: '', groupId: '' };
+  if (!NI || NI._for !== (preCust || '')) NI = { _for: preCust || '', customerId: preCust || '', items: [], price: 0, rate: Local.get('lastRate', 0), down: 0, count: 10, freq: 'm', date: today(), firstDue: addMonths(today(), 1), amountManual: false, amount: 0, guarantor: '', guarantorPhone: '', guarantorId: '', guarantorAddr: '', downIn: !!s.rules.downFirst, downAuto: true, note: '', groupId: '' };
   if (preCust && !NI.groupId) { var pc = DB.get('customers', preCust); if (pc) { NI.groupId = pc.groupId || ''; NI.guarantor = pc.guarantor || ''; NI.guarantorPhone = pc.guarantorPhone || ''; NI.guarantorId = pc.guarantorId || ''; NI.guarantorAddr = pc.guarantorAddr || ''; } }
   var h = '<div class="li" style="background:#fff;border-radius:14px;margin-bottom:12px" onclick="openingInv(NI && NI.customerId)">' + ico('hist', 'g-cyn', 'xs') + '<div class="grow"><b>قسط سابق (ترحيل رصيد)</b><span class="sub">قسط ساري من قبل البرنامج — لا يدخل الصندوق ولا المخزن</span></div><span class="chev">‹</span></div>' +
     '<div id="niErr"></div><div class="card"><div class="field"><label>العميل *</label><div class="row"><button class="inp" id="niCust" style="text-align:right;flex:1">' + (NI.customerId ? esc(custName(NI.customerId)) : '<span class="muted">اختر العميل…</span>') + '</button><button class="btn sm org" id="niNewC">' + IC('userp') + '</button></div></div>' +
@@ -2366,7 +2424,7 @@ page('newInvoice', function (preCust) {
     '<div class="card"><div class="field" style="display:none"><label>المجموعة</label><select class="inp" id="niGrp"><option value="">بدون مجموعة</option>' + DB.list('groups').map(function (g) { return '<option value="' + g.id + '"' + (g.id === NI.groupId ? ' selected' : '') + '>' + esc(g.name) + '</option>'; }).join('') + '</select></div>' +
     Contacts.btn('niGC', 'الكفيل من جهات الاتصال') + '<div class="inrow"><div class="field"><label>اسم الكفيل</label><input class="inp" id="niG"></div><div class="field"><label>هاتف الكفيل</label><input class="inp" id="niGP" type="tel" inputmode="tel"></div></div><div class="inrow"><div class="field"><label>رقم بطاقة الكفيل</label><input class="inp" id="niGI"></div><div class="field"><label>عنوان الكفيل</label><input class="inp" id="niGA"></div></div>' +
     '<div class="field"><label>ملاحظات</label><textarea class="inp" id="niNote"></textarea></div></div>' +
-    '<button class="btn org" id="niSave">' + IC('check') + ' حفظ القسط</button>';
+    '<div class="card" id="niNow"></div><button class="btn org" id="niSave">' + IC('check') + ' حفظ القسط</button>';
   return {
     title: 'إضافة قسط جديد', html: h, ready: function (root) {
       var set = function (id, v, n) { var e = $('#' + id); e.value = n ? (v ? fmt(v, false) : '') : (v || ''); };
@@ -2380,12 +2438,15 @@ page('newInvoice', function (preCust) {
       var syncPrice = function () { if (NI.items.length) { NI.price = NI.items.reduce(function (a, x) { return a + num(x.price) * (num(x.qty) || 1); }, 0); set('niPrice', NI.price, 1); } };
       var read = function () { NI.price = num($('#niPrice').value); NI.rate = num($('#niRate').value); NI.down = num($('#niDown').value); NI.count = Math.round(num($('#niCount').value)) || 1; NI.date = $('#niDate').value || today(); NI.firstDue = $('#niFirst').value; NI.amountManual = $('#niMan').checked; NI.amount = num($('#niAmt').value); NI.guarantor = $('#niG').value.trim(); NI.guarantorPhone = $('#niGP').value.trim(); NI.guarantorId = $('#niGI').value.trim(); NI.guarantorAddr = $('#niGA').value.trim(); NI.downIn = $('#niDownIn').checked; NI.note = $('#niNote').value.trim(); NI.groupId = $('#niGrp').value; };
       var calc = function () {
-        read(); var r = computeInvoice(NI); if (NI.amountManual) set('niCount', r.shown, 1);
-        $('#niDownF').classList.toggle('hidden', !(NI.down > 0)); $('#niFirstL').textContent = r.off ? 'تاريخ القسط الثاني' : 'تاريخ أول قسط';
+        if (!NI) return; read(); if (NI.downAuto) { NI.down = autoDown(NI); set('niDown', NI.down, 1); }
+        var r = computeInvoice(NI); if (NI.amountManual) set('niCount', r.shown, 1);
+        $('#niDownF').classList.toggle('hidden', !(NI.down > 0 || NI.downAuto));
+        $('#niNow').innerHTML = '<div class="row"><div class="grow"><b>المقبوض الآن</b><div class="sub">' + (r.down > 0 ? 'المقدمة تدخل الصندوق. إذا لم يدفع الزبون شيئاً الآن فامسحها' : 'لا توجد مقدمة، ولا يدخل الصندوق شيء') + '</div></div><b class="money" style="font-size:1.2em;color:var(--' + (r.down > 0 ? 'grn' : 'ink3') + ')">' + fmt(r.down) + '</b></div>'; $('#niFirstL').textContent = r.off ? 'تاريخ القسط الثاني' : 'تاريخ أول قسط';
         var cost = invCost({ items: NI.items, price: r.price });
         $('#niSum').innerHTML = '<div class="kv" style="margin:0"><span>المبلغ الكلي بعد الفائدة</span><span class="money" style="font-size:1.15em">' + fmt(r.total) + '</span><span>المتبقي بعد المقدمة</span><span class="money">' + fmt(r.rest) + '</span><span>القسط</span><span class="money" style="color:var(--org);font-size:1.15em">' + fmt(r.amount) + ' × ' + r.count + (r.off ? ' + المقدمة' : '') + '</span><span>آخر قسط بتاريخ</span><span>' + (NI.firstDue ? dshow(stepDate(NI.firstDue, NI.freq, r.count - 1)) : '—') + '</span>' + (can('see.profit') ? '<span>الربح المتوقع</span><span class="money" style="color:var(--grn)">' + fmt(r.total - cost) + '</span>' : '') + '</div>';
       };
       drawItems(); calc();
+      $('#niDown').addEventListener('input', function () { NI.downAuto = false; });   // ما يُكتب باليد يثبت
       ['niPrice', 'niRate', 'niDown', 'niCount', 'niAmt', 'niDate', 'niFirst', 'niG', 'niGP', 'niGI', 'niGA', 'niDownIn', 'niNote', 'niGrp'].forEach(function (id) { $('#' + id).addEventListener('input', calc); $('#' + id).addEventListener('change', calc); });
       $('#niMan').onchange = function () { $('#niAmtF').classList.toggle('hidden', !this.checked); if (this.checked && !num($('#niAmt').value)) set('niAmt', computeInvoice(NI).amount, 1); calc(); };
       $$('#niFreq button').forEach(function (b) { b.onclick = function () { NI.freq = b.dataset.v; $$('#niFreq button').forEach(function (x) { x.classList.toggle('on', x === b); }); var nd = stepDate(NI.date || today(), NI.freq, 1); set('niFirst', nd); calc(); }; });
@@ -2916,7 +2977,8 @@ function printGuarantor(key) { var d = guarStmtDoc(key); if (d) openStmt(d); }
 function calcSheet() {
   formSheet('حاسبة الأقساط', [{ k: 'price', label: 'السعر النقدي', num: true }, { k: 'rate', label: 'نسبة الفائدة %', num: true, val: Local.get('lastRate', 0) }, { k: 'down', label: 'المقدمة', num: true }, { k: 'count', label: 'عدد الأقساط', num: true, val: 10 }, { k: 'downIn', label: 'المقدمة هي القسط الأول', type: 'switch', val: S().rules.downFirst }, { type: 'html', html: '<div class="card" id="cRes" style="background:var(--priL)"></div>' }], function () { return false; }, {
     btn: 'إغلاق', ready: function (el, o, get) {
-      var f = function () { var r = computeInvoice(get()); $('#cRes', el).innerHTML = '<div class="kv" style="margin:0"><span>المبلغ الكلي</span><span class="money">' + fmt(r.total) + '</span><span>المتبقي بعد المقدمة</span><span class="money">' + fmt(r.rest) + '</span><span>القسط</span><span class="money" style="color:var(--org);font-size:1.2em">' + fmt(r.amount) + ' × ' + r.count + (r.off ? ' + المقدمة' : '') + '</span><span>الربح</span><span class="money">' + fmt(r.total - r.price) + '</span></div>'; };
+      var auto = true, D = $('#f_down', el); D.addEventListener('input', function () { auto = false; });
+      var f = function () { var g = get(); if (auto) { g.down = autoDown(g); D.value = g.down ? fmt(g.down, false) : ''; } var r = computeInvoice(g); $('#cRes', el).innerHTML = '<div class="kv" style="margin:0"><span>المبلغ الكلي</span><span class="money">' + fmt(r.total) + '</span><span>المتبقي بعد المقدمة</span><span class="money">' + fmt(r.rest) + '</span><span>القسط</span><span class="money" style="color:var(--org);font-size:1.2em">' + fmt(r.amount) + ' × ' + r.count + (r.off ? ' + المقدمة' : '') + '</span><span>الربح</span><span class="money">' + fmt(r.total - r.price) + '</span></div>'; };
       $$('.inp', el).forEach(function (e) { e.addEventListener('input', f); }); $('#f_downIn', el).onchange = f; f();
       $('#fsave', el).onclick = o.close;
     }
@@ -3739,11 +3801,111 @@ function openingRecord(o) {
     price: num(o.total), rate: 0, total: num(o.total), down: 0, prevPaid: num(o.paid), count: count, amount: amount, freq: o.freq || 'm', date: o.date || today(), time: timeNow(),
     firstDue: o.next, openRate: num(o.openRate), guarantor: o.guarantor || '', guarantorPhone: cleanPhone(o.guarantorPhone), guarantorId: o.guarantorId || '', guarantorAddr: o.guarantorAddr || '', note: 'رصيد مُرحَّل من قبل البرنامج', shift: 0 };
 }
+/* ===== 1.2.14: ضبط مواعيد الديون القديمة =====
+   ديون يظهر متبقيها كله مستحقاً: مسجّلة بقسط واحد، أو مضت مواعيد أقساطها كلها.
+   يتغيّر جدول المواعيد ومبلغ القسط فقط، ولمن يُختار فقط. لا يُمس الكلي ولا المدفوع ولا الربح ولا الصندوق. */
+var DF_KEYS = ['amount', 'count', 'freq', 'firstDue', 'shift', 'ext', 'plan'];
+function dfPick(i) { var o = {}; DF_KEYS.forEach(function (k) { if (i[k] !== undefined) o[k] = JSON.parse(JSON.stringify(i[k])); }); return o; }
+function dfWhy(i) {
+  if (i.closed || i.returned) return ''; var s = invState(i); if (s.closed || s.remaining <= 0) return '';
+  var P = planOf(i); if (P.length === 1) return 'one';
+  return schedule(i).filter(function (x) { return x.state !== 'paid'; }).length > 1 && P[P.length - 1].due <= today() ? 'past' : '';
+}
+function dfRow(i, why) {
+  var s = invState(i), f = why === 'one' ? 'm' : (i.freq || 'm'), a = 0, P = s.pays.slice().sort(function (x, y) { return (x.date + (x.time || '')).localeCompare(y.date + (y.time || '')); }), k = 0;
+  if (why === 'past') a = num(i.amount); else if (P.length) a = num(P[P.length - 1].amount);
+  if (!(a > 0) || a >= s.remaining) a = 0;   // لا توجد دفعة تصلح مقياساً: يكتبه المستخدم
+  var base = s.nextDue || today(), d = base; while (d < today() && k < 4000) d = stepDate(base, f, ++k);
+  return { id: i.id, why: why, on: false, amount: a, next: d, freq: f };
+}
+function dfCalc(i, amount, next, freq) {
+  var s = invState(i), n = JSON.parse(JSON.stringify(i)), rest = num(i.total) - num(i.down) - num(i.prevPaid), got = s.paid + s.disc, a = Math.round(num(amount));
+  if (!(a > 0)) return { err: 'اكتب مبلغ القسط' }; if (a > s.remaining) return { err: 'مبلغ القسط أكبر من المتبقي' };
+  if (!next) return { err: 'حدد موعد القسط القادم' }; if (next < today()) return { err: 'موعد القسط القادم قبل اليوم' };
+  var done = Math.floor(got / a + 1e-9);
+  n.amount = a; n.count = Math.max(1, Math.ceil(rest / a - 1e-9)); n.freq = freq; n.shift = 0; n.firstDue = stepDate(next, freq, -done); delete n.ext; delete n.plan;
+  // نهاية الشهر (31 ثم 30…): إذا انزاح الموعد يُثبَّت الجدول بتواريخه
+  if (stepDate(n.firstDue, freq, done) !== next) n.plan = planBase(n).map(function (x, k) { return { due: stepDate(next, freq, k - done), amount: x.amount }; });
+  return { inv: n };
+}
+var DF = null;
+function dfAllow() { return can('newInvoice') && can('inv.edit'); }
+page('duefix', function () {
+  if (!dfAllow()) return noPerm();
+  if (!DF) DF = { all: false, rows: {} };
+  var L = [], other = 0;
+  DB.list('invoices').forEach(function (i) { var w = dfWhy(i); if (!w) return; if (!i.opening && !DF.all) { other++; return; } if (!DF.rows[i.id] || DF.rows[i.id].why !== w) DF.rows[i.id] = dfRow(i, w); L.push(i); });
+  var keep = {}; L.forEach(function (i) { keep[i.id] = 1; }); Object.keys(DF.rows).forEach(function (k) { if (!keep[k]) delete DF.rows[k]; });
+  L.sort(function (a, b) { return custName(a.customerId).localeCompare(custName(b.customerId), 'ar'); });
+  var last = Local.get('dueFix', null), h = '<div class="card"><b>ديون يظهر متبقيها كله مستحقاً</b><div class="sub" style="margin-top:4px;line-height:1.8">اختر الزبائن الذين تريد ضبطهم، وعدّل مبلغ القسط والموعد إن لزم، ثم اضغط «تطبيق». لا يتغيّر المبلغ الكلي ولا المدفوع ولا الربح ولا الصندوق. الزبون الذي تضبطه لا يظهر متأخراً حتى يمر موعده الجديد.</div></div>' +
+    (last && last.rows && last.rows.length ? '<div class="list"><div class="li" id="dfU">' + ico('hist', 'g-red', 'xs') + '<div class="grow"><b>تراجع عن آخر ضبط</b><span class="sub">' + last.rows.length + ' — ' + fmtDT(last.at) + '</span></div></div></div>' : '');
+  if (L.length) h += '<div class="btns" style="margin-bottom:10px"><button class="btn lite sm" id="dfA">اختيار الجاهز كله</button><button class="btn lite sm" id="dfN">إلغاء الاختيار</button></div>' + L.map(function (i) {
+    var r = DF.rows[i.id], s = invState(i);
+    return '<div class="card" data-df="' + i.id + '"><div class="row"><div class="grow"><div class="name">' + esc(custName(i.customerId)) + '</div><div class="sub">' + esc(invTitle(i)) + ' · ' + (r.why === 'one' ? 'مسجّل بقسط واحد' : 'مضت مواعيد أقساطه كلها') + '</div></div><label class="switch"><input type="checkbox" data-on' + (r.on ? ' checked' : '') + '><span></span></label></div>' +
+      '<div class="kv"><span>المتبقي</span><span class="money">' + fmt(s.remaining) + '</span></div><div class="inrow"><div class="field"><label>مبلغ القسط</label><input class="inp num" data-a inputmode="decimal" value="' + (r.amount ? fmt(r.amount, false) : '') + '" placeholder="اكتب المبلغ"></div><div class="field"><label>القسط القادم</label><input class="inp" type="date" data-d value="' + r.next + '"></div></div><div class="sub" data-v></div></div>';
+  }).join('') + '<button class="btn org" id="dfGo"></button>';
+  else h += empty('instok', 'لا توجد ديون قديمة تحتاج ضبطاً');
+  if (other) h += '<div class="list" style="margin-top:12px"><div class="li" id="dfO">' + ico('plus', 'g-cyn', 'xs') + '<div class="grow"><b>إظهار بقية الأقساط أيضاً</b><span class="sub">' + other + ' من المبيعات العادية بالحالة نفسها</span></div></div></div>';
+  return { title: 'ضبط مواعيد الديون القديمة', html: h, ready: function () {
+    var paint = function () {
+      var n = 0;
+      $$('[data-df]').forEach(function (c) {
+        var r = DF.rows[c.dataset.df], i = DB.get('invoices', c.dataset.df), x = dfCalc(i, r.amount, r.next, r.freq), V = $('[data-v]', c); if (r.on) n++; $('[data-on]', c).checked = r.on;
+        if (x.err) { V.innerHTML = '<span style="color:var(--red)">' + x.err + '</span>'; return; }
+        var o = schedule(x.inv).filter(function (y) { return y.state !== 'paid'; }), f = o[0];
+        V.innerHTML = 'بعد الضبط: المستحق <b class="money" style="color:var(--org)">' + fmt(f.amount - f.paid) + '</b> بتاريخ ' + dshow(f.due) + ' · الأقساط الباقية ' + o.length;
+      });
+      if ($('#dfGo')) { $('#dfGo').innerHTML = IC('check') + ' تطبيق على المختارين (' + n + ')'; $('#dfGo').disabled = !n; $('#dfGo').style.opacity = n ? 1 : 0.5; }
+    };
+    $$('[data-df]').forEach(function (c) {
+      var r = DF.rows[c.dataset.df], A = $('[data-a]', c), D = $('[data-d]', c); liveNum(A);
+      A.addEventListener('input', function () { r.amount = num(A.value); paint(); }); D.addEventListener('change', function () { r.next = D.value; paint(); });
+      $('[data-on]', c).onchange = function () { r.on = this.checked; paint(); };
+    });
+    if ($('#dfA')) $('#dfA').onclick = function () { Object.keys(DF.rows).forEach(function (k) { var r = DF.rows[k]; r.on = !dfCalc(DB.get('invoices', k), r.amount, r.next, r.freq).err; }); paint(); };
+    if ($('#dfN')) $('#dfN').onclick = function () { Object.keys(DF.rows).forEach(function (k) { DF.rows[k].on = false; }); paint(); };
+    if ($('#dfO')) $('#dfO').onclick = function () { DF.all = true; render(true); };
+    if ($('#dfU')) $('#dfU').onclick = dfUndo;
+    if ($('#dfGo')) $('#dfGo').onclick = dfApply;
+    paint();
+  } };
+});
+function dfApply() {
+  var R = Object.keys(DF.rows).map(function (k) { return DF.rows[k]; }).filter(function (r) { return r.on; }), bad = '';
+  if (!R.length) return toast('اختر زبوناً واحداً على الأقل');
+  R.forEach(function (r) { var i = DB.get('invoices', r.id), e = i ? dfCalc(i, r.amount, r.next, r.freq).err : 'القسط غير موجود'; if (e && !bad) bad = (i ? custName(i.customerId) + ': ' : '') + e; });
+  if (bad) return toast(bad, 4000);
+  confirmBox('ضبط مواعيد ' + R.length + ' من الديون المختارة؟<br><span class="sub">تُؤخذ نسخة احتياطية أولاً، ويمكنك التراجع من هذه الصفحة.</span>', 'تطبيق').then(function (y) {
+    if (!y) return;
+    AutoBackup.run('before-duefix').then(function () {
+      var U = [];
+      if (!tx(function () {
+        R.forEach(function (r) { var i = DB.get('invoices', r.id), x = dfCalc(i, r.amount, r.next, r.freq); if (x.err) throw new Error(custName(i.customerId) + ': ' + x.err); U.push({ id: r.id, old: dfPick(i), now: dfPick(x.inv) }); DB.save('invoices', x.inv, true); });
+        log('ضبط مواعيد ' + R.length + ' من الديون القديمة'); return true;
+      })) return;
+      Local.set('dueFix', { at: Date.now(), rows: U }); DF = null; buildIndex(); DB.changed(); toast('تم ضبط ' + U.length); render(true);
+    }, function (e) { toast('لم تُؤخذ النسخة الاحتياطية، فلم يتغيّر شيء: ' + (e && e.message || ''), 5000); });
+  });
+}
+function dfUndo() {
+  var last = Local.get('dueFix', null); if (!last) return;
+  confirmBox('إرجاع مواعيد ' + last.rows.length + ' من الديون إلى ما كانت عليه قبل الضبط؟ الدفعات المستلمة بعد ذلك تبقى.', 'تراجع', true).then(function (y) {
+    if (!y) return; var n = 0, skip = 0;
+    if (!tx(function () {
+      last.rows.forEach(function (u) {
+        var i = DB.get('invoices', u.id); if (!i || JSON.stringify(dfPick(i)) !== JSON.stringify(u.now)) { skip++; return; }   // عُدّل بعد الضبط: لا يُمس
+        var c = JSON.parse(JSON.stringify(i)); DF_KEYS.forEach(function (k) { if (u.old[k] === undefined) delete c[k]; else c[k] = u.old[k]; }); DB.save('invoices', c, true); n++;
+      });
+      log('تراجع عن ضبط مواعيد ' + n); return true;
+    })) return;
+    Local.set('dueFix', null); DF = null; buildIndex(); DB.changed(); toast('رجع ' + n + (skip ? '، وتُرك ' + skip + ' لأنه عُدّل بعد الضبط' : ''), 4000); render(true);
+  });
+}
 page('openings', function () {
   if (!can('newInvoice')) return noPerm();
   var L = DB.list('invoices').filter(function (i) { return i.opening; }).sort(function (a, b) { return (b._c || 0) - (a._c || 0); });
   var h = '<div class="list"><div class="li" onclick="openingInv()">' + ico('plus', 'g-org', 'xs') + '<div class="grow"><b>إضافة قسط سابق</b><span class="sub">قسط واحد يدوياً</span></div></div>' +
-    '<div class="li" onclick="importOpenings()">' + ico('import', 'g-grn', 'xs') + '<div class="grow"><b>استيراد أقساط سابقة من إكسل</b><span class="sub">كل الأقساط السارية دفعة واحدة</span></div></div></div>' +
+    '<div class="li" onclick="importOpenings()">' + ico('import', 'g-grn', 'xs') + '<div class="grow"><b>استيراد أقساط سابقة من إكسل</b><span class="sub">كل الأقساط السارية دفعة واحدة</span></div></div>' + (dfAllow() ? '<div class="li" onclick="go(\'duefix\')">' + ico('hist', 'g-org', 'xs') + '<div class="grow"><b>ضبط مواعيد الديون القديمة</b><span class="sub">إذا ظهر المتبقي كله مستحقاً بدلاً من القسط</span></div><span class="chev">‹</span></div>' : '') + '</div>' +
     '<div class="warn">الأقساط المُرحّلة لا تُحسب في الصندوق ولا في مبيعات الفترة ولا تُخصم من المخزن. كل ما تستلمه منها بعد اليوم يُحسب طبيعياً.</div>' +
     (L.length ? '<div class="sec">الأقساط المُرحّلة (' + L.length + ')</div><div class="list">' + L.map(function (i) { var s = invState(i); return '<div class="li" onclick="go(\'invoice\',\'' + i.id + '\')">' + ico(s.closed ? 'instok' : 'hist', s.closed ? 'g-grn' : 'g-cyn', 'xs') + '<div class="grow"><b>' + esc(custName(i.customerId)) + ' — ' + esc(invTitle(i)) + '</b><span class="sub">المتبقي ' + fmt(s.remaining) + ' · ' + (s.closed ? 'مكتمل' : 'القادم ' + dshow(s.nextDue)) + '</span></div><span class="chev">‹</span></div>'; }).join('') + '</div>' : '');
   return { title: 'الأقساط السابقة', html: h };
