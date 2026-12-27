@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#2E2F34">
+<title>إحصائيات كاشير برو موبايل</title>
+<link rel="icon" href="../cashier-mobile/icons/icon-192.png"><link rel="apple-touch-icon" href="../cashier-mobile/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}body{font-family:Cairo,Tahoma,sans-serif;background:#F1F1F3;color:#2E2F34;line-height:1.7;padding-bottom:40px}
+header{background:#2E2F34;color:#fff;border-bottom:4px solid #FF7A1A;padding:calc(14px + env(safe-area-inset-top)) 16px 14px}
+.in{max-width:860px;margin:auto}header .in{display:flex;align-items:center;gap:12px}h1{font-size:19px;line-height:1.4}header p{font-size:13px;color:#D3D4D9}
+main{padding:16px}h2{font-size:16px;margin:24px 0 10px}button,input{font:inherit}
+.btn{border:0;border-radius:12px;padding:10px 18px;font-weight:800;background:#FF7A1A;color:#241102;cursor:pointer;min-height:44px}.btn.d{background:#45464D;color:#fff}.btn:disabled{opacity:.55}
+.card{background:#fff;border-radius:16px;padding:18px}.login{max-width:400px;margin:24px auto;display:grid;gap:12px}.login label{font-weight:600;display:grid;gap:4px}
+input[type=tel],input[type=password]{border:1.5px solid #B9BAC1;border-radius:12px;padding:10px 12px;width:100%;direction:ltr;text-align:right;font-size:16px}:focus-visible{outline:3px solid #1769D2;outline-offset:2px}
+.top{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.top .card b{display:block;font-size:34px;line-height:1.25}.top .k{background:#2E2F34;color:#fff}.top .k b{color:#FF9C45}
+.top span{font-weight:600}.mut{color:#5D5E66;font-size:14px}.rows{display:grid;gap:0}.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #E7E7EA}.row:last-child{border:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}th,td{text-align:right;padding:9px 8px;border-bottom:1px solid #E7E7EA}th{color:#5D5E66;font-weight:600}td[dir]{font-weight:800}
+tr.me td{opacity:.5}.mini{border:1px solid #B9BAC1;background:#fff;border-radius:9px;padding:5px 10px;cursor:pointer}.err{color:#A3201A;font-weight:600}#msg:empty{display:none}[hidden]{display:none!important}
+</style></head><body>
+<header><div class="in"><svg width="44" height="44" viewBox="0 0 104 104" aria-hidden="true"><path d="M14 30L52 8l38 22v44L52 96 14 74l12-7 26 15 26-15V37L52 22 26 37z" fill="#fff"/><path d="M52 32l17 10-17 10-17-10z" fill="#FF9C45"/><path d="M35 42l17 10v20L35 62z" fill="#FF7A1A"/><path d="M69 42L52 52v20l17-10z" fill="#E0620A"/></svg><div style="flex:1"><h1>إحصائيات كاشير برو موبايل</h1><p id="when">دقّة من BYTE للحلول البرمجية</p></div><button class="btn" id="re" hidden>تحديث</button></div></header>
+<main class="in"><form class="card login" id="login" hidden><h2 style="margin:0">دخول صاحب البرنامج</h2><p class="mut">ادخل بحساب محلك في كاشير برو موبايل.</p><label>رقم الهاتف<input id="u" type="tel" autocomplete="username" required></label><label>كلمة المرور<input id="p" type="password" autocomplete="current-password" required></label><button class="btn">دخول</button><p class="err" id="lerr" role="alert"></p></form>
+<section class="card login" id="no" hidden><h2 style="margin:0">هذا الحساب غير مخوّل</h2><p>لتخويله، أضف رمزه في Firebase ضمن مجموعة owners:</p><b dir="ltr" id="code" style="word-break:break-all;user-select:all"></b><button class="btn" id="copy">نسخ الرمز</button><button class="btn d" data-out>خروج</button></section>
+<p id="msg" role="status" style="margin:20px 0"></p><div id="out" hidden></div></main>
+<script>
+'use strict';
+const KEY = 'AIzaSyA_F1SJfyXKhZ73VSvPJqLenSMyxx9IMQY', DOCS = 'https://firestore.googleapis.com/v1/projects/diqqa-cashier-mobile/databases/(default)/documents/', DAY = 864e5, SK = 'dcm-stats', MK = 'dcm-stats-mine';
+const $ = (s) => document.querySelector(s), esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
+const day0 = (t) => new Date(t).setHours(0, 0, 0, 0), dstr = (t) => { const d = new Date(t); return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear(); };
+const digits = (s) => s.replace(/[٠-٩]/g, (c) => c.charCodeAt(0) - 1632).replace(/[۰-۹]/g, (c) => c.charCodeAt(0) - 1776).trim();
+const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, keep = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+let S = read(SK, null), T = null, ROWS = [];
+/* كلمة المرور لا تُرسل كما هي: يُشتق منها المفتاح نفسه الذي يشتقه البرنامج */
+const B32 = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ', phone = (x) => { const n = digits(x).replace(/[\s()+-]/g, '').replace(/^(00)?964(?=0?7)/, '').replace(/^7/, '07'); return n; };
+async function keyOf(user, pass) {
+  const e = new TextEncoder(), k = await crypto.subtle.importKey('raw', e.encode(pass), 'PBKDF2', false, ['deriveBits']);
+  return [...new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: e.encode('diqqa-cashier-mobile|' + user), iterations: 250000 }, k, 160))].map((x) => B32[x % 32]).join('');
+}
+const show = (id) => ['login', 'no', 'out'].forEach((x) => $('#' + x).hidden = x !== id);
+async function token() {
+  if (T && T.till > Date.now()) return T.id;
+  const r = await fetch('https://securetoken.googleapis.com/v1/token?key=' + KEY, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(S.r) });
+  if (r.status === 400) throw new Error('login'); if (!r.ok) throw new Error('net'); const j = await r.json(); S = { r: j.refresh_token, uid: j.user_id }; keep(SK, S); T = { id: j.id_token, till: Date.now() + 3e6 }; return T.id;
+}
+async function load() {
+  if (!S) { $('#re').hidden = true; $('#msg').textContent = ''; return show('login'); }
+  $('#re').disabled = true; $('#msg').textContent = 'جارٍ التحميل…';
+  try {
+    const rows = []; let page = '';
+    do {
+      const r = await fetch(DOCS + 'pings?pageSize=300' + (page ? '&pageToken=' + encodeURIComponent(page) : ''), { headers: { Authorization: 'Bearer ' + await token() } });
+      if (r.status === 403) { $('#msg').textContent = ''; $('#code').textContent = S.uid; $('#re').hidden = false; return show('no'); }
+      if (r.status === 401) throw new Error('login'); if (!r.ok) throw new Error('net');
+      const j = await r.json(); (j.documents || []).forEach((d) => { const o = { id: d.name.split('/').pop() }; for (const k in d.fields) { const v = d.fields[k]; o[k] = 'integerValue' in v ? +v.integerValue : 'timestampValue' in v ? Date.parse(v.timestampValue) : v.stringValue; } rows.push(o); }); page = j.nextPageToken;
+    } while (page);
+    ROWS = rows; $('#msg').textContent = ''; $('#when').textContent = 'آخر تحديث ' + new Date().toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit', numberingSystem: 'latn' }); $('#re').hidden = false; draw(); show('out');
+  } catch (e) {
+    if (e.message === 'login') { S = T = null; keep(SK, null); $('#re').hidden = true; $('#msg').textContent = ''; show('login'); $('#lerr').textContent = 'انتهت الجلسة، ادخل من جديد'; }
+    else { $('#re').hidden = false; $('#msg').textContent = 'تعذّر التحميل. تحقق من الإنترنت ثم اضغط «تحديث».'; }
+  } finally { $('#re').disabled = false; }
+}
+/* حالة الترخيص الآن: قد تنتهي المدة بعد آخر إشارة */
+const lic = (r) => r.l === 'c' ? 'c' : r.l === 'e' || (r.x && r.x < Date.now()) ? 'e' : r.l, LN = { t: 'تجربة', a: 'مفعّل', e: 'منتهٍ', c: 'خلل بالتاريخ' }, ON = { i: 'آيفون', a: 'أندرويد', o: 'حاسبة أو غيرها' };
+function draw() {
+  const mine = read(MK, []), R = ROWS.filter((r) => !mine.includes(r.id)), now = Date.now(), t0 = day0(now), w0 = new Date(t0); w0.setDate(w0.getDate() - 6); const wk = +w0;
+  /* المحل المرتبط بحساب يُحسب مرة واحدة وإن تعددت هواتفه */
+  const shops = {}; R.forEach((r) => { const k = r.h || r.id, s = shops[k] ||= { t: 0, s: 0, n: 0 }; s.t = Math.max(s.t, r.t); s.s = Math.max(s.s, r.s); s.n = Math.max(s.n, r.s >= wk ? r.n : 0); });
+  const V = Object.values(shops), c = (f) => V.filter(f).length, p = (f) => R.filter(f).length, big = (n, t, k) => `<div class="card ${k ? 'k' : ''}"><b>${n}</b><span>${t}</span></div>`, row = (a, b) => `<div class="row"><span>${a}</span><b>${b}</b></div>`;
+  const vers = {}; R.forEach((r) => vers[r.v] = (vers[r.v] || 0) + 1);
+  $('#out').innerHTML = `<h2>المحلات</h2><div class="top">${big(c((s) => s.s >= wk), 'باع خلال 7 أيام', 1)}${big(c((s) => s.s >= t0), 'باع اليوم')}${big(c((s) => s.t >= t0), 'فتح البرنامج اليوم')}${big(V.length, 'كل المحلات')}</div>
+  <div class="two" style="margin-top:12px"><div class="card rows">${row('5 فواتير أو أكثر في آخر 7 أيام', c((s) => s.n >= 5))}${row('فتح البرنامج ولم يبع أبداً', c((s) => !s.s))}${row('توقف: لم يفتحه منذ 7 أيام', c((s) => s.t < wk))}</div>
+  <div class="card rows">${row('هواتف في التجربة', p((r) => lic(r) === 't'))}${row('هواتف مفعّلة', p((r) => lic(r) === 'a'))}${row('هواتف انتهى ترخيصها أو تجربتها', p((r) => lic(r) === 'e'))}${row('هواتف دون حساب محل', p((r) => !r.h))}</div>
+  <div class="card rows">${['a', 'i', 'o'].map((k) => row(ON[k], p((r) => r.o === k))).join('')}</div><div class="card rows">${Object.keys(vers).sort((a, b) => b.localeCompare(a, 'en', { numeric: true })).slice(0, 6).map((v) => row('الإصدار ' + esc(v), vers[v])).join('') || row('الإصدارات', 0)}</div></div>
+  <h2>الهواتف (${ROWS.length})</h2>${ROWS.length ? `<p class="mut" style="margin-bottom:8px">اضغط «هاتفي» على أجهزتك التجريبية لتخرج من الحساب.</p><div class="card wrap"><table><thead><tr><th>رمز الجهاز</th><th>الحالة</th><th>آخر فتح</th><th>آخر بيع</th><th>فواتير 7 أيام</th><th>بدأ في</th><th></th></tr></thead><tbody>${[...ROWS].sort((a, b) => b.t - a.t).map((r) => `<tr class="${mine.includes(r.id) ? 'me' : ''}"><td dir="ltr">${esc(r.id)}</td><td>${LN[lic(r)]}</td><td>${dstr(r.t)}</td><td>${r.s ? dstr(r.s) : 'لم يبع'}</td><td>${r.s >= wk ? r.n : 0}</td><td>${dstr(r.f)}</td><td><button class="mini" data-me="${esc(r.id)}">${mine.includes(r.id) ? 'إرجاع' : 'هاتفي'}</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="card">لم تصل أي إشارة بعد. يظهر كل هاتف هنا بعد أن يفتح الإصدار 1.3.1.</p>'}
+  <p style="margin-top:20px"><button class="btn d" data-out>خروج</button></p>`;
+}
+$('#login').onsubmit = async (e) => {
+  e.preventDefault(); const b = $('#login .btn'); b.disabled = true; $('#lerr').textContent = '';
+  try {
+    const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: phone($('#u').value) + '@cashier.byteiraq.com', password: await keyOf(phone($('#u').value), $('#p').value), returnSecureToken: true }) }), j = await r.json();
+    if (!r.ok) { $('#lerr').textContent = /TOO_MANY/.test(j.error && j.error.message) ? 'محاولات كثيرة، انتظر قليلاً ثم أعد المحاولة' : 'رقم الهاتف أو كلمة المرور غير صحيحة'; return; }
+    S = { r: j.refreshToken, uid: j.localId }; T = { id: j.idToken, till: Date.now() + 3e6 }; keep(SK, S); $('#p').value = ''; await load();
+  } catch (x) { $('#lerr').textContent = 'تعذّر الاتصال، تحقق من الإنترنت'; } finally { b.disabled = false; }
+};
+$('#re').onclick = load; $('#copy').onclick = () => navigator.clipboard.writeText($('#code').textContent).then(() => $('#copy').textContent = 'تم النسخ');
+document.addEventListener('click', (e) => { const m = e.target.dataset.me; if (m) { const a = read(MK, []); keep(MK, a.includes(m) ? a.filter((x) => x !== m) : [...a, m]); draw(); } if ('out' in e.target.dataset) { S = T = null; keep(SK, null); $('#lerr').textContent = ''; load(); } });
+load();
+</script></body></html>
