@@ -160,7 +160,7 @@ if (KU) {
 
 /* دقّة كاشير برو موبايل — الحسابات والحفظ */
 'use strict';
-const VER = '1.3.1', NS = 'dcm-', DBN = 'diqqa-cashier-mobile';
+const VER = '1.3.2', NS = 'dcm-', DBN = 'diqqa-cashier-mobile';
 const STORES = ['products', 'customers', 'invoices', 'returns', 'payments', 'moves', 'log', 'users', 'snaps', 'meta', 'out'];
 const DATA = ['products', 'customers', 'invoices', 'returns', 'payments', 'moves', 'log', 'users'];
 const D = {}; DATA.forEach((s) => D[s] = new Map());
@@ -411,7 +411,7 @@ function sell(s) {
     const inv = { id: uid(), no: noOf(++meta.invNo), ts: Date.now(), ...by(), cid: c ? c.id : '', name: c ? c.name : raw('عميل نقدي'), phone: c ? c.phone : '', items, sub, disc, total, paid, before, after: before + total - paid };
     Object.keys(need).forEach((id) => { const p = D.products.get(id); put('products', { ...p, qty: r3(p.qty - need[id]) }); move(put, p, 'بيع', -need[id], inv.id); });
     return put('invoices', inv);
-  }).then((r) => { setTimeout(Beat.go, 3000); return r; });
+  }).then((r) => { Use.sale(); setTimeout(Beat.go, 3000); return r; });
 }
 const returnsOf = (iid) => [...D.returns.values()].filter((r) => r.invId === iid);
 function returned(iid) { const m = {}; returnsOf(iid).forEach((r) => r.items.forEach((x) => m[ik(x)] = r3((m[ik(x)] || 0) + x.qty))); return m; }
@@ -1099,7 +1099,7 @@ const input = (id, label, val, o = {}) => `<div class="f"><label for="${id}">${l
 const val = (id) => $('#' + id).value, nval = (id) => num(val(id));
 let toastT;
 function toast(t, err) { $('.toast')?.remove(); const e = document.createElement('div'); e.className = 'toast' + (err ? ' err' : ''); e.setAttribute('role', 'status'); e.textContent = t; $('#app').append(e); clearTimeout(toastT); toastT = setTimeout(() => e.remove(), err ? 3800 : 2200); }
-const beep = (bad) => { try { navigator.vibrate && navigator.vibrate(bad ? [80, 60, 80] : 60); const a = beep.a ||= new (window.AudioContext || webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = bad ? 320 : 1500; g.gain.value = .12; o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime + (bad ? .28 : .09)); } catch (e) {} };
+const beep = (bad) => { Use.touch(); try { navigator.vibrate && navigator.vibrate(bad ? [80, 60, 80] : 60); const a = beep.a ||= new (window.AudioContext || webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = bad ? 320 : 1500; g.gain.value = .12; o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime + (bad ? .28 : .09)); } catch (e) {} };
 
 /* ===== الشاشات ===== */
 const head = (t, sub) => `<header class="top"><div class="row">${U.tab === 'rep' || U.tab === 'labels' ? `<button class="ib" data-a="tab" data-v="home" aria-label="${L(208)}">${svg(P.back)}</button>` : ''}<h1>${t}</h1><button class="ib" data-a="settings" aria-label="${L(216)}">${svg(P.gear)}</button></div>${sub || ''}</header>`;
@@ -2051,10 +2051,50 @@ document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.prev
 ['gesturechange', 'gestureend'].forEach((n) => document.addEventListener(n, (e) => e.preventDefault()));
 document.addEventListener('wheel', (e) => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
 
-/* الإشارة اليومية: تُعرّف BYTE كم هاتفاً يستعمل البرنامج فعلاً. مرة في اليوم، ومرة ثانية بعد أول بيع فيه.
-   لا اسم ولا مبلغ ولا مادة. تعمل في الخلفية، وإن فشلت لا يتأثر البرنامج وتُعاد لاحقاً */
+/* عدّاد الاستعمال على هذا الهاتف: دقائق ظهور البرنامج على الشاشة، ودقائق العمل الفعلي (لمس أو كتابة أو باركود)، وعدد الفواتير لكل يوم.
+   محفوظ على الهاتف ويعمل بلا إنترنت، ويرسل مع الإشارة. لا اسم ولا مبلغ ولا مادة */
+const Use = {
+  K: NS + 'use', at: 0, act: 0, mem: null,
+  key(t) { const d = new Date(t); return String(d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate()); },
+  /* q بداية العد، m و w مجموع الثواني، k عدد أيام الاستعمال، d آخر 31 يوماً */
+  read() {
+    let u = null; try { u = JSON.parse(localStorage.getItem(Use.K)); } catch (e) {}
+    if (!u || !u.d) u = Use.mem || { q: Date.now(), m: 0, w: 0, k: 0, d: {} };
+    return u;
+  },
+  add(open, work, inv) {
+    const u = Use.read(), k = Use.key(Date.now()); let a = u.d[k]; if (!a) { a = u.d[k] = [0, 0, 0]; u.k++; const ks = Object.keys(u.d).sort(); while (ks.length > 31) delete u.d[ks.shift()]; }
+    a[0] += open; a[1] += work; a[2] += inv; u.m += open; u.w += work; Use.mem = u; try { localStorage.setItem(Use.K, JSON.stringify(u)); } catch (e) {}
+  },
+  /* الفارق محدود بنصف دقيقة حتى لا يُحسب وقت نوم الهاتف */
+  tick() {
+    const n = Date.now(), dt = Use.at ? Math.min(30, Math.max(0, (n - Use.at) / 1000)) : 0; Use.at = document.visibilityState === 'visible' ? n : 0;
+    if (dt) Use.add(dt, n - Use.act < 6e4 ? dt : 0, 0);
+  },
+  touch() { Use.act = Date.now(); },
+  sale() { Use.touch(); Use.add(0, 0, 1); },
+  /* بالدقائق. اليوم الذي فُتح فيه البرنامج لحظات يُحسب دقيقة */
+  data() {
+    const u = Use.read(), mi = (x) => Math.round(x / 60);
+    return { q: u.q, m: mi(u.m), w: mi(u.w), k: u.k, u: Object.keys(u.d).sort().map((k) => k + ':' + [Math.min(1440, Math.max(1, mi(u.d[k][0]))), Math.min(1440, mi(u.d[k][1])), Math.min(9999, u.d[k][2])].join(',')).join(';') };
+  }
+};
+['pointerdown', 'keydown'].forEach((n) => document.addEventListener(n, Use.touch, { capture: true, passive: true }));
+
+/* إشارة الاستعمال: تُعرّف BYTE أي هاتف يعمل الآن وكم استعمل البرنامج. كل نصف ساعة والبرنامج ظاهر على الشاشة، وعند فتحه بعد انقطاع، وبعد أول بيع في اليوم.
+   لا اسم ولا مبلغ ولا مادة. تعمل في الخلفية، وإن فشلت لا يتأثر البرنامج وتُعاد لاحقاً. المدة تُغيَّر من صفحة الإحصائيات دون إصدار جديد */
 const Beat = {
-  URL: 'https://firestore.googleapis.com/v1/projects/diqqa-cashier-mobile/databases/(default)/documents:commit?key=AIzaSyA_F1SJfyXKhZ73VSvPJqLenSMyxx9IMQY', busy: false, at: 0,
+  DOC: 'projects/diqqa-cashier-mobile/databases/(default)/documents/', API: 'https://firestore.googleapis.com/v1/', AK: '?key=AIzaSyA_F1SJfyXKhZ73VSvPJqLenSMyxx9IMQY', busy: false, at: 0,
+  get(k) { try { return localStorage.getItem(NS + k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(NS + k, v); } catch (e) {} },
+  /* مرّ على آخر حدث أكثر من المدة، أو رجعت ساعة الهاتف إلى الوراء */
+  old(k, ms) { const d = Date.now() - (+Beat.get(k) || 0); return d >= ms || d < 0; },
+  every() { const v = parseInt(Beat.get('beatEvery'), 10); return v === 0 || v >= 10 && v <= 1440 ? v : 30; },
+  due() { const e = Beat.every(); return e > 0 && document.visibilityState === 'visible' && Beat.old('beatAt', e * 6e4); },
+  sigOpt() { return AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined; },
+  async conf() {
+    if (!Beat.old('beatConf', 216e5)) return; Beat.set('beatConf', Date.now());
+    try { const r = await fetch(Beat.API + Beat.DOC + 'config/beat' + Beat.AK, { signal: Beat.sigOpt() }); if (r.ok) { const f = (await r.json()).fields; if (f && f.every) Beat.set('beatEvery', f.every.integerValue); } } catch (e) {}
+  },
   async data() {
     const n = Date.now(), s = Lic.state(), from = day0(addDays(n, -6)); let last = 0, c = 0;
     D.invoices.forEach((i) => { if (i.ts <= n) { if (i.ts > last) last = i.ts; if (i.ts >= from) c++; } });
@@ -2062,22 +2102,31 @@ const Beat = {
     const h = META.link ? [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(META.link.uid)))].slice(0, 8).map((x) => x.toString(16).padStart(2, '0')).join('') : '';
     return { v: VER, l: Lic.back ? 'c' : !s.ok ? 'e' : s.trial ? 't' : 'a', x: s.ok && s.left >= 0 ? n + s.left * DAY : 0, o: isIOS() ? 'i' : /Android/.test(navigator.userAgent) ? 'a' : 'o', h, f: Lic.r.start, s: last, n: Math.min(c, 9999) };
   },
+  send(d) {
+    const fields = {}; Object.keys(d).forEach((k) => fields[k] = typeof d[k] === 'number' ? { integerValue: String(Math.round(d[k])) } : { stringValue: d[k] });
+    return fetch(Beat.API + Beat.DOC.slice(0, -1) + ':commit' + Beat.AK, { method: 'POST', signal: Beat.sigOpt(), body: JSON.stringify({ writes: [{ update: { name: Beat.DOC + 'pings/' + Lic.r.dev, fields }, updateTransforms: [{ fieldPath: 't', setToServerValue: 'REQUEST_TIME' }] }] }) });
+  },
   async go() {
     if (location.hostname !== 'byteiraq.com' || NS !== 'dcm-' || !db || !Lic.r.dev || Beat.busy || navigator.onLine === false || Date.now() - Beat.at < 6e5 && Beat.bad) return;
     Beat.busy = true;
     try {
-      const d = await Beat.data(), t = day0(Date.now()), sig = [t, d.v, d.l, d.h, d.s >= t ? 1 : 0].join('|'); let was = ''; try { was = localStorage.getItem(NS + 'beat'); } catch (e) {}
-      if (was === sig) return;
-      const fields = {}; Object.keys(d).forEach((k) => fields[k] = typeof d[k] === 'number' ? { integerValue: String(Math.round(d[k])) } : { stringValue: d[k] });
+      await Beat.conf(); Use.tick();
+      const d = await Beat.data(), t = day0(Date.now()), sig = [t, d.v, d.l, d.h, d.s >= t ? 1 : 0].join('|');
+      if (Beat.get('beat') === sig && !Beat.due()) return;
       Beat.at = Date.now(); Beat.bad = true;
-      const r = await fetch(Beat.URL, { method: 'POST', signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined, body: JSON.stringify({ writes: [{ update: { name: 'projects/diqqa-cashier-mobile/databases/(default)/documents/pings/' + Lic.r.dev, fields }, updateTransforms: [{ fieldPath: 't', setToServerValue: 'REQUEST_TIME' }] }] }) });
+      /* إن رفض الخادم حقول الاستعمال تُرسل الإشارة بشكلها السابق، ويُعاد التجريب بعد 3 ساعات */
+      const full = Beat.old('beatOld', 108e5); let r = await Beat.send(full ? { ...d, ...Use.data() } : d);
+      if (full && r.status === 403) { Beat.set('beatOld', Date.now()); r = await Beat.send(d); }
       if (!r.ok) throw new Error('beat ' + r.status); Beat.bad = false;
-      try { localStorage.setItem(NS + 'beat', sig); } catch (e) {}
+      Beat.set('beat', sig); Beat.set('beatAt', Date.now());
     } catch (e) { console.warn(e); } finally { Beat.busy = false; }
   }
 };
+setInterval(() => { Use.tick(); if (Beat.due()) Beat.go(); }, 15000);
 window.addEventListener('online', () => setTimeout(Beat.go, 8000));
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(Beat.go, 5000); });
+window.addEventListener('pagehide', () => Use.tick());
+document.addEventListener('visibilitychange', () => { Use.tick(); if (document.visibilityState === 'visible') { Use.touch(); setTimeout(Beat.go, 5000); } });
+Use.touch(); Use.tick();
 
 async function boot() {
   const sp = $('.splash'); const t0 = Date.now(); wake();
