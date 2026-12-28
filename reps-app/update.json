@@ -1,0 +1,16 @@
+{
+ "mgr": {
+  "v": "1.2.1",
+  "code": 5,
+  "apk": 5,
+  "file": "mgr-5.bin",
+  "sha": "786359f82654caaddb3384d460ad8d3a8aad77b56875184ed4ab36dd230af647"
+ },
+ "rep": {
+  "v": "1.2.1",
+  "code": 5,
+  "apk": 5,
+  "file": "rep-5.bin",
+  "sha": "9981db7e3db8e94ec5ed78d1504e628adea615fdd1e78c9bd1c3cb6d62e7ccce"
+ }
+}
