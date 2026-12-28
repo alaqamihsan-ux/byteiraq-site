@@ -1,16 +1,16 @@
 {
  "mgr": {
-  "v": "1.2.1",
-  "code": 5,
+  "v": "1.2.2",
+  "code": 6,
   "apk": 5,
-  "file": "mgr-5.bin",
-  "sha": "786359f82654caaddb3384d460ad8d3a8aad77b56875184ed4ab36dd230af647"
+  "file": "mgr-6.bin",
+  "sha": "73d15ca4c45c7761dfb22b78d833426b6982ef282250a8078b9acd64af052ab2"
  },
  "rep": {
-  "v": "1.2.1",
-  "code": 5,
+  "v": "1.2.2",
+  "code": 6,
   "apk": 5,
-  "file": "rep-5.bin",
-  "sha": "9981db7e3db8e94ec5ed78d1504e628adea615fdd1e78c9bd1c3cb6d62e7ccce"
+  "file": "rep-6.bin",
+  "sha": "96cae070f0280448f1d0a540a019a32d9ab05c505f25d5c714f29fabd7f7eb98"
  }
 }
