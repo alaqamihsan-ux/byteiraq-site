@@ -14,7 +14,8 @@ input[type=tel],input[type=password]{border:1.5px solid #B9BAC1;border-radius:12
 .top{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.top .card b{display:block;font-size:34px;line-height:1.25}.top .k{background:#2E2F34;color:#fff}.top .k b{color:#FF9C45}
 .top span{font-weight:600}.mut{color:#5D5E66;font-size:14px}.rows{display:grid;gap:0}.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #E7E7EA}.row:last-child{border:0}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}th,td{text-align:right;padding:9px 8px;border-bottom:1px solid #E7E7EA}th{color:#5D5E66;font-weight:600}td[dir]{font-weight:800}
-.tag.r{background:#FBE3E1;color:#8E1B15}.lk{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.lk p{flex:1 1 220px}.btn.x{background:#A3201A;color:#fff}.btn.ok{background:#14722F;color:#fff}tr.me td{opacity:.5}.mini{border:1px solid #B9BAC1;background:#fff;border-radius:9px;padding:5px 10px;cursor:pointer}.err{color:#A3201A;font-weight:600}#msg:empty{display:none}
+.tag.r{background:#FBE3E1;color:#8E1B15}.lk{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.lk p{flex:1 1 220px}.btn.x{background:#A3201A;color:#fff}.sib{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.grp{margin:18px 0 8px;font-size:15px}.sent{display:grid;gap:8px;margin-top:10px}.sent .card{padding:14px 16px}.sent p{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 8px}
+dialog{border:0;border-radius:18px;padding:18px;width:min(560px,calc(100vw - 24px));margin:auto;color:inherit;font:inherit;line-height:1.7}dialog::backdrop{background:#141518a6}dialog form{display:grid;gap:12px}dialog label{font-weight:600;font-size:14px;display:grid;gap:4px}dialog select{width:100%}dialog .ck{display:flex;gap:10px;align-items:center;min-height:44px}.ck input{width:22px;height:22px;accent-color:#FF7A1A}textarea{font:inherit;font-size:16px;border:1.5px solid #B9BAC1;border-radius:12px;padding:10px 12px;width:100%;min-height:96px;resize:vertical;color:inherit}.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.acts{display:flex;gap:8px;flex-wrap:wrap}.acts .btn{flex:1 1 140px}.btn.ok{background:#14722F;color:#fff}tr.me td{opacity:.5}.mini{border:1px solid #B9BAC1;background:#fff;border-radius:9px;padding:5px 10px;cursor:pointer}.err{color:#A3201A;font-weight:600}#msg:empty{display:none}
 .live{background:#fff}.live b{color:#14722F}.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;align-items:end}.tools label{font-weight:600;font-size:14px;display:grid;gap:2px}select,input[type=text]{border:1.5px solid #B9BAC1;border-radius:12px;padding:8px 10px;background:#fff;font-size:16px;min-height:44px;color:inherit}
 .dev{background:#fff;border-radius:16px;margin-bottom:10px}.dev.me{opacity:.55}.dev summary{list-style:none;cursor:pointer;padding:14px 16px;border-radius:16px}.dev summary::-webkit-details-marker{display:none}
 .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.hd strong{font-size:17px}.hd .id{font-size:13px;color:#5D5E66}.dot{width:14px;height:14px;border-radius:50%;background:#D12F27;flex:none}.on .dot{background:#1FA24A;box-shadow:0 0 0 4px #1FA24A33}.st{font-weight:800;color:#A3201A}.on .st{color:#14722F}
@@ -25,6 +26,12 @@ input[type=tel],input[type=password]{border:1.5px solid #B9BAC1;border-radius:12
 <main class="in"><form class="card login" id="login" hidden><h2 style="margin:0">دخول صاحب البرنامج</h2><p class="mut">ادخل بحساب محلك في كاشير برو موبايل.</p><label>رقم الهاتف<input id="u" type="tel" autocomplete="username" required></label><label>كلمة المرور<input id="p" type="password" autocomplete="current-password" required></label><button class="btn">دخول</button><p class="err" id="lerr" role="alert"></p></form>
 <section class="card login" id="no" hidden><h2 style="margin:0">هذا الحساب غير مخوّل</h2><p>لتخويله، أضف رمزه في Firebase ضمن مجموعة owners:</p><b dir="ltr" id="code" style="word-break:break-all;user-select:all"></b><button class="btn" id="copy">نسخ الرمز</button><button class="btn d" data-out>خروج</button></section>
 <p id="msg" role="status" style="margin:20px 0"></p><div id="out" hidden></div></main>
+<dialog id="cmp" aria-labelledby="cmpT"><form method="dialog"><h2 id="cmpT" style="margin:0">رسالة جديدة</h2>
+<label>تصل إلى<select id="cTo"></select></label><label>نص جاهز<select id="cTpl"><option value="">اكتب بنفسك</option><option value="pay">تذكير بالحوالة</option><option value="trial">قرب انتهاء التجربة</option><option value="new">تحديث جديد</option></select></label>
+<label>النص<textarea id="cX" maxlength="500" required></textarea></label><label>النص بالكردية (اختياري)<textarea id="cY" maxlength="500" style="min-height:60px"></textarea></label>
+<div class="pair"><label>الشكل<select id="cK"><option value="n">عادية: بطاقة أعلى الشاشة الرئيسية</option><option value="i">مهمة: نافذة وسط الشاشة</option></select></label><label>زر واتساب<select id="cB"><option value="0">مراسلة BYTE واتساب</option><option value="1">إرسال صورة الوصل واتساب</option></select></label></div>
+<label class="ck"><input type="checkbox" id="cG" checked>يراها مدير المحل فقط</label><p id="cN" class="mut"></p><p id="cE" class="err" role="alert"></p>
+<div class="acts"><button type="button" class="btn" id="cGo">متابعة</button><button type="button" class="btn d" id="cNo">إلغاء</button></div></form></dialog>
 <script>
 'use strict';
 const KEY = 'AIzaSyA_F1SJfyXKhZ73VSvPJqLenSMyxx9IMQY', DOCS = 'https://firestore.googleapis.com/v1/projects/diqqa-cashier-mobile/databases/(default)/documents/', DAY = 864e5, SK = 'dcm-stats', MK = 'dcm-stats-mine';
@@ -61,22 +68,49 @@ async function setStop(id, on) {
   const t = Date.now(), r = await fetch(DOCS + 'stop/' + encodeURIComponent(id), { method: on ? 'PATCH' : 'DELETE', headers: { Authorization: 'Bearer ' + await token(), 'Content-Type': 'application/json' }, body: on ? JSON.stringify({ fields: { s: { integerValue: '1' }, t: { integerValue: String(t) } } }) : undefined });
   if (!r.ok) throw new Error(r.status === 403 ? 'rules' : 'net'); if (on) STOPS[id] = t; else delete STOPS[id];
 }
+/* كتابة عدة وثائق معاً: كلها أو لا شيء */
+const NM = 'projects/diqqa-cashier-mobile/databases/(default)/documents/';
+async function commit(writes) { const r = await fetch(DOCS.slice(0, -1) + ':commit', { method: 'POST', headers: { Authorization: 'Bearer ' + await token(), 'Content-Type': 'application/json' }, body: JSON.stringify({ writes }) }); if (!r.ok) throw new Error(r.status === 403 ? 'rules' : 'net'); }
+async function setStops(ids, on) { const t = Date.now(); await commit(ids.map((id) => on ? { update: { name: NM + 'stop/' + id, fields: { s: { integerValue: '1' }, t: { integerValue: String(t) } } } } : { delete: NM + 'stop/' + id })); ids.forEach((id) => { if (on) STOPS[id] = t; else delete STOPS[id]; }); }
+/* مجموعة كاملة من الوثائق ذات حقل j. تعود null قبل تحديث القواعد، وundefined عند انقطاع الإنترنت */
+async function coll(name) {
+  try { const o = {}; let page = ''; do { const r = await fetch(DOCS + name + '?pageSize=300' + (page ? '&pageToken=' + encodeURIComponent(page) : ''), { headers: { Authorization: 'Bearer ' + await token() } }); if (!r.ok) return r.status === 403 ? null : undefined; const j = await r.json(); (j.documents || []).forEach((d) => { o[d.name.split('/').pop()] = d.fields && d.fields.j ? val(d.fields.j) : ''; }); page = j.nextPageToken; } while (page); return o; } catch (e) { return undefined; }
+}
+const list = (s) => { try { const l = JSON.parse(s || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } };
+let NEWS = null, SEEN = {};
+/* نقرأ الوثيقة قبل تعديلها حتى لا تضيع رسالة أُرسلت من جهاز آخر */
+async function edit(ids, f) {
+  const cur = await Promise.all(ids.map(async (id) => { const r = await fetch(DOCS + 'news/' + id, { headers: { Authorization: 'Bearer ' + await token() }, cache: 'no-store' }); if (r.status === 404) return []; if (!r.ok) throw new Error(r.status === 403 ? 'rules' : 'net'); const x = (await r.json()).fields; return list(x && x.j && val(x.j)); }));
+  const nx = cur.map(f); await commit(ids.map((id, i) => nx[i].length ? { update: { name: NM + 'news/' + id, fields: { j: { stringValue: JSON.stringify(nx[i]) } } } } : { delete: NM + 'news/' + id }));
+  ids.forEach((id, i) => { if (nx[i].length) NEWS[id] = JSON.stringify(nx[i]); else delete NEWS[id]; });
+}
+const need = (r) => r.l === 'a' ? '1.3.5' : '1.3.6', ver = (r, v) => String(r.v).localeCompare(v, 'en', { numeric: true }) >= 0;
+const kin = (r) => r.h ? ROWS.filter((x) => x.h === r.h) : [r], title = (r) => NAMES[r.id] || r.id;
+const AUD = { '*': ['الجميع', () => true], t: ['هواتف التجربة', (r) => lic(r) === 't'], a: ['الهواتف المفعّلة', (r) => lic(r) === 'a'] };
+const phones = (n) => cnt(n, 'هاتف واحد', 'هاتفين', 'هواتف', 'هاتفاً');
+/* الرسالة المرسلة إلى كل هواتف المحل تحمل الرقم نفسه فتظهر مرة واحدة */
+function sentList() {
+  const M = {}; Object.keys(NEWS).forEach((k) => list(NEWS[k]).forEach((m) => { const e = M[m.id] ||= { m, to: [] }; e.to.push(k); }));
+  return Object.values(M).sort((a, b) => b.m.t - a.m.t).map(({ m, to }) => {
+    const all = to[0] === 'all', seen = Object.values(SEEN).filter((s) => s.split(',').includes(m.id)).length, own = to.map((id) => ROWS.find((r) => r.id === id)).filter(Boolean), old = Date.now() - m.t > (all ? 14 : 30) * DAY;
+    return `<div class="card"><div class="hd"><strong>${all ? AUD[m.a][0] : esc(to.map((id) => NAMES[id] || id).join('، '))}</strong><span class="mut">${ago(m.t)}</span><span class="tag">${m.k === 'i' ? 'مهمة' : 'عادية'}</span>${m.g ? '<span class="tag">للمدير</span>' : ''}<span class="tag ${seen ? 'y' : ''}">${seen ? 'ظهرت على ' + phones(seen) + (all ? '' : ' من ' + to.length) : 'لم تظهر بعد'}</span>${old ? '<span class="tag">انتهت مدتها</span>' : ''}</div><p>${esc(m.x)}</p><button type="button" class="mini" data-del="${esc(m.id)}">${ASK === 'del:' + m.id ? 'تأكيد الحذف' : 'إلغاء الرسالة'}</button></div>`;
+  }).join('');
+}
 let STOPS = null, ASK = '';
-const has135 = (v) => String(v).localeCompare('1.3.5', 'en', { numeric: true }) >= 0;
 let NAMES = {}, EVERY = 30, RULES = true, OPEN = new Set(), SORT = 'on';
-async function load() {
+async function load(quick) {
   if (!S) { $('#re').hidden = true; $('#msg').textContent = ''; return show('login'); }
   $('#re').disabled = true; $('#msg').textContent = 'جارٍ التحميل…';
   try {
     await token();
-    const rows = [], extra = Promise.all([doc('boss/names'), doc('config/beat'), stops()]); let page = '';
+    const rows = [], extra = Promise.all([doc('boss/names'), doc('config/beat'), stops(), quick ? undefined : coll('news'), quick ? undefined : coll('seen')]); let page = '';
     do {
       const r = await fetch(DOCS + 'pings?pageSize=300' + (page ? '&pageToken=' + encodeURIComponent(page) : ''), { headers: { Authorization: 'Bearer ' + await token() } });
       if (r.status === 403) { $('#msg').textContent = ''; $('#code').textContent = S.uid; $('#re').hidden = false; return show('no'); }
       if (r.status === 401) throw new Error('login'); if (!r.ok) throw new Error('net');
       const j = await r.json(); (j.documents || []).forEach((d) => { const o = { id: d.name.split('/').pop() }; for (const k in d.fields) o[k] = val(d.fields[k]); rows.push(o); }); page = j.nextPageToken;
     } while (page);
-    const [nm, cf, st] = await extra; if (st !== undefined) STOPS = st; RULES = !!nm; NAMES = nm || {}; EVERY = cf && 'every' in cf ? cf.every : 30;
+    const [nm, cf, st, nw, sn] = await extra; if (nw !== undefined) NEWS = nw; if (sn) SEEN = sn; if (st !== undefined) STOPS = st; RULES = !!nm; NAMES = nm || {}; EVERY = cf && 'every' in cf ? cf.every : 30;
     ROWS = rows; $('#msg').textContent = ''; $('#when').textContent = 'آخر تحديث ' + clock(Date.now()); $('#re').hidden = false; draw(); show('out');
   } catch (e) {
     if (e.message === 'login') { S = T = null; keep(SK, null); $('#re').hidden = true; $('#msg').textContent = ''; show('login'); $('#lerr').textContent = 'انتهت الجلسة، ادخل من جديد'; }
@@ -101,9 +135,16 @@ function usage(r) {
 const off = (r) => !!STOPS && r.id in STOPS;
 const lic = (r) => off(r) ? 's' : r.l === 'c' ? 'c' : r.l === 'e' || (r.x && r.x < Date.now()) ? 'e' : r.l, LN = { t: 'تجربة', a: 'مفعّل', e: 'منتهٍ', c: 'خلل بالتاريخ', s: 'موقوف' }, ON = { i: 'آيفون', a: 'أندرويد', o: 'حاسبة أو غيرها' };
 /* الإيقاف للهاتف المفعّل فقط، وبخطوتين حتى لا يقع بضغطة خاطئة */
+function shop(r) {
+  const k = kin(r); if (k.length < 2) return ''; const on = k.filter((x) => !off(x)), h = esc(r.h);
+  const sib = `<p style="font-weight:600;margin-bottom:6px">هواتف هذا المحل: ${k.length}</p><div class="sib">${k.filter((x) => x !== r).map((x) => `<button type="button" class="mini" data-go="${esc(x.id)}"><bdi>${esc(title(x))}</bdi> · ${LN[lic(x)]}</button>`).join('')}</div>`;
+  if (!STOPS) return sib;
+  if (ASK === 'shop:' + r.h) return sib + `<div class="lk"><p>سيُقفل البرنامج على ${phones(on.length)}: ${on.map((x) => `<bdi>${esc(title(x))}</bdi>`).join('، ')}. تبقى البيانات محفوظة. هل توقفها كلها؟</p><button type="button" class="btn x" data-shop="${h}" data-do="1">نعم، أوقفها كلها</button><button type="button" class="btn d" data-ask="">تراجع</button></div>`;
+  return sib + `<div class="lk">${on.length ? `<button type="button" class="btn x" data-ask="shop:${h}">إيقاف كل هواتف المحل</button>` : ''}${on.length < k.length ? `<button type="button" class="btn ok" data-shop="${h}" data-do="0">إعادة تفعيل كل هواتف المحل</button>` : ''}</div>`;
+}
 function lock(r) {
   const id = esc(r.id);
-  if (off(r)) return `<div class="lk"><p>${r.l === 'e' && r.t > STOPS[r.id] ? 'وصل الإيقاف، والبرنامج مقفل على هذا الهاتف.' : has135(r.v) ? 'أُرسل الإيقاف، ويُنفَّذ عندما يُفتح البرنامج والهاتف متصل بالإنترنت.' : 'أُرسل الإيقاف، ويُنفَّذ بعد أن يصل الهاتفَ الإصدارُ 1.3.5.'}</p><button type="button" class="btn ok" data-stop="${id}" data-do="0">إعادة التفعيل</button></div>`;
+  if (off(r)) return `<div class="lk"><p>${r.l === 'e' && r.t > STOPS[r.id] ? 'وصل الإيقاف، والبرنامج مقفل على هذا الهاتف.' : ver(r, need(r)) ? 'أُرسل الإيقاف، ويُنفَّذ عندما يُفتح البرنامج والهاتف متصل بالإنترنت.' : 'أُرسل الإيقاف، ويُنفَّذ بعد أن يصل الهاتفَ الإصدارُ ' + need(r) + '.'}</p><button type="button" class="btn ok" data-stop="${id}" data-do="0">إعادة التفعيل</button></div>`;
   if (lic(r) !== 'a') return '';
   if (!STOPS) return '<p class="mut" style="margin-bottom:12px">إيقاف الترخيص يحتاج تحديث قواعد Firebase أولاً.</p>';
   if (ASK === r.id) return `<div class="lk"><p>سيُقفل البرنامج على هذا الهاتف، وتبقى بياناته محفوظة. هل توقف الترخيص؟</p><button type="button" class="btn x" data-stop="${id}" data-do="1">نعم، أوقفه</button><button type="button" class="btn d" data-ask="">تراجع</button></div>`;
@@ -116,18 +157,20 @@ function draw() {
   const NOW = R.filter(live), acc = new Set(R.filter((r) => r.h).map((r) => r.h)).size, V = Object.values(shops), c = (f) => V.filter(f).length, p = (f) => R.filter(f).length, big = (n, t, k) => `<div class="card ${k ? 'k' : ''}"><b>${n}</b><span>${t}</span></div>`, row = (a, b) => `<div class="row"><span>${a}</span><b>${b}</b></div>`;
   const vers = {}; R.forEach((r) => vers[r.v] = (vers[r.v] || 0) + 1);
   const dv = [...ROWS].sort((a, b) => SORT === 'work' ? (b.w || 0) - (a.w || 0) || b.t - a.t : SORT === 'idle' ? a.t - b.t : live(b) - live(a) || b.t - a.t);
+  const G = SORT === 'shop' ? Object.values(ROWS.reduce((o, r) => { if (r.h) (o[r.h] ||= []).push(r); return o; }, {})).filter((a) => a.length > 1).map((a) => a.sort((x, y) => y.t - x.t)).sort((a, b) => b.length - a.length || b[0].t - a[0].t) : null, show = G ? G.flat() : dv;
   $('#out').innerHTML = `${RULES ? '' : '<p class="card err" style="margin-top:12px">قواعد Firebase لم تُحدَّث بعد، لذلك لا تصل ساعات الاستعمال ولا تُحفظ الأسماء.</p>'}<h2>الآن</h2><div class="top">${EVERY ? `<div class="card live"><b>${NOW.length}</b><span>هواتف متصلة الآن</span></div>${big(R.length - NOW.length, 'هواتف غير متصلة')}` : big('—', 'الإشارات متوقفة')}${big(acc, 'محلات بحساب')}${big(p((r) => !r.h), 'هواتف دون حساب')}</div>
   <h2>المحلات</h2><div class="top">${big(c((s) => s.s >= wk), 'باع خلال 7 أيام', 1)}${big(c((s) => s.s >= t0), 'باع اليوم')}${big(c((s) => s.t >= t0), 'فتح البرنامج اليوم')}${big(V.length, 'كل المحلات')}</div>
-  <div class="two" style="margin-top:12px"><div class="card rows">${row('5 فواتير أو أكثر في آخر 7 أيام', c((s) => s.n >= 5))}${row('فتح البرنامج ولم يبع أبداً', c((s) => !s.s))}${row('توقف: لم يفتحه منذ 7 أيام', c((s) => s.t < wk))}</div>
+  <div class="two" style="margin-top:12px"><div class="card rows">${row('5 فواتير أو أكثر في آخر 7 أيام', c((s) => s.n >= 5))}${row('فتح البرنامج ولم يبع أبداً', c((s) => !s.s))}${row('توقف: لم يفتحه منذ 7 أيام', c((s) => s.t < wk))}${row('محلات تستعمل أكثر من هاتف', Object.values(R.reduce((o, r) => { if (r.h) o[r.h] = (o[r.h] || 0) + 1; return o; }, {})).filter((n) => n > 1).length)}</div>
   <div class="card rows">${row('هواتف في التجربة', p((r) => lic(r) === 't'))}${row('هواتف مفعّلة', p((r) => lic(r) === 'a'))}${row('هواتف انتهى ترخيصها أو تجربتها', p((r) => lic(r) === 'e'))}${row('هواتف أوقفتَ ترخيصها', p((r) => lic(r) === 's'))}</div>
   <div class="card rows">${['a', 'i', 'o'].map((k) => row(ON[k], p((r) => r.o === k))).join('')}</div><div class="card rows">${Object.keys(vers).sort((a, b) => b.localeCompare(a, 'en', { numeric: true })).slice(0, 6).map((v) => row('الإصدار ' + esc(v), vers[v])).join('') || row('الإصدارات', 0)}</div></div>
-  <h2>الهواتف (${ROWS.length})</h2><div class="tools"><label>الترتيب<select id="sort">${[['on', 'المتصل أولاً'], ['work', 'الأكثر عملاً'], ['idle', 'الأطول انقطاعاً']].map(([k, n]) => `<option value="${k}" ${k === SORT ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label>إشارة الهواتف<select id="every" ${RULES ? '' : 'disabled'}>${[[30, 'كل نصف ساعة'], [60, 'كل ساعة'], [120, 'كل ساعتين'], [0, 'متوقفة']].map(([k, n]) => `<option value="${k}" ${k === EVERY ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
+  <h2>الرسائل</h2>${NEWS ? `<button type="button" class="btn" data-msg="">رسالة جديدة</button><div class="sent">${sentList() || '<p class="mut">لم تُرسل أي رسالة بعد.</p>'}</div>` : '<p class="mut">الرسائل تحتاج تحديث قواعد Firebase أولاً.</p>'}
+  <h2>الهواتف (${ROWS.length})</h2><div class="tools"><label>الترتيب<select id="sort">${[['on', 'المتصل أولاً'], ['work', 'الأكثر عملاً'], ['idle', 'الأطول انقطاعاً'], ['shop', 'محلات بأكثر من هاتف']].map(([k, n]) => `<option value="${k}" ${k === SORT ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label>إشارة الهواتف<select id="every" ${RULES ? '' : 'disabled'}>${[[30, 'كل نصف ساعة'], [60, 'كل ساعة'], [120, 'كل ساعتين'], [0, 'متوقفة']].map(([k, n]) => `<option value="${k}" ${k === EVERY ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
   <p class="mut" style="margin-bottom:10px">الأخضر: فُتح البرنامج خلال آخر ${EVERY ? dur(EVERY + 5) : 'مدة'}. الأحمر: مغلق أو دون إنترنت. اضغط على الهاتف لترى أيامه وتكتب اسم المحل. تغيير مدة الإشارة يصل إلى الهواتف خلال 6 ساعات.</p>
-  ${dv.map((r) => { const u = usage(r), me = mine.includes(r.id), on = live(r), nm = NAMES[r.id], box = (t, v) => `<div><span>${t}</span><b>${v}</b></div>`;
-    return `<details class="dev ${on ? 'on' : ''} ${me ? 'me' : ''}" data-id="${esc(r.id)}" ${OPEN.has(r.id) ? 'open' : ''}><summary><div class="hd"><i class="dot"></i>${nm ? `<strong>${esc(nm)}</strong><span class="id" dir="ltr">${esc(r.id)}</span>` : `<strong dir="ltr">${esc(r.id)}</strong>`}<span class="st">${on ? 'متصل' : 'غير متصل'}</span><span class="mut">آخر ظهور: ${ago(r.t)}</span><span class="tag ${r.h ? 'y' : ''}">${r.h ? 'بحساب' : 'دون حساب'}</span><span class="tag ${off(r) ? 'r' : ''}">${LN[lic(r)]}</span><span class="tag">${ON[r.o]}</span></div>
+  ${show.map((r) => { const u = usage(r), me = mine.includes(r.id), on = live(r), nm = NAMES[r.id], box = (t, v) => `<div><span>${t}</span><b>${v}</b></div>`;
+    return `${G && G.some((a) => a[0] === r) ? `<h3 class="grp">${esc((kin(r).map((x) => NAMES[x.id]).find(Boolean)) || 'محل دون اسم')} · ${cnt(kin(r).length, 'هاتف واحد', 'هاتفان', 'هواتف', 'هاتفاً')}</h3>` : ''}<details class="dev ${on ? 'on' : ''} ${me ? 'me' : ''}" data-id="${esc(r.id)}" ${OPEN.has(r.id) ? 'open' : ''}><summary><div class="hd"><i class="dot"></i>${nm ? `<strong>${esc(nm)}</strong><span class="id" dir="ltr">${esc(r.id)}</span>` : `<strong dir="ltr">${esc(r.id)}</strong>`}<span class="st">${on ? 'متصل' : 'غير متصل'}</span><span class="mut">آخر ظهور: ${ago(r.t)}</span><span class="tag ${r.h ? 'y' : ''}">${r.h ? 'بحساب' : 'دون حساب'}</span><span class="tag ${off(r) ? 'r' : ''}">${LN[lic(r)]}</span><span class="tag">${ON[r.o]}</span>${kin(r).length > 1 ? `<span class="tag y">${cnt(kin(r).length, 'هاتف واحد', 'هاتفان', 'هواتف', 'هاتفاً')} لهذا المحل</span>` : ''}</div>
     <div class="g">${u ? box('أيام استعمله', days(u.used)) + box('أيام لم يستعمله', days(u.idle)) + box('ساعات الفتح', dur(r.m)) + box('العمل الفعلي', dur(r.w)) + box('المعدل في اليوم', dur(u.used ? r.m / u.used : 0)) : ''}${box('فواتير 7 أيام', r.s >= wk ? r.n : 0)}${box('آخر بيع', r.s ? dstr(r.s) : 'لم يبع')}</div>${u ? '' : `<p class="mut" style="margin-top:8px">${/^1\.([0-2]\.|3\.[01]$)/.test(r.v) ? 'لم يصله الإصدار 1.3.2 بعد، فلا تتوفر ساعات الاستعمال.' : 'ساعات الاستعمال لم تصل بعد.'}</p>`}</summary>
-    <div class="more">${lock(r)}<form class="nm" data-nm="${esc(r.id)}"><input type="text" maxlength="60" aria-label="اسم المحل" placeholder="اسم المحل" value="${esc(nm || '')}" ${RULES ? '' : 'disabled'}><button class="btn" ${RULES ? '' : 'disabled'}>حفظ الاسم</button><button type="button" class="mini" data-me="${esc(r.id)}">${me ? 'إرجاع إلى الحساب' : 'هاتفي (لا تحسبه)'}</button></form>
-    <p class="mut">الإصدار ${esc(r.v)} · بدأ في ${dstr(r.f)}${u ? ' · عدّ الساعات منذ ' + dstr(r.q) : ''}</p>${u ? `<div class="wrap"><table><thead><tr><th>اليوم</th><th>ساعات الفتح</th><th>العمل الفعلي</th><th>الفواتير</th></tr></thead><tbody>${u.list.map(([t, a]) => `<tr class="${a ? '' : 'z'}"><td>${new Date(t).toLocaleDateString('ar-IQ', { weekday: 'long' })} ${dstr(t)}</td>${a ? `<td>${dur(a[0])}</td><td>${dur(a[1])}</td><td>${a[2]}</td>` : '<td colspan="3">لم يفتحه</td>'}</tr>`).join('')}</tbody></table></div>` : ''}</div></details>`; }).join('') || '<p class="card">لم تصل أي إشارة بعد.</p>'}
+    <div class="more">${lock(r)}${shop(r)}${NEWS ? `<div class="lk"><button type="button" class="btn" data-msg="${esc(r.id)}">إرسال رسالة</button></div>` : ''}<form class="nm" data-nm="${esc(r.id)}"><input type="text" maxlength="60" aria-label="اسم المحل" placeholder="اسم المحل" value="${esc(nm || '')}" ${RULES ? '' : 'disabled'}><button class="btn" ${RULES ? '' : 'disabled'}>حفظ الاسم</button><button type="button" class="mini" data-me="${esc(r.id)}">${me ? 'إرجاع إلى الحساب' : 'هاتفي (لا تحسبه)'}</button></form>
+    <p class="mut">الإصدار ${esc(r.v)} · بدأ في ${dstr(r.f)}${u ? ' · عدّ الساعات منذ ' + dstr(r.q) : ''}</p>${u ? `<div class="wrap"><table><thead><tr><th>اليوم</th><th>ساعات الفتح</th><th>العمل الفعلي</th><th>الفواتير</th></tr></thead><tbody>${u.list.map(([t, a]) => `<tr class="${a ? '' : 'z'}"><td>${new Date(t).toLocaleDateString('ar-IQ', { weekday: 'long' })} ${dstr(t)}</td>${a ? `<td>${dur(a[0])}</td><td>${dur(a[1])}</td><td>${a[2]}</td>` : '<td colspan="3">لم يفتحه</td>'}</tr>`).join('')}</tbody></table></div>` : ''}</div></details>`; }).join('') || `<p class="card">${G ? 'لا يوجد محل بأكثر من هاتف.' : 'لم تصل أي إشارة بعد.'}</p>`}
   <p style="margin-top:20px"><button class="btn d" data-out>خروج</button></p>`;
 }
 $('#login').onsubmit = async (e) => {
@@ -138,17 +181,41 @@ $('#login').onsubmit = async (e) => {
     S = { r: j.refreshToken, uid: j.localId }; T = { id: j.idToken, till: Date.now() + 3e6 }; keep(SK, S); $('#p').value = ''; await load();
   } catch (x) { $('#lerr').textContent = 'تعذّر الاتصال، تحقق من الإنترنت'; } finally { b.disabled = false; }
 };
-$('#re').onclick = load;
+$('#re').onclick = () => load();
 document.addEventListener('toggle', (e) => { const id = e.target.dataset && e.target.dataset.id; if (id) e.target.open ? OPEN.add(id) : OPEN.delete(id); }, true);
 const fail = (e) => { $('#msg').textContent = e.message === 'rules' ? 'لم يُحفظ: قواعد Firebase لم تُحدَّث بعد.' : 'لم يُحفظ. تحقق من الإنترنت ثم أعد المحاولة.'; scrollTo(0, 0); };
 document.addEventListener('submit', async (e) => { const id = e.target.dataset.nm; if (!id) return; e.preventDefault(); const v = e.target.querySelector('input').value.trim(), b = e.target.querySelector('.btn'); b.disabled = true; try { await put('boss/names', id, v); if (v) NAMES[id] = v; else delete NAMES[id]; $('#msg').textContent = ''; draw(); } catch (x) { b.disabled = false; fail(x); } });
 document.addEventListener('change', async (e) => { if (e.target.id === 'sort') { SORT = e.target.value; draw(); } if (e.target.id === 'every') { const v = +e.target.value; e.target.disabled = true; try { await put('config/beat', 'every', v); EVERY = v; $('#msg').textContent = ''; } catch (x) { fail(x); } draw(); } });
 /* تتجدد الصفحة وحدها كل 5 دقائق ما دامت ظاهرة ولا يُكتب فيها اسم */
-setInterval(() => { if (S && !document.hidden && !$('#out').hidden && !(document.activeElement && document.activeElement.matches('input,select'))) load(); }, 3e5); $('#copy').onclick = () => navigator.clipboard.writeText($('#code').textContent).then(() => $('#copy').textContent = 'تم النسخ');
+setInterval(() => { if (S && !document.hidden && !$('#out').hidden && !(document.activeElement && document.activeElement.matches('input,select')) && !$('#cmp').open) load(true); }, 3e5); $('#copy').onclick = () => navigator.clipboard.writeText($('#code').textContent).then(() => $('#copy').textContent = 'تم النسخ');
 document.addEventListener('click', async (e) => {
-  const b = e.target; if ('ask' in b.dataset) { ASK = b.dataset.ask; return draw(); } if (!b.dataset.stop) return;
+  const b = e.target.closest('button') || e.target;
+  if (b.dataset.go) { const id = b.dataset.go; OPEN.add(id); draw(); const el = document.querySelector(`.dev[data-id="${id}"]`); if (el) { el.scrollIntoView({ block: 'start' }); el.querySelector('summary').focus(); } return; }
+  if ('msg' in b.dataset) return compose(b.dataset.msg);
+  if (b.dataset.del) { const id = b.dataset.del; if (ASK !== 'del:' + id) { ASK = 'del:' + id; return draw(); } b.disabled = true; try { await edit(Object.keys(NEWS).filter((k) => list(NEWS[k]).some((m) => m.id === id)), (l) => l.filter((m) => m.id !== id)); ASK = ''; $('#msg').textContent = ''; draw(); } catch (x) { b.disabled = false; fail(x); } return; }
+  if (b.dataset.shop) { const on = b.dataset.do === '1', ids = ROWS.filter((r) => r.h === b.dataset.shop && off(r) !== on).map((r) => r.id); b.disabled = true; try { await setStops(ids, on); ASK = ''; $('#msg').textContent = ''; draw(); } catch (x) { b.disabled = false; fail(x); } return; }
+  if ('ask' in b.dataset) { ASK = b.dataset.ask; return draw(); } if (!b.dataset.stop) return;
   b.disabled = true; try { await setStop(b.dataset.stop, b.dataset.do === '1'); ASK = ''; $('#msg').textContent = ''; draw(); } catch (x) { b.disabled = false; fail(x); }
 });
 document.addEventListener('click', (e) => { const m = e.target.dataset.me; if (m) { const a = read(MK, []); keep(MK, a.includes(m) ? a.filter((x) => x !== m) : [...a, m]); draw(); } if ('out' in e.target.dataset) { S = T = null; keep(SK, null); $('#lerr').textContent = ''; load(); } });
+/* كتابة الرسالة: متابعة تعرض عدد الهواتف، ثم ضغطة ثانية ترسل. أي تعديل يعيد خطوة التأكيد */
+const TPL = { pay: ['تم تفعيل البرنامج على هاتفكم، ولم يصلنا مبلغ الاشتراك حتى الآن. نرجو إرسال الحوالة حتى يستمر التفعيل. إذا أرسلتموها فنرجو تزويدنا بصورة الوصل.', 'i', '1'], trial: ['تقترب الفترة التجريبية من نهايتها. للاستمرار في استعمال البرنامج راسلنا على واتساب.', 'n', '0'], new: ['وصل تحديث جديد للبرنامج، وفيه: ', 'n', '0'] };
+let SURE = false, FOR = '';
+function target() { const v = $('#cTo').value; if (AUD[v]) return { all: v, rows: ROWS.filter(AUD[v][1]) }; const r = ROWS.find((x) => x.id === FOR); return { all: '', rows: v === 'shop' ? kin(r) : [r] }; }
+function calm() { SURE = false; $('#cGo').textContent = 'متابعة'; $('#cE').textContent = ''; const { all, rows } = target(), late = rows.filter((r) => !ver(r, '1.3.6')).length; $('#cN').textContent = (all ? AUD[all][0] : 'الرسالة') + ': ' + phones(rows.length) + (late ? '، منها ' + phones(late) + ' لم يصلها الإصدار 1.3.6 بعد، وتراها بعد وصوله.' : '.'); }
+function compose(id) {
+  FOR = id; const r = ROWS.find((x) => x.id === id), k = r ? kin(r).length : 0;
+  $('#cmpT').textContent = r ? 'رسالة إلى ' + title(r) : 'رسالة جديدة';
+  $('#cTo').innerHTML = r ? `<option value="one">هذا الهاتف فقط</option>${k > 1 ? `<option value="shop">كل هواتف المحل (${k})</option>` : ''}` : Object.keys(AUD).map((a) => `<option value="${a}">${AUD[a][0]}</option>`).join('');
+  $('#cTpl').querySelector('[value=pay]').disabled = !r; $('#cTpl').value = $('#cX').value = $('#cY').value = ''; $('#cK').value = 'n'; $('#cB').value = '0'; $('#cG').checked = true; calm(); $('#cmp').showModal();
+}
+$('#cTpl').onchange = (e) => { const x = TPL[e.target.value]; if (x) { $('#cX').value = x[0]; $('#cK').value = x[1]; $('#cB').value = x[2]; } };
+$('#cmp').addEventListener('input', calm); $('#cmp').addEventListener('change', calm); $('#cNo').onclick = () => $('#cmp').close(); $('#cmp form').onsubmit = (e) => e.preventDefault();
+$('#cGo').onclick = async () => {
+  const x = $('#cX').value.trim(), y = $('#cY').value.trim(), { all, rows } = target(); if (!x) { $('#cE').textContent = 'اكتب نص الرسالة أولاً'; return $('#cX').focus(); } if (!rows.length) { $('#cE').textContent = 'لا يوجد هاتف ضمن هذا الاختيار'; return; }
+  if (!SURE) { SURE = true; $('#cGo').textContent = 'إرسال إلى ' + phones(rows.length); $('#cE').textContent = 'راجع النص، ثم اضغط زر الإرسال.'; return; }
+  const m = { id: Date.now().toString(36), t: Date.now(), k: $('#cK').value, x }; if (y) m.y = y; if ($('#cG').checked) m.g = 1; if ($('#cB').value === '1') m.b = 1; if (all) m.a = all;
+  $('#cGo').disabled = true; try { await edit(all ? ['all'] : rows.map((r) => r.id), (l) => [...l, m].slice(-5)); $('#cmp').close(); $('#msg').textContent = ''; draw(); } catch (e) { SURE = false; $('#cGo').textContent = 'متابعة'; $('#cE').textContent = e.message === 'rules' ? 'لم تُرسل: قواعد Firebase لم تُحدَّث بعد.' : 'لم تُرسل. تحقق من الإنترنت ثم أعد المحاولة.'; } finally { $('#cGo').disabled = false; }
+};
 load();
 </script></body></html>
