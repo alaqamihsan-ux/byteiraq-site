@@ -14,7 +14,7 @@ input[type=tel],input[type=password]{border:1.5px solid #B9BAC1;border-radius:12
 .top{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.top .card b{display:block;font-size:34px;line-height:1.25}.top .k{background:#2E2F34;color:#fff}.top .k b{color:#FF9C45}
 .top span{font-weight:600}.mut{color:#5D5E66;font-size:14px}.rows{display:grid;gap:0}.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #E7E7EA}.row:last-child{border:0}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}th,td{text-align:right;padding:9px 8px;border-bottom:1px solid #E7E7EA}th{color:#5D5E66;font-weight:600}td[dir]{font-weight:800}
-tr.me td{opacity:.5}.mini{border:1px solid #B9BAC1;background:#fff;border-radius:9px;padding:5px 10px;cursor:pointer}.err{color:#A3201A;font-weight:600}#msg:empty{display:none}
+.tag.r{background:#FBE3E1;color:#8E1B15}.lk{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.lk p{flex:1 1 220px}.btn.x{background:#A3201A;color:#fff}.btn.ok{background:#14722F;color:#fff}tr.me td{opacity:.5}.mini{border:1px solid #B9BAC1;background:#fff;border-radius:9px;padding:5px 10px;cursor:pointer}.err{color:#A3201A;font-weight:600}#msg:empty{display:none}
 .live{background:#fff}.live b{color:#14722F}.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;align-items:end}.tools label{font-weight:600;font-size:14px;display:grid;gap:2px}select,input[type=text]{border:1.5px solid #B9BAC1;border-radius:12px;padding:8px 10px;background:#fff;font-size:16px;min-height:44px;color:inherit}
 .dev{background:#fff;border-radius:16px;margin-bottom:10px}.dev.me{opacity:.55}.dev summary{list-style:none;cursor:pointer;padding:14px 16px;border-radius:16px}.dev summary::-webkit-details-marker{display:none}
 .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.hd strong{font-size:17px}.hd .id{font-size:13px;color:#5D5E66}.dot{width:14px;height:14px;border-radius:50%;background:#D12F27;flex:none}.on .dot{background:#1FA24A;box-shadow:0 0 0 4px #1FA24A33}.st{font-weight:800;color:#A3201A}.on .st{color:#14722F}
@@ -49,20 +49,34 @@ async function token() {
 const val = (v) => 'integerValue' in v ? +v.integerValue : 'timestampValue' in v ? Date.parse(v.timestampValue) : v.stringValue;
 async function doc(path) { try { const r = await fetch(DOCS + path, { headers: { Authorization: 'Bearer ' + await token() } }); if (r.status === 404) return {}; if (!r.ok) return null; const f = (await r.json()).fields || {}, o = {}; for (const k in f) o[k] = val(f[k]); return o; } catch (e) { return null; } }
 async function put(path, field, v) { const r = await fetch(DOCS + path + '?updateMask.fieldPaths=' + encodeURIComponent('`' + field + '`'), { method: 'PATCH', headers: { Authorization: 'Bearer ' + await token(), 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: v === '' ? {} : { [field]: typeof v === 'number' ? { integerValue: String(v) } : { stringValue: v } } }) }); if (!r.ok) throw new Error(r.status === 403 ? 'rules' : 'net'); }
+/* إيقاف الترخيص: وثيقة stop/رمز الجهاز. وجودها يعني موقوف، وحذفها يعيد التفعيل. تعود null قبل تحديث القواعد */
+async function stops() {
+  try {
+    const o = {}; let page = '';
+    do { const r = await fetch(DOCS + 'stop?pageSize=300' + (page ? '&pageToken=' + encodeURIComponent(page) : ''), { headers: { Authorization: 'Bearer ' + await token() } }); if (!r.ok) return r.status === 403 ? null : undefined; const j = await r.json(); (j.documents || []).forEach((d) => { if (d.fields && d.fields.s && val(d.fields.s) === 1) o[d.name.split('/').pop()] = d.fields.t ? val(d.fields.t) : 0; }); page = j.nextPageToken; } while (page);
+    return o;
+  } catch (e) { return undefined; }
+}
+async function setStop(id, on) {
+  const t = Date.now(), r = await fetch(DOCS + 'stop/' + encodeURIComponent(id), { method: on ? 'PATCH' : 'DELETE', headers: { Authorization: 'Bearer ' + await token(), 'Content-Type': 'application/json' }, body: on ? JSON.stringify({ fields: { s: { integerValue: '1' }, t: { integerValue: String(t) } } }) : undefined });
+  if (!r.ok) throw new Error(r.status === 403 ? 'rules' : 'net'); if (on) STOPS[id] = t; else delete STOPS[id];
+}
+let STOPS = null, ASK = '';
+const has135 = (v) => String(v).localeCompare('1.3.5', 'en', { numeric: true }) >= 0;
 let NAMES = {}, EVERY = 30, RULES = true, OPEN = new Set(), SORT = 'on';
 async function load() {
   if (!S) { $('#re').hidden = true; $('#msg').textContent = ''; return show('login'); }
   $('#re').disabled = true; $('#msg').textContent = 'جارٍ التحميل…';
   try {
     await token();
-    const rows = [], extra = Promise.all([doc('boss/names'), doc('config/beat')]); let page = '';
+    const rows = [], extra = Promise.all([doc('boss/names'), doc('config/beat'), stops()]); let page = '';
     do {
       const r = await fetch(DOCS + 'pings?pageSize=300' + (page ? '&pageToken=' + encodeURIComponent(page) : ''), { headers: { Authorization: 'Bearer ' + await token() } });
       if (r.status === 403) { $('#msg').textContent = ''; $('#code').textContent = S.uid; $('#re').hidden = false; return show('no'); }
       if (r.status === 401) throw new Error('login'); if (!r.ok) throw new Error('net');
       const j = await r.json(); (j.documents || []).forEach((d) => { const o = { id: d.name.split('/').pop() }; for (const k in d.fields) o[k] = val(d.fields[k]); rows.push(o); }); page = j.nextPageToken;
     } while (page);
-    const [nm, cf] = await extra; RULES = !!nm; NAMES = nm || {}; EVERY = cf && 'every' in cf ? cf.every : 30;
+    const [nm, cf, st] = await extra; if (st !== undefined) STOPS = st; RULES = !!nm; NAMES = nm || {}; EVERY = cf && 'every' in cf ? cf.every : 30;
     ROWS = rows; $('#msg').textContent = ''; $('#when').textContent = 'آخر تحديث ' + clock(Date.now()); $('#re').hidden = false; draw(); show('out');
   } catch (e) {
     if (e.message === 'login') { S = T = null; keep(SK, null); $('#re').hidden = true; $('#msg').textContent = ''; show('login'); $('#lerr').textContent = 'انتهت الجلسة، ادخل من جديد'; }
@@ -84,7 +98,17 @@ function usage(r) {
   return { all, used: r.k, idle: all - r.k, list };
 }
 /* حالة الترخيص الآن: قد تنتهي المدة بعد آخر إشارة */
-const lic = (r) => r.l === 'c' ? 'c' : r.l === 'e' || (r.x && r.x < Date.now()) ? 'e' : r.l, LN = { t: 'تجربة', a: 'مفعّل', e: 'منتهٍ', c: 'خلل بالتاريخ' }, ON = { i: 'آيفون', a: 'أندرويد', o: 'حاسبة أو غيرها' };
+const off = (r) => !!STOPS && r.id in STOPS;
+const lic = (r) => off(r) ? 's' : r.l === 'c' ? 'c' : r.l === 'e' || (r.x && r.x < Date.now()) ? 'e' : r.l, LN = { t: 'تجربة', a: 'مفعّل', e: 'منتهٍ', c: 'خلل بالتاريخ', s: 'موقوف' }, ON = { i: 'آيفون', a: 'أندرويد', o: 'حاسبة أو غيرها' };
+/* الإيقاف للهاتف المفعّل فقط، وبخطوتين حتى لا يقع بضغطة خاطئة */
+function lock(r) {
+  const id = esc(r.id);
+  if (off(r)) return `<div class="lk"><p>${r.l === 'e' && r.t > STOPS[r.id] ? 'وصل الإيقاف، والبرنامج مقفل على هذا الهاتف.' : has135(r.v) ? 'أُرسل الإيقاف، ويُنفَّذ عندما يُفتح البرنامج والهاتف متصل بالإنترنت.' : 'أُرسل الإيقاف، ويُنفَّذ بعد أن يصل الهاتفَ الإصدارُ 1.3.5.'}</p><button type="button" class="btn ok" data-stop="${id}" data-do="0">إعادة التفعيل</button></div>`;
+  if (lic(r) !== 'a') return '';
+  if (!STOPS) return '<p class="mut" style="margin-bottom:12px">إيقاف الترخيص يحتاج تحديث قواعد Firebase أولاً.</p>';
+  if (ASK === r.id) return `<div class="lk"><p>سيُقفل البرنامج على هذا الهاتف، وتبقى بياناته محفوظة. هل توقف الترخيص؟</p><button type="button" class="btn x" data-stop="${id}" data-do="1">نعم، أوقفه</button><button type="button" class="btn d" data-ask="">تراجع</button></div>`;
+  return `<div class="lk"><button type="button" class="btn x" data-ask="${id}">إيقاف الترخيص</button></div>`;
+}
 function draw() {
   const mine = read(MK, []), R = ROWS.filter((r) => !mine.includes(r.id)), now = Date.now(), t0 = day0(now), w0 = new Date(t0); w0.setDate(w0.getDate() - 6); const wk = +w0;
   /* المحل المرتبط بحساب يُحسب مرة واحدة وإن تعددت هواتفه */
@@ -95,14 +119,14 @@ function draw() {
   $('#out').innerHTML = `${RULES ? '' : '<p class="card err" style="margin-top:12px">قواعد Firebase لم تُحدَّث بعد، لذلك لا تصل ساعات الاستعمال ولا تُحفظ الأسماء.</p>'}<h2>الآن</h2><div class="top">${EVERY ? `<div class="card live"><b>${NOW.length}</b><span>هواتف متصلة الآن</span></div>${big(R.length - NOW.length, 'هواتف غير متصلة')}` : big('—', 'الإشارات متوقفة')}${big(acc, 'محلات بحساب')}${big(p((r) => !r.h), 'هواتف دون حساب')}</div>
   <h2>المحلات</h2><div class="top">${big(c((s) => s.s >= wk), 'باع خلال 7 أيام', 1)}${big(c((s) => s.s >= t0), 'باع اليوم')}${big(c((s) => s.t >= t0), 'فتح البرنامج اليوم')}${big(V.length, 'كل المحلات')}</div>
   <div class="two" style="margin-top:12px"><div class="card rows">${row('5 فواتير أو أكثر في آخر 7 أيام', c((s) => s.n >= 5))}${row('فتح البرنامج ولم يبع أبداً', c((s) => !s.s))}${row('توقف: لم يفتحه منذ 7 أيام', c((s) => s.t < wk))}</div>
-  <div class="card rows">${row('هواتف في التجربة', p((r) => lic(r) === 't'))}${row('هواتف مفعّلة', p((r) => lic(r) === 'a'))}${row('هواتف انتهى ترخيصها أو تجربتها', p((r) => lic(r) === 'e'))}</div>
+  <div class="card rows">${row('هواتف في التجربة', p((r) => lic(r) === 't'))}${row('هواتف مفعّلة', p((r) => lic(r) === 'a'))}${row('هواتف انتهى ترخيصها أو تجربتها', p((r) => lic(r) === 'e'))}${row('هواتف أوقفتَ ترخيصها', p((r) => lic(r) === 's'))}</div>
   <div class="card rows">${['a', 'i', 'o'].map((k) => row(ON[k], p((r) => r.o === k))).join('')}</div><div class="card rows">${Object.keys(vers).sort((a, b) => b.localeCompare(a, 'en', { numeric: true })).slice(0, 6).map((v) => row('الإصدار ' + esc(v), vers[v])).join('') || row('الإصدارات', 0)}</div></div>
   <h2>الهواتف (${ROWS.length})</h2><div class="tools"><label>الترتيب<select id="sort">${[['on', 'المتصل أولاً'], ['work', 'الأكثر عملاً'], ['idle', 'الأطول انقطاعاً']].map(([k, n]) => `<option value="${k}" ${k === SORT ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label>إشارة الهواتف<select id="every" ${RULES ? '' : 'disabled'}>${[[30, 'كل نصف ساعة'], [60, 'كل ساعة'], [120, 'كل ساعتين'], [0, 'متوقفة']].map(([k, n]) => `<option value="${k}" ${k === EVERY ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
   <p class="mut" style="margin-bottom:10px">الأخضر: فُتح البرنامج خلال آخر ${EVERY ? dur(EVERY + 5) : 'مدة'}. الأحمر: مغلق أو دون إنترنت. اضغط على الهاتف لترى أيامه وتكتب اسم المحل. تغيير مدة الإشارة يصل إلى الهواتف خلال 6 ساعات.</p>
   ${dv.map((r) => { const u = usage(r), me = mine.includes(r.id), on = live(r), nm = NAMES[r.id], box = (t, v) => `<div><span>${t}</span><b>${v}</b></div>`;
-    return `<details class="dev ${on ? 'on' : ''} ${me ? 'me' : ''}" data-id="${esc(r.id)}" ${OPEN.has(r.id) ? 'open' : ''}><summary><div class="hd"><i class="dot"></i>${nm ? `<strong>${esc(nm)}</strong><span class="id" dir="ltr">${esc(r.id)}</span>` : `<strong dir="ltr">${esc(r.id)}</strong>`}<span class="st">${on ? 'متصل' : 'غير متصل'}</span><span class="mut">آخر ظهور: ${ago(r.t)}</span><span class="tag ${r.h ? 'y' : ''}">${r.h ? 'بحساب' : 'دون حساب'}</span><span class="tag">${LN[lic(r)]}</span><span class="tag">${ON[r.o]}</span></div>
+    return `<details class="dev ${on ? 'on' : ''} ${me ? 'me' : ''}" data-id="${esc(r.id)}" ${OPEN.has(r.id) ? 'open' : ''}><summary><div class="hd"><i class="dot"></i>${nm ? `<strong>${esc(nm)}</strong><span class="id" dir="ltr">${esc(r.id)}</span>` : `<strong dir="ltr">${esc(r.id)}</strong>`}<span class="st">${on ? 'متصل' : 'غير متصل'}</span><span class="mut">آخر ظهور: ${ago(r.t)}</span><span class="tag ${r.h ? 'y' : ''}">${r.h ? 'بحساب' : 'دون حساب'}</span><span class="tag ${off(r) ? 'r' : ''}">${LN[lic(r)]}</span><span class="tag">${ON[r.o]}</span></div>
     <div class="g">${u ? box('أيام استعمله', days(u.used)) + box('أيام لم يستعمله', days(u.idle)) + box('ساعات الفتح', dur(r.m)) + box('العمل الفعلي', dur(r.w)) + box('المعدل في اليوم', dur(u.used ? r.m / u.used : 0)) : ''}${box('فواتير 7 أيام', r.s >= wk ? r.n : 0)}${box('آخر بيع', r.s ? dstr(r.s) : 'لم يبع')}</div>${u ? '' : `<p class="mut" style="margin-top:8px">${/^1\.([0-2]\.|3\.[01]$)/.test(r.v) ? 'لم يصله الإصدار 1.3.2 بعد، فلا تتوفر ساعات الاستعمال.' : 'ساعات الاستعمال لم تصل بعد.'}</p>`}</summary>
-    <div class="more"><form class="nm" data-nm="${esc(r.id)}"><input type="text" maxlength="60" aria-label="اسم المحل" placeholder="اسم المحل" value="${esc(nm || '')}" ${RULES ? '' : 'disabled'}><button class="btn" ${RULES ? '' : 'disabled'}>حفظ الاسم</button><button type="button" class="mini" data-me="${esc(r.id)}">${me ? 'إرجاع إلى الحساب' : 'هاتفي (لا تحسبه)'}</button></form>
+    <div class="more">${lock(r)}<form class="nm" data-nm="${esc(r.id)}"><input type="text" maxlength="60" aria-label="اسم المحل" placeholder="اسم المحل" value="${esc(nm || '')}" ${RULES ? '' : 'disabled'}><button class="btn" ${RULES ? '' : 'disabled'}>حفظ الاسم</button><button type="button" class="mini" data-me="${esc(r.id)}">${me ? 'إرجاع إلى الحساب' : 'هاتفي (لا تحسبه)'}</button></form>
     <p class="mut">الإصدار ${esc(r.v)} · بدأ في ${dstr(r.f)}${u ? ' · عدّ الساعات منذ ' + dstr(r.q) : ''}</p>${u ? `<div class="wrap"><table><thead><tr><th>اليوم</th><th>ساعات الفتح</th><th>العمل الفعلي</th><th>الفواتير</th></tr></thead><tbody>${u.list.map(([t, a]) => `<tr class="${a ? '' : 'z'}"><td>${new Date(t).toLocaleDateString('ar-IQ', { weekday: 'long' })} ${dstr(t)}</td>${a ? `<td>${dur(a[0])}</td><td>${dur(a[1])}</td><td>${a[2]}</td>` : '<td colspan="3">لم يفتحه</td>'}</tr>`).join('')}</tbody></table></div>` : ''}</div></details>`; }).join('') || '<p class="card">لم تصل أي إشارة بعد.</p>'}
   <p style="margin-top:20px"><button class="btn d" data-out>خروج</button></p>`;
 }
@@ -121,6 +145,10 @@ document.addEventListener('submit', async (e) => { const id = e.target.dataset.n
 document.addEventListener('change', async (e) => { if (e.target.id === 'sort') { SORT = e.target.value; draw(); } if (e.target.id === 'every') { const v = +e.target.value; e.target.disabled = true; try { await put('config/beat', 'every', v); EVERY = v; $('#msg').textContent = ''; } catch (x) { fail(x); } draw(); } });
 /* تتجدد الصفحة وحدها كل 5 دقائق ما دامت ظاهرة ولا يُكتب فيها اسم */
 setInterval(() => { if (S && !document.hidden && !$('#out').hidden && !(document.activeElement && document.activeElement.matches('input,select'))) load(); }, 3e5); $('#copy').onclick = () => navigator.clipboard.writeText($('#code').textContent).then(() => $('#copy').textContent = 'تم النسخ');
+document.addEventListener('click', async (e) => {
+  const b = e.target; if ('ask' in b.dataset) { ASK = b.dataset.ask; return draw(); } if (!b.dataset.stop) return;
+  b.disabled = true; try { await setStop(b.dataset.stop, b.dataset.do === '1'); ASK = ''; $('#msg').textContent = ''; draw(); } catch (x) { b.disabled = false; fail(x); }
+});
 document.addEventListener('click', (e) => { const m = e.target.dataset.me; if (m) { const a = read(MK, []); keep(MK, a.includes(m) ? a.filter((x) => x !== m) : [...a, m]); draw(); } if ('out' in e.target.dataset) { S = T = null; keep(SK, null); $('#lerr').textContent = ''; load(); } });
 load();
 </script></body></html>
