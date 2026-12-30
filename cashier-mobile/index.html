@@ -164,7 +164,7 @@ if (KU) {
 
 /* دقّة كاشير برو موبايل — الحسابات والحفظ */
 'use strict';
-const VER = '1.3.7', NS = 'dcm-', DBN = 'diqqa-cashier-mobile';
+const VER = '1.3.8', NS = 'dcm-', DBN = 'diqqa-cashier-mobile';
 const STORES = ['products', 'customers', 'invoices', 'returns', 'payments', 'moves', 'log', 'users', 'snaps', 'meta', 'out'];
 const DATA = ['products', 'customers', 'invoices', 'returns', 'payments', 'moves', 'log', 'users'];
 const D = {}; DATA.forEach((s) => D[s] = new Map());
@@ -948,18 +948,34 @@ const News = {
   K: NS + 'news', at: 0, busy: false, mem: null,
   s() { if (!News.mem) { let o = null; try { o = JSON.parse(localStorage.getItem(News.K)); } catch (e) {} News.mem = { all: [], own: [], done: [], seen: [], sent: '', ...(o || {}) }; } return News.mem; },
   save() { try { localStorage.setItem(News.K, JSON.stringify(News.mem)); } catch (e) {} },
-  due() { return document.visibilityState === 'visible' && Math.abs(Date.now() - News.at) >= 36e5; },
+  due(gap = 36e5) { return document.visibilityState === 'visible' && Math.abs(Date.now() - News.at) >= gap; },
+  /* قائمة الإشعارات (1.3.8): كل الرسائل من الأحدث، ومنها العامة المرسلة قبل بدء الاستعمال، دون نافذة. ما لم يُقرأ هو ما ليس في done */
+  box: null,
+  inbox() {
+    const s = News.s(), n = Date.now(), l = Lic.state(), kind = l.ok ? (l.trial ? 't' : 'a') : '', ok = (m) => n - m.t < 30 * DAY && (!m.g || isAdmin()), had = new Set();
+    return [...s.own, ...s.all.filter((m) => m.a === '*' || (m.a === kind && m.t > Lic.r.start))].filter((m) => ok(m) && !had.has(m.id) && had.add(m.id)).sort((x, y) => y.t - x.t);
+  },
+  unread() { const d = News.s().done; return News.inbox().filter((m) => !d.includes(m.id)); },
+  badge() {
+    const w = $('#view [data-a=inbox] .wrap3'); if (!w) return; const n = News.unread().length, old = w.querySelector('.badge'), x = n > 99 ? '99+' : String(n);
+    if (!n) { old && old.remove(); return; } if (old) { if (old.textContent !== x) old.textContent = x; } else w.insertAdjacentHTML('beforeend', `<span class="badge">${x}</span>`);
+  },
+  /* فتح القائمة يعني القراءة: يختفي الرقم، ولا تظهر النافذة لرسالة قُرئت هنا، ويصل الإيصال لصفحة الإحصائيات */
+  read(l) {
+    const s = News.s(), ids = l.map((m) => m.id).reverse(); s.done = [...s.done, ...ids.filter((i) => !s.done.includes(i))].slice(-60);
+    const add = ids.filter((i) => !s.seen.includes(i)); if (add.length) s.seen = [...s.seen, ...add].slice(-12); News.save(); if (add.length && !News.busy) News.tell();
+  },
   async doc(id) {
     const r = await fetch(Beat.API + Beat.DOC + 'news/' + id + Beat.AK, { signal: Beat.sigOpt(), cache: 'no-store' });
     if (r.status === 404) return []; if (!r.ok) return null;
     const f = (await r.json()).fields, l = JSON.parse((f && f.j && f.j.stringValue) || '[]'); return Array.isArray(l) ? l.filter((m) => m && typeof m.id === 'string' && typeof m.x === 'string' && m.x && m.t > 0) : [];
   },
-  async go(force) {
-    if (location.hostname !== 'byteiraq.com' || NS !== 'dcm-' || !db || !Lic.r.dev || News.busy || (force !== true && (navigator.onLine === false || !News.due()))) return;
+  async go(force, gap) {
+    if (location.hostname !== 'byteiraq.com' || NS !== 'dcm-' || !db || !Lic.r.dev || News.busy || (force !== true && (navigator.onLine === false || !News.due(gap)))) return;
     News.busy = true; News.at = Date.now();
     try {
       const no = (e) => { console.warn(e); return null; }, [a, o] = await Promise.all([News.doc('all').catch(no), News.doc(Lic.r.dev).catch(no)]), s = News.s();
-      if (a) s.all = a; if (o) s.own = o; News.save(); News.show(); await News.tell();
+      if (a) s.all = a; if (o) s.own = o; News.save(); News.box && News.box(); News.show(); await News.tell();
     } catch (e) { console.warn(e); } finally { News.busy = false; }
   },
   cur() {
@@ -967,7 +983,7 @@ const News = {
     return [...s.own.filter((m) => ok(m, 30)), ...s.all.filter((m) => ok(m, 14) && m.t > Lic.r.start && (m.a === '*' || m.a === kind))].sort((x, y) => (y.k === 'i') - (x.k === 'i') || x.t - y.t)[0] || null;
   },
   show() {
-    if (!unlocked || $('.lock') || document.visibilityState !== 'visible') return;
+    News.badge(); if (!unlocked || $('.lock') || document.visibilityState !== 'visible') return;
     const gt = $('.gate'), box = gt ? gt.querySelector('.scroll') : !stack.length && U.tab === 'home' ? $('#view .scroll') : null, old = $('.news'), m = box && News.cur();
     if (old && m && old.dataset.id === m.id && (m.k === 'i' || old.parentNode === box)) return; old && old.remove(); if (!m || (m.k === 'i' && !gt && U.cart.size)) return;
     const big = m.k === 'i', el = document.createElement('div'), x = KU && m.y ? m.y : m.x;
@@ -984,6 +1000,13 @@ const News = {
   },
   done(id) { const s = News.s(); if (!s.done.includes(id)) s.done = [...s.done, id].slice(-60); News.save(); $('.news')?.remove(); News.show(); }
 };
+function inboxPage() {
+  const fresh = new Set(), look = () => { const l = News.unread(); l.forEach((m) => fresh.add(m.id)); if (l.length) News.read(l); }; look();
+  const s = open('page', () => page(KU ? 'ئاگادارییەکان' : 'الإشعارات', News.inbox().map((m) => `<div class="card stack" ${fresh.has(m.id) ? 'style="border:2px solid #FF7A1A"' : ''}><div class="between"><b style="font-size:15px">${L(815)}</b><span class="mut">${fresh.has(m.id) ? `<b style="color:#A84300">${KU ? 'نوێ' : 'جديد'}</b> · ` : ''}${dstr(m.t)} ${tstr(m.t)}</span></div><p style="white-space:pre-wrap;overflow-wrap:anywhere;line-height:28px;font-size:16px;margin:0">${esc(KU && m.y ? m.y : m.x)}</p><button class="btn gr" style="font-size:15px" data-a="newsWa" data-v="${esc(m.id)}">${m.b ? L(816) : L(811)}</button></div>`).join('') || `<div class="empty">${KU ? 'هیچ ئاگادارییەک نییە' : 'لا توجد إشعارات'}</div>`));
+  s.end = () => { News.box = null; };
+  News.box = () => { if (topS() !== s) return; look(); redraw(); };
+  if (navigator.onLine !== false && Math.abs(Date.now() - News.at) > 3e4) News.go(true);
+}
 /* رسالة BYTE تبقى بالعربية دائماً */
 const licWa = (why) => whats(BYTE_WA, raw('السلام عليكم') + '\n' + why + raw(': دقّة كاشير برو موبايل') + '\n' + raw('رمز الجهاز: ') + Lic.r.dev + (META.shop ? '\n' + raw('المحل: ') + META.shop : ''));
 const readLic = () => new Promise((ok) => pickFile('', async (f) => ok(f.size > 20000 ? 'x' : await f.text())));
@@ -1238,7 +1261,7 @@ async function keepPics() {
 const LOGO = (s) => `<svg role="img" aria-label="${L(205)}" width="${s}" height="${s}" viewBox="0 0 104 104" fill="none"><path class="hex" d="M14 30L52 8l38 22v44L52 96 14 74l12-7 26 15 26-15V37L52 22 26 37z" fill="#fff"/><g class="cube"><path d="M52 32l17 10-17 10-17-10z" fill="#FF9C45"/><path d="M35 42l17 10v20L35 62z" fill="#FF7A1A"/><path d="M69 42L52 52v20l17-10z" fill="#E0620A"/></g></svg>`;
 const BRAND = (s) => `<div class="brand">${LOGO(s)}<h1 class="t">${L(206)}</h1><p class="t">${L(121)} <b dir="ltr">BYTE</b> ${L(207)}</p></div>`;
 const TABS = [['home', (L(208)), P.home, '#6B6D78,#2E2F34'], ['sale', (L(209)), P.cart, '#FFA23F,#DB5C00'], ['bills', (L(210)), P.bill, '#4FB3F6,#1769D2'], ['stock', (L(211)), P.box, '#8C8AF5,#4F46C8'], ['cust', (L(212)), P.user, '#48C78E,#157F57']];
-const HOME = [['tab', 'sale', (L(209)), P.cart, '#FFA23F,#EA6A0A', '#A34400'], ['tab', 'bills', (L(210)), P.bill, '#4FB3F6,#1769D2', '#0D3F85'], ['tab', 'stock', (L(211)), P.box, '#8C8AF5,#4F46C8', '#2C2683'], ['lib', 'lib', (L(784)), 'M4 5a2 2 0 0 1 2-2h5v16H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-5v16h5a2 2 0 0 1 2 2zM4 5v16M20 5v16', '#F5B740,#B96A08', '#6B3C02'], ['tab', 'cust', (L(212)), P.user, '#48C78E,#157F57', '#0A4C33'], ['tab', 'owe', KU ? 'قەرزی سەرمان' : 'ديون علينا', 'M3 8h15a3 3 0 0 1 3 3v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 8l11-5v5M16.500 14.500h.01', '#F0736F,#B91C1C', '#5F0E0E'], ['tab', 'labels', (L(213)), P.tag, '#4CC7D1,#0E7482', '#07454E'], ['tab', 'rep', (L(214)), P.chart, '#F272A8,#BE1D62', '#74103B'], ['goSet', 'bak', (L(215)), P.save, '#B57BF2,#7429C4', '#451377'], ['goSet', 'gen', (L(216)), P.gear, '#8D95A3,#4A515E', '#2A2F38'], ['instNow', 'inst', (L(655)), 'M8 2.5h8a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2zM12 6v8M9 11l3 3 3-3M10.5 18.5h3', '#A4CF3E,#5E8A12', '#36520A']];
+const HOME = [['tab', 'sale', (L(209)), P.cart, '#FFA23F,#EA6A0A', '#A34400'], ['tab', 'bills', (L(210)), P.bill, '#4FB3F6,#1769D2', '#0D3F85'], ['tab', 'stock', (L(211)), P.box, '#8C8AF5,#4F46C8', '#2C2683'], ['lib', 'lib', (L(784)), 'M4 5a2 2 0 0 1 2-2h5v16H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-5v16h5a2 2 0 0 1 2 2zM4 5v16M20 5v16', '#F5B740,#B96A08', '#6B3C02'], ['tab', 'cust', (L(212)), P.user, '#48C78E,#157F57', '#0A4C33'], ['tab', 'owe', KU ? 'قەرزی سەرمان' : 'ديون علينا', 'M3 8h15a3 3 0 0 1 3 3v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 8l11-5v5M16.500 14.500h.01', '#F0736F,#B91C1C', '#5F0E0E'], ['tab', 'labels', (L(213)), P.tag, '#4CC7D1,#0E7482', '#07454E'], ['tab', 'rep', (L(214)), P.chart, '#F272A8,#BE1D62', '#74103B'], ['goSet', 'bak', (L(215)), P.save, '#B57BF2,#7429C4', '#451377'], ['goSet', 'gen', (L(216)), P.gear, '#8D95A3,#4A515E', '#2A2F38'], ['inbox', 'inbox', KU ? 'ئاگادارییەکان' : 'الإشعارات', 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4', '#E873DC,#A3219B', '#5A0F56'], ['instNow', 'inst', (L(655)), 'M8 2.5h8a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2zM12 6v8M9 11l3 3 3-3M10.5 18.5h3', '#A4CF3E,#5E8A12', '#36520A']];
 
 const U = { lab: new Map(), labF: '', start: 1, tab: 'home', cat: null, q: '', cart: new Map(), disc: 0, debt: false, cid: '', paid: 0, lowOnly: false, debtOnly: false, from: day0(Date.now()), to: day0(Date.now()), preset: 'today', set: 'gen', max: 60 };
 let stack = [], unlocked = false;
@@ -2100,7 +2123,7 @@ const A = {
   keyShare() { const text = topS().key, no = () => whats('', text); navigator.share ? share({ text }, null, no) : no(); },
   leave() { ask((L(556)), (L(557)) + (Sync.pend ? (" "+L(558)+" ") + ops(Sync.pend) + (" "+L(559)) : ''), (L(560)), async () => { await Sync.leave(); close(); redraw(); render(true); toast((L(561))); }, 1); },
   user: userPage, uSet: (v) => topS().set(v), async userSave() { const u = await saveUser(topS().read()); if (ME && ME.id === u.id) ME = u; close(); redraw(); render(true); toast((L(562))); }, negs() { U.tab = 'stock'; U.lowOnly = true; U.q = ''; render(); },
-  newsOk: (id) => News.done(id), newsWa(id) { const s = News.s(), m = [...s.own, ...s.all].find((x) => x.id === id); licWa(m && m.b ? raw('أرسل لكم صورة وصل الحوالة') : raw('بخصوص رسالتكم')); News.done(id); },
+  inbox: () => inboxPage(), newsOk: (id) => News.done(id), newsWa(id) { const s = News.s(), m = [...s.own, ...s.all].find((x) => x.id === id); licWa(m && m.b ? raw('أرسل لكم صورة وصل الحوالة') : raw('بخصوص رسالتكم')); News.done(id); },
   stopWa: () => licWa(raw('ترخيصي موقوف وأرغب بإعادة التفعيل')),
   async stopAsk() { const s = await Stop.go(true); if (s === true) throw new UserError(L(813)); if (s === null) throw new UserError(L(navigator.onLine === false ? 196 : 807)); },
   licWa: (v) => licWa(v ? raw('نسيت رمز الدخول') : raw('أرغب بتفعيل')), async licCopy() { try { await navigator.clipboard.writeText(Lic.r.dev); toast((L(563))); } catch (e) { toast(Lic.r.dev); } },
@@ -2412,7 +2435,7 @@ const Beat = {
 setInterval(() => { Use.tick(); if (Beat.due()) Beat.go(); if (Stop.due()) Stop.go(); if (News.due()) News.go(); News.show(); }, 15000);
 window.addEventListener('online', () => { setTimeout(Beat.go, 8000); setTimeout(Stop.go, 3000); setTimeout(News.go, 4000); });
 window.addEventListener('pagehide', () => Use.tick());
-document.addEventListener('visibilitychange', () => { Use.tick(); if (document.visibilityState === 'visible') { Use.touch(); setTimeout(Beat.go, 5000); } });
+document.addEventListener('visibilitychange', () => { Use.tick(); if (document.visibilityState === 'visible') { Use.touch(); setTimeout(Beat.go, 5000); setTimeout(() => News.go(false, 6e5), 1500); } });
 Use.touch(); Use.tick();
 
 async function boot() {
