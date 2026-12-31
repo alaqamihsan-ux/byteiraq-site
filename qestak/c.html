@@ -44,6 +44,11 @@ button{font-family:inherit;font-size:inherit;border:0;cursor:pointer}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.92em;margin-top:8px}
 .kv span:nth-child(odd){color:var(--ink2)}
 .kv span:nth-child(even){font-weight:700;text-align:left}
+/* أرقام بطاقة القسط: أكبر وأغمق، وتصغر قليلاً على الشاشات الضيقة حتى يبقى التاريخ والمبلغ في سطر واحد */
+.card .kv{gap:7px 10px;align-items:baseline}
+.card .kv>span:nth-child(even){font-size:min(18.2px,4.6vw);font-weight:900;line-height:1.35}
+.card .kv>span>.money{color:inherit}
+.sch .r .money,.li>.money{font-size:min(17px,4.4vw);font-weight:900!important}
 .bar{height:7px;border-radius:5px;background:#EEF0F3;overflow:hidden;margin-top:10px}
 .bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#34D3C0,#0F9488)}
 .lnk{color:var(--pri);font-weight:800;background:none;padding:6px 0;margin-top:6px}
@@ -287,7 +292,7 @@ function render() {
   h += D.invs.slice().reverse().map(function (v) {
     var k = D.invs.indexOf(v), st = stateOf(v), pct = num(v.total) ? Math.min(100, Math.round(num(v.covered) / num(v.total) * 100)) : 100;
     return '<div class="card"><div class="row"><div class="grow"><div class="name">' + esc(v.item) + '</div><div class="sub">' + (v.no ? 'فاتورة ' + esc(v.no) + ' · ' : '') + dshow(v.date) + '</div></div>' + pillOf(st) + '</div>' +
-      '<div class="kv"><span>المبلغ الكلي</span><span class="money">' + fmt(v.total) + '</span><span>المسدّد</span><span class="money" style="color:var(--grn)">' + fmt(v.covered) + '</span><span>المتبقي</span><span class="money" style="color:var(--org)">' + fmt(v.rem) + '</span>' +
+      '<div class="kv"><span>المبلغ الكلي</span><span class="money">' + fmt(v.total) + '</span><span>المسدّد</span><span class="money" style="color:#0B7A34">' + fmt(v.covered) + '</span><span>المتبقي</span><span class="money" style="color:#C25700">' + fmt(v.rem) + '</span>' +
       (st.late ? '<span style="color:var(--red)">المتأخر</span><span class="money" style="color:var(--red)">' + fmt(st.late) + (st.lateDays ? ' · منذ ' + daysWord(st.lateDays) : '') + '</span>' : '') +
       (st.next && !st.late ? '<span>القسط القادم</span><span>' + dshow(st.next.due) + ' — <span class="money">' + fmt(st.next.amt) + '</span></span>' : '') + '</div>' +
       '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
@@ -297,7 +302,7 @@ function render() {
       }).join('') + '</div>' : '') : '') + '</div>';
   }).join('');
   h += '<div class="sec">وصولاتي (' + pays.length + ')</div>' + (pays.length ? '<div class="list">' + pays.map(function (x) {
-    return '<div class="li" data-rc="' + x.key + '"><div class="ic">' + IC.rc + '</div><div class="grow"><div class="name">' + PK[x.p.k] + (x.p.no ? ' · وصل ' + esc(x.p.no) : '') + '</div><div class="sub">' + esc(x.v.item) + ' · ' + dshow(x.p.d) + '</div></div><span class="money" style="font-weight:800;color:var(--grn)">' + fmt(x.p.a) + '</span></div>';
+    return '<div class="li" data-rc="' + x.key + '"><div class="ic">' + IC.rc + '</div><div class="grow"><div class="name">' + PK[x.p.k] + (x.p.no ? ' · وصل ' + esc(x.p.no) : '') + '</div><div class="sub">' + esc(x.v.item) + ' · ' + dshow(x.p.d) + '</div></div><span class="money" style="color:#0B7A34">' + fmt(x.p.a) + '</span></div>';
   }).join('') + '</div>' : '<div class="card muted" style="text-align:center">لا توجد وصولات بعد</div>');
   h += '<div class="foot">آخر تحديث للحساب: ' + fmtAt(AT) + '<br>' + esc(APP_NAME) + ' — من BYTE للحلول البرمجية</div>';
   $('#app').innerHTML = h;
