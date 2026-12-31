@@ -201,7 +201,7 @@ if (KU) {
 
 /* دقّة كاشير برو موبايل — الحسابات والحفظ */
 'use strict';
-const VER = '1.3.9', NS = 'dcm-', DBN = 'diqqa-cashier-mobile';
+const VER = '1.3.10', NS = 'dcm-', DBN = 'diqqa-cashier-mobile';
 const STORES = ['products', 'customers', 'invoices', 'returns', 'payments', 'moves', 'log', 'users', 'snaps', 'meta', 'out'];
 const DATA = ['products', 'customers', 'invoices', 'returns', 'payments', 'moves', 'log', 'users'];
 const D = {}; DATA.forEach((s) => D[s] = new Map());
@@ -1569,7 +1569,7 @@ function setPage() {
       me: () => `${langPick()}<div class="card between"><span>${L(409)}</span><b>${esc(ME ? un(ME.name) : '')}</b></div>${META.link ? `<div class="card between"><span>${L(413)}</span><b class="synb">${synText()}</b></div>${Sync.st === 'login' ? ("<button class=\"btn or\" data-a=\"acc\" data-v=\"login\">"+L(414)+"</button>") : ''}` : ''}<button class="btn dk" data-a="pinChange">${L(410)}</button><button class="btn wh" data-a="lock">${L(411)}</button><div class="card between"><span>${L(412)}</span><b id="wk">${wakeText()}</b></div>`,
       shop: shopTab, users: usersTab, prn: prnTab,
       bar: barTab, gen: () => `${langPick()}${input('sname', (L(83)), META.shop)}${input('sphone', (L(415)), META.phone, { tel: 1 })}${input('saddr', (L(416)), META.address)}<div class="card between"><span>${META.logo ? `<img src="${esc(META.logo)}" alt="${L(417)}" style="max-height:48px;max-width:120px;display:block">` : (L(417))}</span><span class="row"><button class="btn" data-a="logo">${META.logo ? (L(418)) : (L(419))}</button>${META.logo ? ("<button class=\"btn rd\" data-a=\"logoDel\">"+L(420)+"</button>") : ''}</span></div><button class="btn or" data-a="saveSet">${L(305)}</button><button class="btn dk" data-a="pinChange">${L(410)}</button><button class="btn wh" data-a="lock">${L(411)}</button><div class="card between"><span>${L(412)}</span><b id="wk">${wakeText()}</b></div>`,
-      bak: () => (GD.load().catch(() => {}), `<div class="card stack" id="gdBox">${gdBox()}</div><div class="card stack"><p style="line-height:26px">${L(421)}</p><span class="mut">${L(422)} ${META.lastExport ? dstr(META.lastExport) + ' ' + tstr(META.lastExport) : (L(426))}</span></div><button class="btn or" data-a="export">${isIOS() ? L(423) : PC ? T2('حفظ نسخة على الحاسبة', 'پاشەکەوتکردنی وێنەیەک لەسەر کۆمپیوتەر') : L(703)}</button>${jsonShare() ? `<button class="btn wh" data-a="exportShare">${L(704)}</button>` : ''}${META.link ? ("<p class=\"mut\">"+L(427)+"</p>") : ("<button class=\"btn dk\" data-a=\"import\">"+L(428)+"</button>")}<button class="btn wh" data-a="testBak">${L(424)}</button><p class="mut">${L(425)}</p>`),
+      bak: () => (`<div class="card stack" id="gdBox">${gdBox()}</div><div class="card stack"><p style="line-height:26px">${L(421)}</p><span class="mut">${L(422)} ${META.lastExport ? dstr(META.lastExport) + ' ' + tstr(META.lastExport) : (L(426))}</span></div><button class="btn or" data-a="export">${isIOS() ? L(423) : PC ? T2('حفظ نسخة على الحاسبة', 'پاشەکەوتکردنی وێنەیەک لەسەر کۆمپیوتەر') : L(703)}</button>${jsonShare() ? `<button class="btn wh" data-a="exportShare">${L(704)}</button>` : ''}<button class="btn dk" data-a="${META.link ? 'bakLinked' : 'import'}">${L(428)}</button>${META.link ? `<p class="mut">${L(427)}</p>` : ''}<button class="btn wh" data-a="testBak">${L(424)}</button><p class="mut">${L(425)}</p>`),
       safe: () => `<button class="btn or" data-a="check">${L(429)}</button><h2 style="font-size:16px">${L(430)}</h2>${D.log.size ? `<div class="list">${[...D.log.values()].sort((a, b) => b.ts - a.ts).slice(0, 80).map((l) => `<div class="li"><span class="g"><span class="nm">${esc(l.text)}</span><br><span class="mut">${dstr(l.ts)} ${tstr(l.ts)}${l.by ? ' · ' + esc(un(l.by)) : ''}</span></span></div>`).join('')}</div>` : ("<div class=\"empty\">"+L(431)+"</div>")}`,
       lic: () => { const s = Lic.state(); return `<div class="sumline ${s.ok ? '' : 'bad'}" style="font-size:16px">${esc(licTitle(s))}</div>${s.ok && !s.trial && !s.exp ? `<div class="card between"><span>${L(179)}</span><b dir="ltr">${Lic.r.dev}</b></div>` : licBody()}`; },
       about: () => `<div class="card" style="background:#2E2F34;color:#fff;padding:24px">${BRAND(84)}</div>${installed() ? '' : ("<button class=\"btn or\" data-a=\"install\">"+(onPhone() ? L(434) : L(656))+"</button>")}<button class="btn wh" data-a="shareApp">${L(432)}</button><div class="card between"><span>${L(433)}</span><b>${VER}${NS === 'dcm-' ? '' : (" "+L(435))}</b></div><div class="card between"><span>${L(335)}</span><b dir="ltr">0786 749 2096</b></div><p class="mut" style="line-height:24px">${L(783)}</p>`
@@ -2094,21 +2094,60 @@ function resetCart() { U.cart.clear(); U.disc = 0; U.paid = 0; U.debt = false; U
    ملف واحد لكل يوم من كل هاتف، وتبقى نسخ آخر 7 أيام. الربط خاص بهذا الهاتف ولا يُزامَن */
 const GD = {
   CID: '1027977238077-o3f1eu983qbsrd2af3k1vk0o5tfj38rv.apps.googleusercontent.com', SCOPE: 'https://www.googleapis.com/auth/drive.file', DIR: 'دقّة كاشير برو موبايل', KEEP: 7, MIN: 3, MORE: 30,
-  tok: '', exp: 0, busy: false, lib: null, asking: null,
+  tok: '', exp: 0, busy: false, asking: null,
   get c() { try { return JSON.parse(localStorage.getItem(NS + 'gd')) || {}; } catch (e) { return {}; } },
   set(o) { try { localStorage.setItem(NS + 'gd', JSON.stringify({ ...GD.c, ...o })); } catch (e) {} GD.show(); },
   show() { const s = topS(); if (s && $('#gdBox', s.el)) $('#gdBox', s.el).innerHTML = gdBox(); },
-  ready: () => !!(window.google && google.accounts && google.accounts.oauth2), has: () => !!GD.tok && Date.now() < GD.exp - 6e4,
-  load() { if (GD.ready()) return Promise.resolve(); return GD.lib ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.onload = () => ok(); s.onerror = () => { GD.lib = null; s.remove(); no(new Error('network')); }; document.head.append(s); }); },
-  /* نافذة Google لا تُفتح إلا من لمسة المستخدم، لذلك تُحمّل مكتبتها مسبقاً */
-  token(ask) {
-    if (GD.has()) return Promise.resolve(GD.tok); if (GD.asking) return GD.asking; if (!GD.ready()) return Promise.reject(new Error('lib'));
+  has: () => !!GD.tok && Date.now() < GD.exp - 6e4,
+  /* موافقة Google (1.3.10): ينتقل البرنامج إلى صفحة Google ثم يرجع عبر cashier-gd، لأن النافذة المنبثقة لا تعمل في البرنامج المثبّت.
+     والتجديد اليومي يجري في الخلفية بلا نافذة. إن لم يسمح به المتصفح يُطلب «رفع الآن» */
+  url(state, prompt) {
+    const q = new URLSearchParams({ client_id: GD.CID, redirect_uri: location.origin + '/cashier-gd/', response_type: 'token', scope: GD.SCOPE, state }); if (prompt) q.set('prompt', prompt); if (GD.c.mail && prompt !== 'consent') q.set('login_hint', GD.c.mail);
+    return 'https://accounts.google.com/o/oauth2/v2/auth?' + q;
+  },
+  rnd: () => [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, '0')).join(''),
+  take(o) { if (o.err || !o.tok) throw new Error(o.err || 'auth'); if (!o.ok) throw new Error('scope'); GD.tok = o.tok; GD.exp = o.t + o.sec * 1000; return GD.tok; },
+  token() {
+    if (GD.has()) return Promise.resolve(GD.tok); if (GD.asking) return GD.asking;
     return GD.asking = new Promise((ok, no) => {
-      const t = setTimeout(() => no(new Error('auth')), 12e4), bad = () => { clearTimeout(t); no(new Error('auth')); };
-      google.accounts.oauth2.initTokenClient({ client_id: GD.CID, scope: GD.SCOPE, error_callback: bad, callback: (r) => {
-        clearTimeout(t); if (!r || !r.access_token) return bad(); if (!google.accounts.oauth2.hasGrantedAllScopes(r, GD.SCOPE)) return no(new Error('scope'));
-        GD.tok = r.access_token; GD.exp = Date.now() + (+r.expires_in || 3600) * 1000; ok(GD.tok); } }).requestAccessToken({ prompt: ask ? 'consent' : '', hint: GD.c.mail || undefined });
+      const state = GD.rnd(), f = document.createElement('iframe'), end = (g) => { clearTimeout(t); window.removeEventListener('message', on); f.remove(); g(); };
+      const on = (e) => { const o = e.data && e.data.gd; if (e.origin !== location.origin || e.source !== f.contentWindow || !o || o.state !== state) return; end(() => { try { ok(GD.take(o)); } catch (x) { no(x); } }); };
+      const t = setTimeout(() => end(() => no(new Error('auth'))), 6000);
+      window.addEventListener('message', on); f.hidden = true; f.src = GD.url(state, 'none'); document.body.append(f);
     }).finally(() => { GD.asking = null; });
+  },
+  async leave(act) {
+    if (U.cart.size) throw new UserError(T2('لديك بيع مفتوح. أكمله أو أفرغ السلة، ثم حاول مرة أخرى', 'فرۆشتنێکی کراوەت هەیە. تەواوی بکە یان سەبەتەکە بەتاڵ بکە، پاشان دووبارە هەوڵ بدەرەوە'));
+    toast(T2('جارٍ فتح صفحة Google…', 'پەڕەی Google دەکرێتەوە…'));
+    /* لا نغادر البرنامج إلى صفحة خطأ إذا كان الإنترنت مقطوعاً */
+    try { const c = new AbortController(), t = setTimeout(() => c.abort(), 8000); await fetch('https://accounts.google.com/generate_204', { mode: 'no-cors', cache: 'no-store', signal: c.signal }); clearTimeout(t); } catch (e) { throw new Error('net'); }
+    const state = GD.rnd(); localStorage.setItem(NS + 'gdWait', JSON.stringify({ state, act, t: Date.now() })); if (ME) try { sessionStorage.setItem(NS + 'gdWho', JSON.stringify({ id: ME.id, t: Date.now() })); } catch (e) {}
+    location.assign(GD.url(state, act === 'link' ? 'consent' : ''));
+  },
+  /* زر من المستخدم: التجديد الصامت أولاً، ثم صفحة Google */
+  async start(act) {
+    if (GD.busy || GD.going) return; GD.going = true;
+    try { if (!GD.has() && act !== 'link' && GD.c.on) { toast(T2('جارٍ الاتصال بـ Google…', 'پەیوەندی بە Google دەکرێت…')); await GD.token().catch(() => {}); } if (GD.has()) await GD.run(act); else await GD.leave(act); }
+    catch (e) { GD.fail(e); } finally { GD.going = false; }
+  },
+  async pick() {
+      let html = `<div class="empty">${L(726)}</div>`; const s = open('page', () => page((L(715)), html)), show = (h) => { html = h; if (topS() === s) redraw(); };
+      try { const l = await GD.list(); show(l.length ? `<div class="list">${l.sort((a, b) => Date.parse(b.modifiedTime) - Date.parse(a.modifiedTime)).map((f) => { const p = f.appProperties || {}, m = Date.parse(f.modifiedTime); return `<button class="li" data-a="gdGet" data-v="${esc(f.id)}"><span class="g"><span class="nm">${dstr(m)} ${tstr(m)}</span><br><span class="mut">${esc(p.p || '—')} ${L(737)} · ${esc(p.i || '—')} ${L(738)} · ${p.dev === Lic.r.dev ? (L(733)) : (L(734))}</span></span></button>`; }).join('')}</div>` : `<div class="empty">${L(727)}</div>`); }
+      catch (e) { console.warn(e); show(`<div class="empty">${L(728)}</div>`); }
+  },
+  /* بعد الرجوع من Google وفتح البرنامج */
+  async back() {
+    if (!unlocked) return; let o = null; try { o = JSON.parse(localStorage.getItem(NS + 'gdRet')); localStorage.removeItem(NS + 'gdRet'); } catch (e) {}
+    if (!o || Date.now() - o.t > 9e5) return; if (isAdmin() && !$('.gate')) stack.length ? A.setTab('bak') : A.goSet('bak');
+    try { GD.take(o); await GD.run(o.act); } catch (e) { GD.fail(e); }
+  },
+  async run(act) {
+    if (act === 'list') { if (!GD.c.on) GD.set({ on: 1, at: Date.now(), dir: '', fid: '', day: 0, last: 0, rev: -1, inv: 0, err: '' }); return GD.pick(); }
+    if (act === 'link') {
+      let mail = ''; try { mail = (await GD.api('drive/v3/about?fields=user(emailAddress)')).user.emailAddress; } catch (e) {}
+      GD.set({ on: 1, at: Date.now(), mail, dir: '', fid: '', day: 0, last: 0, rev: -1, inv: 0, err: '' }); toast(L(719)); if (!stack.length) render(true); if (D.products.size + D.invoices.size) await GD.up(); return;
+    }
+    toast(L(721)); const ok = await GD.up(); toast(ok ? L(722) : L(723), ok ? 0 : 1);
   },
   async api(path, o = {}) {
     if (!GD.has()) throw new Error('auth'); const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 18e4);
@@ -2136,27 +2175,30 @@ const GD = {
       const send = async () => { const c = GD.c; if (c.fid && c.day === day) try { return await GD.put(c.fid, meta, blob); } catch (e) { if (e.message !== 'http 404') throw e; } return GD.put('', { ...meta, parents: [await GD.dir()] }, blob); };
       let id; try { id = await send(); } catch (e) { if (e.message !== 'http 404') throw e; GD.set({ dir: '', fid: '' }); id = await send(); }
       if (GD.c.on) GD.set({ fid: id, day, last: now, rev, inv, err: '' }); GD.prune().catch((e) => console.warn(e)); return true;
-    } catch (e) { console.warn(e); if (GD.c.on) GD.set({ err: e.message === 'auth' || e.message === 'lib' || e.message === 'scope' ? 'auth' : 'net' }); return false; }
+    } catch (e) { console.warn(e); if (GD.c.on) GD.set({ err: e.message === 'auth' || e.message === 'scope' ? 'auth' : 'net' }); return false; }
     finally { GD.busy = false; GD.show(); if (!stack.length && U.tab === 'home') render(true); }
   },
   /* نسخة كل يوم فيه عمل، ونسخة أخرى في اليوم نفسه بعد كل 30 فاتورة. الهاتف الفارغ لا يرفع شيئاً */
   due() { const c = GD.c; return !!c.on && !GD.busy && unlocked && navigator.onLine !== false && D.products.size + D.invoices.size > 0 && META.rev !== c.rev && (day0(c.last || 0) !== day0(Date.now()) || META.invNo - (c.inv || 0) >= GD.MORE); },
-  auto(tap) {
-    if (!GD.due() || Date.now() - localStorageGet('gdTry') < 6e5) return; if (!GD.has() && (!tap || !GD.ready())) { GD.load().catch(() => {}); return; }
-    localStorageSet('gdTry', Date.now()); GD.token().then(() => GD.up()).catch(() => GD.set({ err: 'auth' }));
+  auto() {
+    if (!GD.due() || GD.going || Date.now() - localStorageGet('gdTry') < 6e5 || (!GD.has() && Date.now() - localStorageGet('gdNo') < 216e5)) return;
+    localStorageSet('gdTry', Date.now()); GD.token().then(() => GD.up()).catch(() => { localStorageSet('gdNo', Date.now()); GD.set({ err: 'auth' }); });
   },
   late() { const c = GD.c; return !!c.on && META.rev !== c.rev && Date.now() - (c.last || c.at || Date.now()) > 3 * DAYMS; },
-  fail(e) { GD.show(); toast(e.message === 'scope' ? (L(735)) : e.message === 'lib' ? (L(736)) : (L(720)), 1); if (e.message === 'lib') GD.load().catch(() => {}); }
+  fail(e) {
+    console.warn(e); GD.show(); const m = e.message;
+    toast(e instanceof UserError ? m : m === 'scope' ? L(735) : m === 'net' ? T2('لا يوجد اتصال بالإنترنت. اتصل ثم حاول مرة أخرى', 'پەیوەندی ئینتەرنێت نییە. پەیوەست بە و دووبارە هەوڵ بدەرەوە') : m === 'access_denied' ? T2('لم تكتمل الموافقة في صفحة Google. اضغط الربط واختر حسابك ثم «متابعة»', 'ڕەزامەندی لە پەڕەی Google تەواو نەبوو. دووبارە بیبەستەرەوە، هەژمارەکەت هەڵبژێرە و پاشان بەردەوام بە') : L(720) + (m && m !== 'auth' ? ' (' + String(m).slice(0, 40) + ')' : ''), 1);
+  }
 };
 const gdBtn = (a, k, n) => `<button class="btn ${k}" data-a="${a}">${n}</button>`;
 function gdBox() {
-  const c = GD.c; if (!c.on) return `<b>${L(708)}</b><p style="line-height:27px">${L(709)}</p>${gdBtn('gdLink', 'or', L(710))}`;
-  return `<b>${L(708)}</b><p role="status" style="line-height:27px;font-weight:700;color:${c.err && !GD.busy ? '#B3261E' : '#157F57'}">${GD.busy ? (L(721)) : c.err === 'auth' ? (L(724)) : c.err ? (L(725)) : '✓ ' + (L(711))}</p><div class="between"><span class="mut">${L(712)}</span><b dir="ltr" style="word-break:break-all;font-size:14px">${esc(c.mail || '—')}</b></div><div class="between"><span class="mut">${L(713)}</span><b>${c.last ? dstr(c.last) + ' ' + tstr(c.last) : (L(426))}</b></div>${gdBtn('gdNow', 'or', L(714))}${META.link ? '' : gdBtn('gdList', 'dk', L(715))}${gdBtn('gdOff', '', L(716))}`;
+  const c = GD.c; if (!c.on) return `<b>${L(708)}</b><p style="line-height:27px">${L(709)}</p>${gdBtn('gdLink', 'or', L(710))}${gdBtn(META.link ? 'bakLinked' : 'gdList', 'dk', L(715))}`;
+  return `<b>${L(708)}</b><p role="status" style="line-height:27px;font-weight:700;color:${c.err && !GD.busy ? '#B3261E' : '#157F57'}">${GD.busy ? (L(721)) : c.err === 'auth' ? (L(724)) : c.err ? (L(725)) : '✓ ' + (L(711))}</p><div class="between"><span class="mut">${L(712)}</span><b dir="ltr" style="word-break:break-all;font-size:14px">${esc(c.mail || '—')}</b></div><div class="between"><span class="mut">${L(713)}</span><b>${c.last ? dstr(c.last) + ' ' + tstr(c.last) : (L(426))}</b></div>${gdBtn('gdNow', 'or', L(714))}${gdBtn(META.link ? 'bakLinked' : 'gdList', 'dk', L(715))}${gdBtn('gdOff', '', L(716))}`;
 }
 /* تنبيه الشاشة الرئيسية للمدير: دعوة إلى الربط بعد 20 فاتورة، أو تحذير إذا تأخر الرفع 3 أيام */
 function gdNote() {
   if (!isAdmin()) return ''; if (GD.late()) return `<div class="debt" style="margin-bottom:14px"><p style="line-height:26px;margin-bottom:8px">${L(732)}</p>${gdBtn('gdNow', 'or', L(714))}</div>`;
-  if (GD.c.on || META.link || META.invNo < 20 || Date.now() < localStorageGet('gdAsk')) return ''; GD.load().catch(() => {});
+  if (GD.c.on || META.link || META.invNo < 20 || Date.now() < localStorageGet('gdAsk')) return '';
   return `<div class="card stack" style="margin-bottom:14px"><p style="line-height:27px">${L(729)}</p><div class="g2">${gdBtn('gdLink', 'or', L(730))}${gdBtn('gdLater', '', L(731))}</div></div>`;
 }
 async function askRestore(t) {
@@ -2166,7 +2208,7 @@ async function askRestore(t) {
     try { await new Promise((r) => setTimeout(r, 60)); await restore(t); await loadLogo(); resetCart(); closeAll(); render(); toast((L(605))); } finally { w.remove(); }
   }, 1);
 }
-document.addEventListener('click', () => { if (!stack.length && !U.cart.size && !$('.lock')) GD.auto(true); });
+document.addEventListener('click', () => { if (!stack.length && !U.cart.size && !$('.lock')) GD.auto(); });
 window.addEventListener('online', () => setTimeout(() => GD.auto(), 4000));
 
 /* ===== الأوامر ===== */
@@ -2243,19 +2285,12 @@ const A = {
   settings: () => A.goSet('gen'), setTab(v) { U.set = v; redraw(); }, async saveSet() { const n = val('sname').trim(), p = val('sphone').trim(), a = val('saddr').trim(); await atomic((_, m) => { m.shop = n; m.phone = p; m.address = a; }); toast((L(599))); },
   logo() { pickFile('image/*', async (f) => { const b = await createImageBitmap(f), k = Math.min(1, 400 / Math.max(b.width, b.height)), c = document.createElement('canvas'); c.width = b.width * k; c.height = b.height * k; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(b, 0, 0, c.width, c.height); const u = c.toDataURL('image/jpeg', .88); await atomic((_, m) => { m.logo = u; }); await loadLogo(); redraw(); }); }, async logoDel() { await atomic((_, m) => { m.logo = ''; }); await loadLogo(); redraw(); },
   async export() { const [b, name, done] = await bakFile(); if (isIOS()) return shareFile(b, name, done); download(b, name); toast(L(705)); await done(); },
-  gdLink() {
-    if (GD.busy) return; GD.token(true).then(async () => { let mail = ''; try { mail = (await GD.api('drive/v3/about?fields=user(emailAddress)')).user.emailAddress; } catch (e) {} GD.set({ on: 1, at: Date.now(), mail, dir: '', fid: '', day: 0, last: 0, rev: -1, inv: 0, err: '' }); toast((L(719))); if (!stack.length) render(true); if (D.products.size + D.invoices.size) await GD.up(); }).catch((e) => GD.fail(e));
-  },
-  gdNow() { if (GD.busy) return; GD.token().then(() => { toast((L(721))); return GD.up(); }).then((ok) => toast(ok ? (L(722)) : (L(723)), ok ? 0 : 1)).catch((e) => GD.fail(e)); },
+  gdLink: () => GD.start('link'), gdNow: () => GD.start('now'),
   gdOff() { ask((L(716)) + '؟', (L(717)), (L(718)), () => { try { localStorage.removeItem(NS + 'gd'); } catch (e) {} GD.tok = ''; close(); redraw(); }, 1); },
   gdLater() { localStorageSet('gdAsk', Date.now() + 7 * DAYMS); render(true); },
-  gdList() {
-    GD.token().then(async () => {
-      let html = `<div class="empty">${L(726)}</div>`; const s = open('page', () => page((L(715)), html)), show = (h) => { html = h; if (topS() === s) redraw(); };
-      try { const l = await GD.list(); show(l.length ? `<div class="list">${l.sort((a, b) => Date.parse(b.modifiedTime) - Date.parse(a.modifiedTime)).map((f) => { const p = f.appProperties || {}, m = Date.parse(f.modifiedTime); return `<button class="li" data-a="gdGet" data-v="${esc(f.id)}"><span class="g"><span class="nm">${dstr(m)} ${tstr(m)}</span><br><span class="mut">${esc(p.p || '—')} ${L(737)} · ${esc(p.i || '—')} ${L(738)} · ${p.dev === Lic.r.dev ? (L(733)) : (L(734))}</span></span></button>`; }).join('')}</div>` : `<div class="empty">${L(727)}</div>`); }
-      catch (e) { console.warn(e); show(`<div class="empty">${L(728)}</div>`); }
-    }).catch((e) => GD.fail(e));
-  },
+  gdList: () => GD.start('list'),
+  /* الهاتف المرتبط بحساب المحل: الزر ظاهر ويشرح، ولا يسترجع فوق بيانات بقية الهواتف */
+  bakLinked() { ask(L(428), T2('هاتفك مرتبط بحساب المحل، وبياناتك محفوظة فيه وترجع وحدها عند الدخول بالحساب من أي هاتف. لا تحتاج إلى استرجاع نسخة.<br><br>إذا أردت الرجوع إلى نسخة قديمة، فافصل هذا الهاتف عن الحساب أولاً من صفحة الحساب.', 'مۆبایلەکەت بەستراوە بە هەژماری دوکان و داتاکانت تێیدا پارێزراون و خۆکار دەگەڕێنەوە کاتێک لە هەر مۆبایلێکەوە دەچیتە ژوورەوە. پێویستت بە گەڕاندنەوەی کۆپی نییە.<br><br>ئەگەر دەتەوێت بگەڕێیتەوە بۆ کۆپییەکی کۆن، سەرەتا ئەم مۆبایلە لە هەژمارەکە جیابکەرەوە.'), T2('حسناً', 'باشە'), close); },
   async gdGet(v) { toast(L(707)); let t; try { t = await GD.api('drive/v3/files/' + v + '?alt=media', { raw: (r) => r.text() }); } catch (e) { console.warn(e); throw new UserError(L(728)); } await askRestore(t); },
   async exportShare() { shareFile(...await bakFile()); },
   import() {
@@ -2309,7 +2344,7 @@ function lockScreen(mode) {
     const back = () => { p.remove(); Lic.onReset = null; el.style.display = ''; document.addEventListener('keydown', kb, true); };
     $('.ib', p).onclick = back; Lic.onReset = () => { back(); mode = 'new'; pin = ''; msg = ''; until = 0; dr(); };
   };
-  const done = () => { if (who) ME = who; el.remove(); document.removeEventListener('keydown', kb, true); $('#main').inert = false; unlocked = true; render(true); gate(); };
+  const done = () => { if (who) ME = who; el.remove(); document.removeEventListener('keydown', kb, true); $('#main').inert = false; unlocked = true; render(true); gate(); GD.back(); };
   const kb = (e) => { const k = digits(e.key); if (/^\d$/.test(k)) key(k); else if (e.key === 'Backspace') key('d'); else return; e.preventDefault(); e.stopPropagation(); };
   el.onclick = (e) => { const b = e.target.closest('[data-k]'); b && key(b.dataset.k); }; document.addEventListener('keydown', kb, true); dr();
 }
@@ -2508,6 +2543,8 @@ const Beat = {
 setInterval(() => { Use.tick(); if (Beat.due()) Beat.go(); if (Stop.due()) Stop.go(); if (News.due()) News.go(); News.show(); }, 15000);
 window.addEventListener('online', () => { setTimeout(Beat.go, 8000); setTimeout(Stop.go, 3000); setTimeout(News.go, 4000); });
 window.addEventListener('pagehide', () => Use.tick());
+/* إذا رجعت الموافقة في نافذة أخرى من البرنامج */
+window.addEventListener('storage', (e) => { if (e.key === NS + 'gdRet' && e.newValue && !$('.lock') && document.visibilityState === 'visible') GD.back(); });
 document.addEventListener('visibilitychange', () => { Use.tick(); if (document.visibilityState === 'visible') { Use.touch(); setTimeout(Beat.go, 5000); setTimeout(() => News.go(false, 6e5), 1500); } });
 Use.touch(); Use.tick();
 
@@ -2519,7 +2556,7 @@ async function boot() {
     navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {});
     await Promise.all([document.fonts.load('600 20px Cairo', (L(653))), document.fonts.load('800 20px Cairo', (L(653))), loadLogo()]).catch(() => {});
     const old = users().some((u) => u.pin); let back = null; try { const r = JSON.parse(sessionStorage.getItem(NS + 'res')); sessionStorage.removeItem(NS + 'res'); const u = r && Date.now() - r.t < 15000 && D.users.get(r.id); if (u && u.active !== false && !u.del) back = u; } catch (e) {}
-    if (back) ME = back; render(); back ? (unlocked = true, A.goSet(isAdmin() ? 'gen' : 'me'), gate()) : old ? lockScreen('in') : META.link ? lockScreen('new') : welcome(); autoSnap(); if (GD.c.on) GD.load().catch(() => {}); if (META.link) Sync.start(); if (isIOS()) setTimeout(pickEngine, 1200); setTimeout(keepPics, 5000); setTimeout(Beat.go, 9000); setTimeout(Stop.go, 4000); setTimeout(News.go, 5000);
+    if (back) ME = back; render(); back ? (unlocked = true, A.goSet(isAdmin() ? 'gen' : 'me'), gate()) : old ? lockScreen('in') : META.link ? lockScreen('new') : welcome(); autoSnap(); GD.back(); if (META.link) Sync.start(); if (isIOS()) setTimeout(pickEngine, 1200); setTimeout(keepPics, 5000); setTimeout(Beat.go, 9000); setTimeout(Stop.go, 4000); setTimeout(News.go, 5000);
     if (location.protocol === 'https:' || location.hostname === 'localhost') { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch((e) => console.warn(e)); if (!installed() && !old && /Android|iPhone|iPad|iPod/.test(navigator.userAgent) || (!installed() && !old && isIOS())) installPage(true); }
     history.pushState(1, ''); window.addEventListener('popstate', () => { history.pushState(1, ''); if ($('.lock')) return; if (stack.length) close(); else if (U.tab !== 'home') A.tab('home'); });
   } catch (e) { console.error(e); sp.innerHTML = ("<p style=\"line-height:30px;text-align:center;font-size:17px\">"+L(654)+"</p>"); return; }
