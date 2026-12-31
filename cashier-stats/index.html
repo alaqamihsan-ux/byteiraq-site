@@ -139,10 +139,19 @@ function usage(r) {
 /* حالة الترخيص الآن: قد تنتهي المدة بعد آخر إشارة */
 const off = (r) => !!STOPS && r.id in STOPS;
 const lic = (r) => off(r) ? 's' : r.l === 'c' ? 'c' : r.l === 'e' || (r.x && r.x < Date.now()) ? 'e' : r.l, LN = { t: 'تجربة', a: 'مفعّل', e: 'منتهٍ', c: 'خلل بالتاريخ', s: 'موقوف' }, ON = { i: 'آيفون', a: 'أندرويد', o: 'حاسبة أو غيرها' };
-/* خانات الشراء: مؤشر من الاستعمال يُحسب لكل محل مرة واحدة، واختيار صاحب البرنامج يغلب الحساب. المفعّل والموقوف خارجها */
+/* خانات الشراء: مؤشر من البيع الفعلي يُحسب لكل محل مرة واحدة، واختيار صاحب البرنامج يغلب الحساب. المفعّل والموقوف خارجها.
+   المحتمل: باع في يومين مختلفين على الأقل، وله 10 فواتير أو أكثر في 7 أيام، وآخر بيع اليوم أو أمس أو أول أمس.
+   المستبعد: لم يبع بعد 3 أيام من التنزيل، أو لم يبع منذ 4 أيام، أو انتهت تجربته بأقل من 5 فواتير. والباقي قيد المتابعة */
 const CK = 'dcm-stats-cat', CATS = { likely: 'المحتمل شراؤهم', out: 'المستبعدون من الشراء', watch: 'قيد المتابعة' };
 let CAT = CATS[read(CK, '')] ? read(CK, '') : '';
 const catKey = (k) => 'cat-' + k;
+/* عدد أيام البيع في آخر 7 أيام: من التفصيل اليومي لكل هواتف المحل ويوم آخر بيع. الفواتير التي سبقت بدء العد تُحسب يوماً واحداً فقط لأن تواريخها غير معروفة */
+function sellDays(rows, n, w0) {
+  const S = new Set(), lo = ymd(w0); let c = 0;
+  rows.forEach((r) => { String(r.u || '').split(';').forEach((x) => { const m = /^(\d{8}):\d+,\d+,(\d+)$/.exec(x); if (m && +m[1] >= lo && +m[2]) { S.add(+m[1]); c += +m[2]; } }); if (r.s >= w0) S.add(ymd(r.s)); });
+  const q = Math.min(...rows.map((r) => r.q || Infinity)), old = q < Infinity && ![...S].some((d) => d < ymd(q)) && Math.min(...rows.map((r) => r.f)) < day0(q) && day0(q) > w0;
+  return S.size + (n > c && old ? 1 : 0);
+}
 function groups() {
   const mine = read(MK, []), M = {}, now = Date.now(), w0 = day0(now) - 6 * DAY;
   ROWS.filter((r) => !mine.includes(r.id)).forEach((r) => { (M[r.h || r.id] ||= []).push(r); });
@@ -150,11 +159,11 @@ function groups() {
     const rows = M[key].sort((a, b) => (b.w || 0) - (a.w || 0) || b.t - a.t), mx = (f) => Math.max(...rows.map((r) => f(r) || 0));
     const g = { key, rows, r: rows[0], n: mx((r) => r.s >= w0 ? r.n : 0), k: mx((r) => r.k), s: mx((r) => r.s), t: mx((r) => r.t), w: rows.reduce((a, r) => a + (r.w || 0), 0), m: rows.reduce((a, r) => a + (r.m || 0), 0), f: Math.min(...rows.map((r) => r.f)) };
     if (rows.some((r) => lic(r) === 'a' || off(r))) return null;
-    const idle = (now - g.t) / DAY, age = (now - g.f) / DAY; g.left = Math.max(0, 7 - Math.floor(age));
-    g.auto = idle < 3 && (g.n >= 20 || (g.n >= 5 && g.k >= 2) || (g.s && g.w >= 60)) ? 'likely' : idle >= 3 || (idle >= 1 && !g.s) || (age >= 4 && g.n < 5 && g.w < 30) ? 'out' : 'watch';
+    const idle = (now - g.t) / DAY, age = (now - g.f) / DAY, gap = g.s ? Math.round((day0(now) - day0(g.s)) / DAY) : Infinity; g.left = Math.max(0, 7 - Math.floor(age)); g.d = sellDays(rows, g.n, w0);
+    g.auto = g.d >= 2 && g.n >= 10 && gap <= 2 ? 'likely' : (!g.s && age >= 3) || (g.s && gap >= 4) || (!g.left && g.n < 5) ? 'out' : 'watch';
     const own = [key, ...rows.map((r) => r.id)].map((k) => NAMES[catKey(k)]).find((v) => CATS[v]); g.own = !!own; g.cat = own || g.auto;
-    const used = [g.n ? cnt(g.n, 'فاتورة واحدة', 'فاتورتان', 'فواتير', 'فاتورة') + ' خلال 7 أيام' : '', g.k ? 'استعمله ' + days(g.k) : '', g.w >= 1 ? 'عمل فعلي ' + dur(g.w) : ''].filter(Boolean).join('، ');
-    g.why = [g.own ? 'أنت اخترت هذه الخانة' : '', g.s ? '' : 'لم يبع أبداً', idle >= 1 ? 'لم يفتحه منذ ' + cnt(Math.floor(idle), 'يوم', 'يومين', 'أيام', 'يوماً') : '', used].filter(Boolean).join(' · ');
+    const used = [g.n ? cnt(g.n, 'فاتورة واحدة', 'فاتورتان', 'فواتير', 'فاتورة') + ' خلال 7 أيام' + (g.d ? ' في ' + cnt(g.d, 'يوم بيع واحد', 'يومي بيع', 'أيام بيع', 'يوم بيع') : '') : '', g.w >= 1 ? 'عمل فعلي ' + dur(g.w) : ''].filter(Boolean).join('، ');
+    g.why = [g.own ? 'أنت اخترت هذه الخانة' : '', g.s ? 'آخر بيع: ' + (gap <= 0 ? 'اليوم' : gap === 1 ? 'أمس' : 'قبل ' + cnt(gap, 'يوم', 'يومين', 'أيام', 'يوماً')) : 'لم يبع أبداً', used, idle >= 1 ? 'لم يفتحه منذ ' + cnt(Math.floor(idle), 'يوم', 'يومين', 'أيام', 'يوماً') : ''].filter(Boolean).join(' · ');
     return g;
   }).filter(Boolean);
 }
@@ -196,7 +205,7 @@ function draw() {
   const cats = `<h2>فرص الشراء</h2><div class="cats">${Object.keys(CATS).map((c) => `<button type="button" class="cat" data-cat="${c}" aria-pressed="${CAT === c}"><b>${gs.filter((g) => g.cat === c).length}</b><span>${CATS[c]}</span></button>`).join('')}<button type="button" class="cat" data-cat="" aria-pressed="${!CAT}"><b>${V.length}</b><span>الكل</span></button></div>`;
   if (CAT) {
     if (cs) pick.sort((a, b) => b[cs] - a[cs] || b.m - a.m || b.t - a.t);
-    $('#out').innerHTML = `${cats}<h2>${CATS[CAT]} (${pick.length})</h2><p class="mut" style="margin-bottom:10px">${{ likely: 'استعمالهم قوي ومستمر. الأقوى أولاً.', out: 'توقفوا أو لم يبيعوا أو استعمالهم ضعيف. من يرجع إلى البيع ينتقل وحده.', watch: 'جدد أو لم يتضح استعمالهم بعد. الأقرب إلى نهاية التجربة أولاً.' }[CAT]} كل محل يظهر مرة واحدة.</p><div class="tools"><label>الترتيب<select id="csort">${opts(CSORTS, CSORT)}</select></label></div>${NEWS && pick.length ? `<p style="margin-bottom:12px"><button type="button" class="btn" data-msg="cat:${CAT}">رسالة إلى كل من في الخانة</button></p>` : ''}${pick.map((g) => card(g.r)).join('') || '<p class="card">لا يوجد محل في هذه الخانة الآن.</p>'}<p style="margin-top:20px"><button class="btn d" data-out>خروج</button></p>`;
+    $('#out').innerHTML = `${cats}<h2>${CATS[CAT]} (${pick.length})</h2><p class="mut" style="margin-bottom:10px">${{ likely: 'باعوا في يومين مختلفين على الأقل، ولهم 10 فواتير أو أكثر، وآخر بيع خلال آخر يومين. الأكثر بيعاً أولاً.', out: 'لم يبيعوا بعد 3 أيام من التنزيل، أو لم يبيعوا منذ 4 أيام، أو انتهت تجربتهم دون بيع يُذكر. من يرجع إلى البيع ينتقل وحده.', watch: 'جدد، أو بيعهم قليل، أو توقفوا عن البيع حديثاً. الأقرب إلى نهاية التجربة أولاً.' }[CAT]} كل محل يظهر مرة واحدة.</p><div class="tools"><label>الترتيب<select id="csort">${opts(CSORTS, CSORT)}</select></label></div>${NEWS && pick.length ? `<p style="margin-bottom:12px"><button type="button" class="btn" data-msg="cat:${CAT}">رسالة إلى كل من في الخانة</button></p>` : ''}${pick.map((g) => card(g.r)).join('') || '<p class="card">لا يوجد محل في هذه الخانة الآن.</p>'}<p style="margin-top:20px"><button class="btn d" data-out>خروج</button></p>`;
     return;
   }
   $('#out').innerHTML = cats + `${RULES ? '' : '<p class="card err" style="margin-top:12px">قواعد Firebase لم تُحدَّث بعد، لذلك لا تصل ساعات الاستعمال ولا تُحفظ الأسماء.</p>'}<h2>الآن</h2><div class="top">${EVERY ? `<div class="card live"><b>${NOW.length}</b><span>هواتف متصلة الآن</span></div>${big(R.length - NOW.length, 'هواتف غير متصلة')}` : big('—', 'الإشارات متوقفة')}${big(acc, 'محلات بحساب')}${big(p((r) => !r.h), 'هواتف دون حساب')}</div>
