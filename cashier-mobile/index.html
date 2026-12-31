@@ -187,6 +187,10 @@ h1,h2,h3,p{margin:0}
 .tb{background:#fff;border-radius:16px;overflow:hidden}.tr{display:grid;grid-template-columns:var(--c);align-items:center;gap:14px;width:100%;min-height:54px;padding:6px 18px;background:none;border-bottom:1px solid #ECECEF;text-align:start;font-size:15px;line-height:22px}.tr:last-child{border:0}.tr>span{min-width:0;overflow-wrap:anywhere}.tr:is(button):hover{background:#FFF1E8}.tr:is(button):active{transform:none;background:#FFE4D1}.tr:is(button):focus-visible{outline-offset:-3px}
 .tr.th{min-height:44px;background:#E4E5E8;font-size:13px;font-weight:800;color:#2E2F34;position:sticky;top:-16px;z-index:2}.tr .n{display:flex;align-items:center;gap:10px;font-weight:700}.tr .n .pic,.tr .n .ico{width:36px;height:36px}.tr .r{color:#9B1C1C;font-weight:800}.tr .ok{color:#17713F;font-weight:700}
 .pc #view .scroll:has(.tb) .tb{overflow:clip}
+.d3{display:grid;grid-template-columns:1fr 1fr 1.35fr;gap:8px}.d3 label{display:block;text-align:center;font-size:13px;line-height:20px;color:#5C5E66}.d3 .in{text-align:center;padding:0 4px;font-size:18px;font-weight:700}
+.xb{background:#fff;border-radius:18px;border:1.5px solid #D5D6DB;flex:none}.xh{width:100%;min-height:54px;padding:6px 14px;background:none;display:flex;align-items:center;gap:8px;text-align:start}.xh .g{flex:1;min-width:0;display:flex;align-items:center;gap:8px;font-weight:700;line-height:22px}.xh svg{flex:none}.xh .g svg{color:#FF7A1A}.xh>svg{transition:transform .15s}.xh[aria-expanded=true]>svg{transform:rotate(180deg)}.xb [data-x]{padding:4px 14px 14px}
+.lifes{display:flex;flex-wrap:wrap;gap:8px}.lifes .chip{background:#ECECEF;padding:0 14px}.lifes .chip.on{background:#FF7A1A;color:#2E2F34}
+.xtag{display:table;margin:3px 0;padding:1px 9px;border-radius:8px;font-size:12px;line-height:20px;font-weight:800;background:#FFE4D1;color:#7A2F00}.xtag.bad{background:#FDE7E7;color:#9B1C1C}.xold{position:absolute;top:3px;left:3px;padding:0 6px;border-radius:7px;background:#B91C1C;color:#fff;font-size:11px;line-height:19px;font-weight:800}
 </style></head><body>
 <div id="app"><div id="main" style="display:contents"><aside id="side" aria-label="الأقسام"></aside><main id="view"></main><aside id="cart" aria-label="السلة"></aside><nav class="nav" id="nav" aria-label="الأقسام"></nav></div><div class="lock splash"></div></div><div id="print"></div>
 <script>window.SILENT="data:video/mp4;base64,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"</script>
@@ -203,7 +207,7 @@ if (KU) {
 
 /* دقّة كاشير برو موبايل — الحسابات والحفظ */
 'use strict';
-const VER = '1.3.11', NS = 'dcm-', DBN = 'diqqa-cashier-mobile';
+const VER = '1.3.12', NS = 'dcm-', DBN = 'diqqa-cashier-mobile';
 const STORES = ['products', 'customers', 'invoices', 'returns', 'payments', 'moves', 'log', 'users', 'snaps', 'meta', 'out'];
 const DATA = ['products', 'customers', 'invoices', 'returns', 'payments', 'moves', 'log', 'users'];
 const D = {}; DATA.forEach((s) => D[s] = new Map());
@@ -224,7 +228,9 @@ const fmt = (n) => (Math.abs(n) < 0.0005 ? 0 : n).toLocaleString('en-US', { maxi
 const money = (n) => fmt(r0(n));
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const norm = (s) => digits(s).toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/[ىی]/g, 'ي').replace(/ک/g, 'ك').replace(/ە/g, 'ه').replace(/[\u064B-\u0652]/g, '').trim();
-const dstr = (t) => { const d = new Date(t); return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear(); };
+/* التاريخ في كل البرنامج من اليمين إلى اليسار: اليوم ثم الشهر ثم السنة (1.3.12). الأرقام تُرسم من اليسار، فتُكتب السنة أولاً ليظهر اليوم في اليمين */
+const p2 = (n) => String(n).padStart(2, '0'), dparts = (y, m, d) => [y, m && p2(m), d && p2(d)].filter(Boolean).join('/');
+const dstr = (t) => { const d = new Date(t); return dparts(d.getFullYear(), d.getMonth() + 1, d.getDate()); };
 const tstr = (t) => { const d = new Date(t), h = d.getHours(); return (h % 12 || 12) + ':' + String(d.getMinutes()).padStart(2, '0') + (h < 12 ? (" "+L(0)) : (" "+L(1))); };
 const day0 = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
 const addDays = (t, n) => { const d = new Date(t); d.setDate(d.getDate() + n); return d.getTime(); };
@@ -360,13 +366,43 @@ const lastNo = (rows, pn) => { let m = 0; rows.forEach((r) => { const p = String
 
 /* ===== المواد ===== */
 const products = () => [...D.products.values()].filter((p) => !p.del);
-const byCode = (c) => { c = digits(c).trim(); return c ? products().find((p) => p.code === c || (c.length === 13 && c[0] === '0' && p.code === c.slice(1)) || (p.code.length === 13 && p.code[0] === '0' && p.code.slice(1) === c)) : null; };
+const byCode = (c) => { c = digits(c).trim(); const p = c ? products().find((p) => p.code === c || (c.length === 13 && c[0] === '0' && p.code === c.slice(1)) || (p.code.length === 13 && p.code[0] === '0' && p.code.slice(1) === c)) : null; if (p || !c) return p; const g = gs1(c); return g ? byCode(g.code) : p; };
 const isLow = (p) => p.qty <= p.min;
+/* ===== الصلاحية (1.3.12) =====
+   mfg وexp نص بقدر ما كُتب على المادة: 2027 أو 2027-05 أو 2027-05-17. وlife مدة الصلاحية: d7 أيام، m6 أشهر.
+   الحقول اختيارية، والمادة التي لا تاريخ لها لا يظهر عليها شيء */
+const xEnd = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m ? (d ? m - 1 : m) : 12, m && d ? d : 0).getTime(); };
+const xStart = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1).getTime(); };
+const xShow = (s) => dparts(...s.split('-').map(Number)), xIso = (t) => { const d = new Date(t); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); };
+const daysTo = (a, b) => Math.round((b - a) / 864e5);
+const lifeDays = (l) => l ? (l[0] === 'm' ? Math.round(+l.slice(1) * 30.44) : +l.slice(1)) : 0;
+/* تاريخ الانتهاء من تاريخ الإنتاج والمدة. الشهر بلا يوم يبقى شهراً بلا يوم */
+function lifeEnd(from, life) {
+  const n = +life.slice(1); if (life[0] === 'd') return xIso(addDays(xStart(from), n));
+  let [y, m, d] = from.split('-').map(Number); if (!m) return n % 12 ? '' : String(y + n / 12); m += n - 1; y += Math.floor(m / 12); m = m % 12 + 1;
+  return y + '-' + p2(m) + (d ? '-' + p2(Math.min(d, new Date(y, m, 0).getDate())) : '');
+}
+const lifeOf = (a, b) => { const x = a.split('-').map(Number), y = b.split('-').map(Number); if (x.length !== y.length) return ''; if (x.length === 3) return 'd' + daysTo(xEnd(a), xEnd(b)); return 'm' + ((y[0] - x[0]) * 12 + (x.length === 2 ? y[1] - x[1] : 0)); };
+/* موعد التنبيه: قبل شهر، وللمادة القصيرة قبل أسبوع أو يومين حتى لا تبقى معلّمة من أول يوم */
+const warnDays = (p) => { const n = p.mfg ? daysTo(xStart(p.mfg), xEnd(p.exp)) : lifeDays(p.life); return !n || n > 62 ? 30 : n >= 14 ? 7 : 2; };
+const xLeft = (p) => daysTo(day0(Date.now()), xEnd(p.exp));
+/* 2 منتهية، 1 قاربت على الانتهاء، 0 لا شيء. المادة التي نفدت لا تُحسب */
+const xState = (p) => { if (!p.exp || !(p.qty > 0)) return 0; const n = xLeft(p); return n < 0 ? 2 : n <= warnDays(p) ? 1 : 0; };
+const needLook = () => products().filter((p) => isLow(p) || xState(p)).length;
+/* رمز GS1 على الأدوية: رقم المادة ومعه تاريخ الانتهاء والإنتاج. غيره من الباركودات يعود null */
+function gs1(raw) {
+  let s = String(raw || '').replace(/^\](d2|C1|Q3|e0)/, '').replace(/^[\x1d\x1e]+/, ''); const o = { code: '', exp: '', mfg: '' };
+  const day = (v) => { const m = /^(\d\d)(0[1-9]|1[0-2])([0-2]\d|3[01])$/.exec(v); if (!m) return ''; const y = 2000 + +m[1]; return m[3] === '00' ? y + '-' + m[2] : +m[3] <= new Date(y, +m[2], 0).getDate() ? y + '-' + m[2] + '-' + m[3] : ''; };
+  const put = (k, v) => { if (k === '01') o.code = v[0] === '0' ? v.slice(1) : v; else if (k === '17' || (k === '15' && !o.exp)) o.exp = day(v); else if (k === '11') o.mfg = day(v); };
+  if (/^\(\d{2,4}\)/.test(s)) s.replace(/\((\d{2,4})\)([^(]*)/g, (_, k, v) => { v = v.replace(/\x1d/g, ''); if (k !== '01' || /^\d{14}$/.test(v)) put(k, v); return ''; });
+  else { if (!/^01\d{14}./.test(s)) return null; while (s) { const m = /^(01)(\d{14})|^(11|12|13|15|16|17)(\d{6})/.exec(s); if (m) { put(m[1] || m[3], m[2] || m[4]); s = s.slice(m[0].length).replace(/^\x1d+/, ''); } else { const i = s.indexOf('\x1d'); if (i < 0) break; s = s.slice(i + 1); } } }
+  return o.code && eanOk(o.code) ? o : null;
+}
 function move(put, p, type, qty, ref) { put('moves', { id: uid(), ts: Date.now(), pid: p.id, type, qty: r3(qty), ref: ref || '' }); }
 function saveProduct(f) {
   return atomic((put) => {
     /* ما لم يغيّره المستخدم في النافذة يبقى على آخر قيمة وصلت من الهاتف الآخر */
-    const now = f.id && f.base && D.products.get(f.id); if (now) { f = { ...f }; ['name', 'code', 'cat', 'cost', 'price', 'qty', 'min', 'pack', 'boxPrice', 'icon', 'pic', 'look'].forEach((k) => { if ((f[k] || 0) === (f.base[k] || 0)) f[k] = now[k] || (typeof f[k] === 'string' ? '' : 0); }); }
+    const now = f.id && f.base && D.products.get(f.id); if (now) { f = { ...f }; ['name', 'code', 'cat', 'cost', 'price', 'qty', 'min', 'pack', 'boxPrice', 'icon', 'pic', 'look', 'mfg', 'exp', 'life'].forEach((k) => { if ((f[k] || 0) === (f.base[k] || 0)) f[k] = now[k] || (typeof f[k] === 'string' ? '' : 0); }); }
     const name = f.name.trim(), code = digits(f.code).trim();
     if (!name) throw new UserError((L(5)));
     if (!(f.price > 0)) throw new UserError((L(6)));
@@ -374,7 +410,7 @@ function saveProduct(f) {
     const dup = code && byCode(code); if (dup && dup.id !== f.id) throw new UserError((L(8)+" ") + dup.name);
     const old = f.id && D.products.get(f.id);
     if (!(f.qty >= 0) && !(old && old.qty === f.qty)) throw new UserError((L(9)));
-    const p = { ...(old || { id: uid(), ts: Date.now() }), name, code, cat: f.cat.trim(), cost: f.cost, price: r0(f.price), qty: r3(f.qty), min: r3(f.min), pack: f.pack > 1 ? r3(f.pack) : 0, boxPrice: f.pack > 1 ? r0(f.boxPrice || 0) : 0, icon: f.icon | 0, pic: f.pic || '', ...(f.look === undefined ? {} : { look: f.look }), del: false };
+    const p = { ...(old || { id: uid(), ts: Date.now() }), name, code, cat: f.cat.trim(), cost: f.cost, price: r0(f.price), qty: r3(f.qty), min: r3(f.min), pack: f.pack > 1 ? r3(f.pack) : 0, boxPrice: f.pack > 1 ? r0(f.boxPrice || 0) : 0, icon: f.icon | 0, pic: f.pic || '', ...(f.look === undefined ? {} : { look: f.look }), ...(f.exp || f.mfg || f.life || (old && (old.exp || old.mfg || old.life)) ? { mfg: f.mfg || '', exp: f.exp || '', life: f.life || '' } : {}), del: false };
     const diff = r3(p.qty - (old ? old.qty : 0));
     if (diff) { move(put, p, old ? 'تصحيح' : 'رصيد أول', diff); if (old) audit(put, (L(10)+" ") + name + ': ' + fmt(old.qty) + ' ← ' + fmt(p.qty)); }
     if (old && (old.price !== p.price || old.cost !== p.cost)) audit(put, (L(11)+" ") + name + (L(12)+" ") + money(old.price) + ' ← ' + money(p.price) + (L(13)+" ") + money(old.cost) + ' ← ' + money(p.cost));
@@ -393,13 +429,16 @@ function inBoxes(q, pack) {
   if (!(pack > 1) || q < pack) return ''; const b = Math.floor(q / pack), r = r3(q - b * pack); if (KU) return fmt(b) + ' ' + (L(16)) + (r ? ' ' + 'و' + fmt(r) + ' ' + (L(17)) : '');
   return count(b, (L(16)), (L(18)), (L(19))) + (r ? (" "+L(20)) + (r === 1 ? (L(17)) : r === 2 ? (L(21)) : count(r, (L(17)), '', (L(22)))) : '');
 }
-function addStock(pid, qty, cost, pack, owe) {
+function addStock(pid, qty, cost, pack, owe, x) {
   return atomic((put) => {
     const o = D.products.get(pid); qty = r3(qty);
     if (!(qty > 0)) throw new UserError((L(23)));
     if (!(cost >= 0)) throw new UserError((L(24)));
     const had = Math.max(0, o.qty);
     const p = { ...o, qty: r3(o.qty + qty), cost: (had * o.cost + qty * cost) / (had + qty), pack: pack > 1 ? pack : o.pack || 0 }; if (p.pack !== (o.pack || 0)) p.boxPrice = 0;
+    /* تاريخ واحد لكل مادة: ما دامت كمية سابقة موجودة يبقى الأقرب. وتاريخ منتهٍ لبضاعة نفدت لا ينتقل إلى الجديدة */
+    if (x && (x.exp || x.mfg)) { const keep = had > 0 && o.exp && (!x.exp || xEnd(o.exp) <= xEnd(x.exp)); if (!keep) { p.mfg = x.mfg; p.exp = x.exp; } if (x.life) p.life = x.life; }
+    else if (!had && o.exp && xEnd(o.exp) < day0(Date.now())) { p.exp = ''; p.mfg = ''; }
     if (owe) putOwe(put, { ...owe, amt: qty * cost, note: o.name + ' × ' + fmt(qty), pid, qty });
     move(put, p, 'إضافة', qty); return put('products', p);
   }, !owe);
@@ -940,7 +979,7 @@ const Lic = {
       if (+o.p !== PROG_ID) return { ok: false, why: (L(163)) };
       if (String(o.d).toUpperCase().replace('-', '') !== Lic.r.dev.replace('-', '')) return { ok: false, why: (L(164)) };
       const T = { 0: [(L(165)), 0], 1: [(L(166)), 365], 2: [(L(167)), 183], 3: [(L(168)), 7], 4: [daysW(+o.n), +o.n] }[+o.t]; if (!T || (+o.t === 4 && !(o.n > 0))) return { ok: false, why: (L(169)) };
-      const E = Date.UTC(2025, 0, 1), n = new Date(), today = Math.floor((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - E) / DAY), end = o.i + T[1], x = new Date(E + end * DAY), exp = T[1] ? x.getUTCDate() + '/' + (x.getUTCMonth() + 1) + '/' + x.getUTCFullYear() : '';
+      const E = Date.UTC(2025, 0, 1), n = new Date(), today = Math.floor((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - E) / DAY), end = o.i + T[1], x = new Date(E + end * DAY), exp = T[1] ? dparts(x.getUTCFullYear(), x.getUTCMonth() + 1, x.getUTCDate()) : '';
       if (T[1] && today >= end) return { ok: false, over: true, why: (L(170)+" ") + exp };
       return { ok: true, name: T[0], exp, age: today - o.i, left: T[1] ? end - today : -1, key: p.join('.') };
     } catch (e) { return { ok: false, why: (L(171)) }; }
@@ -1303,7 +1342,7 @@ const BRAND = (s) => `<div class="brand">${LOGO(s)}<h1 class="t">${L(206)}</h1><
 const TABS = [['home', (L(208)), P.home, '#6B6D78,#2E2F34'], ['sale', (L(209)), P.cart, '#FFA23F,#DB5C00'], ['bills', (L(210)), P.bill, '#4FB3F6,#1769D2'], ['stock', (L(211)), P.box, '#8C8AF5,#4F46C8'], ['cust', (L(212)), P.user, '#48C78E,#157F57']];
 const HOME = [['tab', 'sale', (L(209)), P.cart, '#FFA23F,#EA6A0A', '#A34400'], ['tab', 'bills', (L(210)), P.bill, '#4FB3F6,#1769D2', '#0D3F85'], ['tab', 'stock', (L(211)), P.box, '#8C8AF5,#4F46C8', '#2C2683'], ['lib', 'lib', (L(784)), 'M4 5a2 2 0 0 1 2-2h5v16H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-5v16h5a2 2 0 0 1 2 2zM4 5v16M20 5v16', '#F5B740,#B96A08', '#6B3C02'], ['tab', 'cust', (L(212)), P.user, '#48C78E,#157F57', '#0A4C33'], ['tab', 'owe', KU ? 'قەرزی سەرمان' : 'ديون علينا', 'M3 8h15a3 3 0 0 1 3 3v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 8l11-5v5M16.500 14.500h.01', '#F0736F,#B91C1C', '#5F0E0E'], ['tab', 'labels', (L(213)), P.tag, '#4CC7D1,#0E7482', '#07454E'], ['tab', 'rep', (L(214)), P.chart, '#F272A8,#BE1D62', '#74103B'], ['goSet', 'bak', (L(215)), P.save, '#B57BF2,#7429C4', '#451377'], ['goSet', 'gen', (L(216)), P.gear, '#8D95A3,#4A515E', '#2A2F38'], ['inbox', 'inbox', KU ? 'ئاگادارییەکان' : 'الإشعارات', 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4', '#E873DC,#A3219B', '#5A0F56'], ['instNow', 'inst', (L(655)), 'M8 2.5h8a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2zM12 6v8M9 11l3 3 3-3M10.5 18.5h3', '#A4CF3E,#5E8A12', '#36520A']];
 
-const U = { lab: new Map(), labF: '', start: 1, tab: 'home', cat: null, q: '', cart: new Map(), disc: 0, debt: false, cid: '', paid: 0, lowOnly: false, debtOnly: false, from: day0(Date.now()), to: day0(Date.now()), preset: 'today', set: 'gen', max: 60 };
+const U = { lab: new Map(), labF: '', start: 1, tab: 'home', cat: null, q: '', cart: new Map(), disc: 0, debt: false, cid: '', paid: 0, lowOnly: '', debtOnly: false, from: day0(Date.now()), to: day0(Date.now()), preset: 'today', set: 'gen', max: 60 };
 let stack = [], unlocked = false, PC = false;
 const input = (id, label, val, o = {}) => `<div class="f"><label for="${id}">${label}</label><input class="in" id="${id}" value="${esc(val)}" ${o.num ? 'inputmode="decimal" data-num' : ''} ${o.tel ? 'inputmode="tel"' : ''} ${o.list ? `list="${o.list}"` : ''} placeholder="${esc(o.ph || '')}" autocomplete="off" ${o.pass ? 'type="password" dir="ltr"' : o.ltr ? 'dir="ltr" autocapitalize="none" spellcheck="false"' : ''} ${o.on ? `data-i="${o.on}"` : ''}></div>`;
 const val = (id) => $('#' + id).value, nval = (id) => num(val(id));
@@ -1314,7 +1353,7 @@ const beep = (bad) => { Use.touch(); try { navigator.vibrate && navigator.vibrat
 /* ===== شكل الحاسبة (1.3.9) =====
    PC تعني: ليس هاتفاً والنافذة عريضة، وتُحسب في fitNow. الشريط الجانبي والسلة الثابتة والجداول تُرسم هنا فقط، والأوامر نفسها أوامر الهاتف */
 const homeItems = () => HOME.filter(([, v]) => v === 'rep' ? can('rep') : v === 'bak' ? isAdmin() : v === 'inst' ? canInst() : v === 'lib' ? can('prod') : v === 'owe' ? can('owe') : true);
-const homeCount = (v) => v === 'stock' ? products().filter(isLow).length : v === 'cust' ? customers().filter((c) => balance(c.id) > 0).length : v === 'owe' ? dueSups().length : 0;
+const homeCount = (v) => v === 'stock' ? needLook() : v === 'cust' ? customers().filter((c) => balance(c.id) > 0).length : v === 'owe' ? dueSups().length : 0;
 const badgeOf = (n) => n ? `<span class="badge">${n > 99 ? '99+' : n}</span>` : '';
 function sideNav() {
   const e = $('#side'); if (!e) return; if (!PC) { e.innerHTML = ''; return; }
@@ -1337,11 +1376,48 @@ const TBL = {
     const by = users().length > 1; return table(`90px minmax(0,1.6fr) minmax(0,1.3fr)${by ? ' minmax(0,1fr)' : ''} repeat(3,minmax(0,1fr)) minmax(0,.9fr)`, [T2('الرقم', 'ژمارە'), L(317), L(114), ...(by ? [L(481)] : []), L(88), L(92), L(219), L(472)], a.map((i) => { const left = Math.max(0, i.total - i.paid); return ['inv', i.id, [`<b><bdi>${i.no}</bdi></b>`, esc(who(i)), `<span class="mut">${dstr(i.ts)} ${tstr(i.ts)}</span>`, ...(by ? [esc(un(i.by || ''))] : []), `<b>${money(i.total)}</b>`, money(Math.min(i.paid, i.total)), left ? `<span class="r">${money(left)}</span>` : '0', ret.has(i.id) ? L(289) : left ? `<span class="r">${L(290)}</span>` : `<span class="ok">${L(30)}</span>`]]; }));
   },
   stock(a) {
-    const c = can('rep'); return table(`minmax(0,2.4fr) minmax(0,1.4fr) minmax(0,1fr) ${c ? 'minmax(0,.9fr) ' : ''}minmax(0,.9fr) minmax(0,1.1fr) 84px`, [L(86), L(354), L(365), ...(c ? [T2('سعر الشراء', 'نرخی کڕین')] : []), T2('سعر البيع', 'نرخی فرۆشتن'), L(85), L(472)], a.map((p) => ['prod', p.id, [`<span class="n">${pico(p)}<span>${esc(p.name)}</span></span>`, `<bdi dir="ltr" class="mut">${esc(p.code || '—')}</bdi>`, esc(p.cat || '—'), ...(c ? [money(p.cost)] : []), `<b>${money(p.price)}</b>`, `<b style="${isLow(p) ? 'color:#B91C1C' : ''}">${fmt(p.qty)}</b>${inBoxes(p.qty, p.pack) ? `<br><span class="mut">${inBoxes(p.qty, p.pack)}</span>` : ''}`, p.qty <= 0 ? `<span class="r">${L(284)}</span>` : isLow(p) ? `<span class="r">${L(294)}</span>` : `<span class="ok">${L(295)}</span>`]]));
+    const c = can('rep'); return table(`minmax(0,2.4fr) minmax(0,1.4fr) minmax(0,1fr) ${c ? 'minmax(0,.9fr) ' : ''}minmax(0,.9fr) minmax(0,1.1fr) 84px`, [L(86), L(354), L(365), ...(c ? [T2('سعر الشراء', 'نرخی کڕین')] : []), T2('سعر البيع', 'نرخی فرۆشتن'), L(85), L(472)], a.map((p) => ['prod', p.id, [`<span class="n">${pico(p)}<span>${esc(p.name)}${xTag(p)}</span></span>`, `<bdi dir="ltr" class="mut">${esc(p.code || '—')}</bdi>`, esc(p.cat || '—'), ...(c ? [money(p.cost)] : []), `<b>${money(p.price)}</b>`, `<b style="${isLow(p) ? 'color:#B91C1C' : ''}">${fmt(p.qty)}</b>${inBoxes(p.qty, p.pack) ? `<br><span class="mut">${inBoxes(p.qty, p.pack)}</span>` : ''}`, p.qty <= 0 ? `<span class="r">${L(284)}</span>` : isLow(p) ? `<span class="r">${L(294)}</span>` : `<span class="ok">${L(295)}</span>`]]));
   },
   cust: (a) => table('minmax(0,2fr) minmax(0,1.3fr) minmax(0,1fr)', [L(333), L(383), L(119)], a.map((c) => ['custOpen', c.id, [`<b>${esc(c.name)}</b>`, `<bdi dir="ltr">${esc(c.phone || '—')}</bdi>`, balance(c.id) ? `<span class="r">${money(balance(c.id))}</span>` : '0']])),
   owe: (a, due) => table('minmax(0,2fr) minmax(0,1.3fr) minmax(0,1.2fr) minmax(0,1fr)', [T2('المورد', 'دابینکەر'), L(383), T2('حان موعده', 'کاتی هاتووە'), T2('المتبقي علينا', 'ماوەی قەرزی سەرمان')], a.map((s) => ['supOpen', s.id, [`<b>${esc(s.name)}</b>`, `<bdi dir="ltr">${esc(s.phone || '—')}</bdi>`, due.has(s.id) ? `<span class="r">${money(due.get(s.id))}</span>` : '—', s.bal ? `<span class="r">${money(s.bal)}</span>` : '0']]))
 };
+/* ===== واجهة التاريخ والصلاحية (1.3.12) ===== */
+const XT = { old: T2('منتهية', 'بەسەرچوو'), near: T2('قاربت على الانتهاء', 'نزیکە بەسەربچێت') };
+const xDays = (n) => n === 0 ? T2('تنتهي اليوم', 'ئەمڕۆ بەسەردەچێت') : KU ? n + ' ڕۆژی ماوە' : n === 1 ? 'باقي يوم واحد' : n === 2 ? 'باقي يومان' : 'باقي ' + n + (n % 100 >= 3 && n % 100 <= 10 ? ' أيام' : ' يوماً');
+const xTag = (p) => { const s = xState(p); return s ? `<span class="xtag ${s === 2 ? 'bad' : ''}">${s === 2 ? XT.old + ' ' + xShow(p.exp) : xDays(xLeft(p))}</span>` : ''; };
+function xChips() { const a = products(); if (!a.some((p) => p.exp) && !['near', 'old'].includes(U.lowOnly)) return ''; return [['near', XT.near, 1], ['old', XT.old, 2]].map(([v, t, n]) => `<button class="chip ${U.lowOnly === v ? 'on' : ''}" data-a="low" data-v="${v}">${t} (${a.filter((p) => xState(p) === n).length})</button>`).join(''); }
+/* ثلاث خانات من اليمين: اليوم، الشهر، السنة */
+const DP = [['d', T2('اليوم', 'ڕۆژ'), 2], ['m', T2('الشهر', 'مانگ'), 2], ['y', T2('السنة', 'ساڵ'), 4]];
+const dateIn = (id, label, v) => { const [y, m, d] = v ? (typeof v === 'string' ? v : xIso(v)).split('-') : [], x = { y, m, d }; return `<div class="f" role="group" aria-label="${label}"><span>${label}</span><div class="d3">${DP.map(([k, t, n]) => `<div><label for="${id}-${k}">${t}</label><input class="in" id="${id}-${k}" data-dt="${id}" inputmode="numeric" maxlength="${n}" autocomplete="off" value="${x[k] || ''}"></div>`).join('')}</div></div>`; };
+const dget = (id) => DP.map(([k]) => digits(val(id + '-' + k)).trim()), dset = (id, s) => { const x = s ? s.split('-') : []; ['y', 'm', 'd'].forEach((k, i) => { $('#' + id + '-' + k).value = x[i] || ''; }); };
+/* يعيد النص المحفوظ أو '' إن كانت الخانات فارغة. السنة الناقصة تُؤخذ الأقرب: past للإنتاج، وغيره للقادم */
+function dread(id, past) {
+  let [d, m, y] = dget(id); if (!d && !m && !y) return ''; const bad = () => { throw new UserError(T2('التاريخ غير صحيح', 'بەروارەکە هەڵەیە')); };
+  if (d && !m) throw new UserError(T2('اكتب الشهر مع اليوم', 'مانگەکەش لەگەڵ ڕۆژەکە بنووسە'));
+  if (y.length === 2) y = '20' + y; if (y && !/^20\d\d$/.test(y)) bad(); if (m && !(+m >= 1 && +m <= 12)) bad();
+  const mk = (y) => y + (m ? '-' + p2(+m) : '') + (d ? '-' + p2(+d) : ''), ok = (y) => !d || (+d >= 1 && +d <= new Date(y, +m, 0).getDate());
+  if (!y) { const t = day0(Date.now()); let n = new Date().getFullYear(); if (past ? xStart(mk(n)) > t : xEnd(mk(n)) < t) n += past ? -1 : 1; if (!ok(n)) bad(); return mk(n); }
+  if (!ok(+y)) bad(); return mk(+y);
+}
+const LIFES = [['d7', T2('أسبوع', 'هەفتەیەک')], ['d14', T2('أسبوعان', 'دوو هەفتە')], ['m1', T2('شهر', 'مانگێک')], ['m6', T2('6 أشهر', '6 مانگ')], ['m12', T2('سنة', 'ساڵێک')]];
+const xHead = (p) => p.exp ? `<b style="${xState(p) === 2 ? 'color:#9B1C1C' : 'color:#A84300'}"><bdi>${xShow(p.exp)}</bdi></b>` : `<span class="mut">${T2('اختياري', 'ئارەزوومەندانە')}</span>`;
+/* مطوي دائماً. in: عند إضافة كمية جديدة، فتبدأ الخانات فارغة وتبقى مدة المادة */
+const xBox = (p, stock) => `<div class="xb"><button class="xh" data-a="xTog" aria-expanded="false"><span class="g">${svg(P.cal, 20)}${T2('تاريخ الإنتاج والصلاحية', 'بەرواری بەرهەمهێنان و بەسەرچوون')}</span>${xHead(p)}${svg('M6 9l6 6 6-6', 18)}</button><div class="stack" data-x hidden>${dateIn('xm', T2('تاريخ الإنتاج', 'بەرواری بەرهەمهێنان'), stock ? '' : p.mfg)}${dateIn('xe', T2('تاريخ الانتهاء', 'بەرواری بەسەرچوون'), stock ? '' : p.exp)}<div class="f"><span>${T2('أو اختر مدة الصلاحية', 'یان ماوەی بەسەرچوون هەڵبژێرە')}</span><div class="lifes">${LIFES.map(([v, t]) => `<button class="chip" data-a="xLife" data-v="${v}" aria-pressed="false">${t}</button>`).join('')}</div></div><div class="sumline" id="xout" role="status" hidden></div><div class="g2"><button class="btn" style="font-size:14px" data-a="scan" data-v="exp">${svg(P.scan, 20)}${T2('الرمز المربع للأدوية', 'کۆدی چوارگۆشەی دەرمان')}</button><button class="btn" style="font-size:14px" data-a="xClear">${T2('مسح التاريخ', 'سڕینەوەی بەروار')}</button></div>${stock && p.exp ? `<p class="mut">${T2('تاريخ الكمية الموجودة: ', 'بەرواری بڕی ئێستا: ')}<bdi>${xShow(p.exp)}</bdi>${p.qty > 0 ? '. ' + T2('يبقى التاريخ الأقرب ظاهراً إلى أن تنفد.', 'نزیکترین بەروار دەمێنێتەوە تا تەواو دەبێت.') : ''}</p>` : ''}</div></div>`;
+function xInit(s, p, stock) {
+  let life = p.life || '', by = '', touched = false; const box = $('.xb', s.el), old = stock ? '' : p.exp || '';
+  const marks = () => box.querySelectorAll('.lifes .chip').forEach((b) => { const on = by === 'life' && b.dataset.v === life; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  const get = () => { const mfg = dread('xm', true), exp = dread('xe'); if (mfg && xStart(mfg) > Date.now()) throw new UserError(T2('تاريخ الإنتاج بعد اليوم', 'بەرواری بەرهەمهێنان دوای ئەمڕۆیە')); if (mfg && exp && xEnd(exp) < xStart(mfg)) throw new UserError(T2('تاريخ الانتهاء قبل تاريخ الإنتاج', 'بەرواری بەسەرچوون پێش بەرهەمهێنانە')); return { mfg, exp }; };
+  const say = () => { const o = $('#xout', box); let t = '', bad = false; try { const x = get(); if (x.exp) { const n = daysTo(day0(Date.now()), xEnd(x.exp)); bad = n < 0; t = (bad ? T2('منتهية منذ ', 'بەسەرچووە لە ') : T2('تنتهي في ', 'بەسەردەچێت لە ')) + dstr(xEnd(x.exp)) + (n >= 0 && n <= 60 ? '، ' + xDays(n) : ''); } } catch (e) { t = e.message; bad = true; } o.hidden = !t; o.textContent = t; o.className = 'sumline' + (bad ? ' bad' : ''); };
+  const calc = () => { let m = ''; try { m = dread('xm', true); } catch (e) { return; } if (!m && by !== 'life') return; const e = lifeEnd(m || xIso(Date.now()), life); if (e) dset('xe', e); };
+  s.dated = (id) => { if (id === 'xe' || id === 'xm') touched = true; if (id === 'xe') { by = dget('xe').some(Boolean) ? 'hand' : ''; marks(); } else if (id === 'xm') { const [, m, y] = dget('xm'); if (life && by !== 'hand' && m && (!y || y.length === 4)) { if (!by) by = 'life'; calc(); marks(); } } else return; say(); };
+  s.life = (v) => { touched = true; life = v; by = 'life'; calc(); marks(); say(); };
+  s.xset = (g) => { touched = true; if (g.mfg) dset('xm', g.mfg); if (g.exp) { dset('xe', g.exp); by = 'hand'; } box.querySelector('[data-x]').hidden = false; $('.xh', box).setAttribute('aria-expanded', true); marks(); say(); };
+  s.xclear = () => { touched = true; dset('xm', ''); dset('xe', ''); by = ''; marks(); say(); };
+  s.xread = () => { if (!touched) return stock ? null : { mfg: p.mfg || '', exp: p.exp || '', life: p.life || '' }; const x = get(); let l = life; if (by !== 'life' && x.mfg && x.exp) l = lifeOf(x.mfg, x.exp) || l; if (!x.mfg && !x.exp && !stock) l = by ? '' : p.life || ''; return { ...x, life: l && +l.slice(1) > 0 ? l : '' }; };
+  s.xtog = () => { const d = $('[data-x]', box); d.hidden = !d.hidden; $('.xh', box).setAttribute('aria-expanded', !d.hidden); if (!d.hidden) say(); };
+  s.xnext = () => { s.xclear(); life = ''; };
+  if (old) by = 'hand';
+}
 /* ===== الشاشات ===== */
 const head = (t, sub) => `<header class="top"><div class="row">${U.tab === 'rep' || U.tab === 'labels' || U.tab === 'owe' ? `<button class="ib hb" data-a="tab" data-v="home" aria-label="${L(208)}">${svg(P.back)}</button>` : ''}<h1>${t}</h1><button class="ib hb" data-a="settings" aria-label="${L(216)}">${svg(P.gear)}</button></div>${sub || ''}</header>`;
 const searchBar = (ph, scan) => `<div class="row"><input class="search" id="q" value="${esc(U.q)}" placeholder="${ph}" aria-label="${ph}" autocomplete="off" enterkeyhint="search" data-i="q">${scan ? `<button class="ib or" data-a="scan" data-v="${scan}" aria-label="${L(217)}">${svg(P.scan, 26)}</button>` : ''}</div>`;
@@ -1365,7 +1441,7 @@ const VIEWS = {
   },
   sale: () => { if (U.cat === null) U.cat = products().some((p) => p.fav) ? FAV : ''; return head((L(243)), searchBar((L(236)), 'sale')) + `<div class="chips">${[FAV, '', ...cats()].map((c) => `<button class="chip ${U.cat === c ? 'on' : ''}" data-a="cat" data-v="${esc(c)}">${c === FAV ? '<span aria-hidden="true" style="color:#FF7A1A">★</span> ' + (L(658)) : esc(c || (L(244)))}</button>`).join('')}</div><div class="scroll favs" id="list"></div><div id="bar"></div>`; },
   bills: () => head((L(210)), searchBar((L(245)))) + '<div class="scroll" id="list"></div>',
-  stock: () => head((L(211)), searchBar((L(236)), 'stock')) + `<div class="chips"><button class="chip ${U.lowOnly ? '' : 'on'}" data-a="low" data-v="">${L(239)}</button><button class="chip ${U.lowOnly ? 'on' : ''}" data-a="low" data-v="1">${L(246)}${products().filter(isLow).length})</button></div><div class="scroll" id="list"></div>${can('prod') ? `<div class="foot"><button class="btn or" data-a="prod">${svg(P.plus)}${L(247)}</button></div>` : ''}`,
+  stock: () => head((L(211)), searchBar((L(236)), 'stock')) + `<div class="chips"><button class="chip ${U.lowOnly ? '' : 'on'}" data-a="low" data-v="">${L(239)}</button><button class="chip ${U.lowOnly === '1' ? 'on' : ''}" data-a="low" data-v="1">${L(246)}${products().filter(isLow).length})</button>${xChips()}</div><div class="scroll" id="list"></div>${can('prod') ? `<div class="foot"><button class="btn or" data-a="prod">${svg(P.plus)}${L(247)}</button></div>` : ''}`,
   cust: () => head((L(212)), searchBar((L(248)))) + `<div class="chips"><button class="chip ${U.debtOnly ? '' : 'on'}" data-a="debtors" data-v="">${L(249)}</button><button class="chip ${U.debtOnly ? 'on' : ''}" data-a="debtors" data-v="1">${L(250)}</button></div><div class="scroll" id="list"></div>${can('cust') ? `<div class="foot"><button class="btn or" data-a="cust">${svg(P.plus)}${L(251)}</button></div>` : ''}`,
   rep: () => {
     if (!histOk(U.from, U.to)) { const f = U.from, z = U.to; needHist(f, z).then(() => { if (U.tab === 'rep' && U.from === f && U.to === z) render(); }).catch(oops); return head((L(252))) + `<div class="scroll"><div class="empty" role="status">${(L(673))}</div></div>`; }
@@ -1393,7 +1469,7 @@ const LISTS = {
     if (!products().length) return `<div class="empty">${L(273)} ${can('prod') ? (""+L(274)+"<div class=\"stack\" style=\"margin-top:16px\"><button class=\"btn or\" data-a=\"prod\">"+L(234)+"</button><button class=\"btn wh\" data-a=\"demo\">"+L(235)+"</button></div>") : (L(275))}</div>`;
     if (!all.length && U.cat === FAV && !U.q.trim()) return '<div class="empty">' + (L(659)) + '</div>';
     if (!all.length) return ("<div class=\"empty\">"+L(276)+"</div>");
-    const nr = U.cart.size; return (U.resume && nr ? `<div class="resume"><b>${L(277)}</b><span>${nr === 1 ? (L(280)) : nr === 2 ? (L(281)) : count(nr, (L(282)), '', (L(283)))}، ${money(sum().sub)} ${L(91)}</span><div class="g2"><button class="btn or" data-a="resume">${L(278)}</button><button class="btn rd" data-a="cancelSale">${L(279)}</button></div></div>` : '') + `<div class="grid">${all.slice(0, U.max).map((p) => { const n = inCart(p.id); return `<div class="tw"><button class="tile ${n ? 'on' : ''} ${p.qty <= 0 ? 'out' : ''}" data-a="add" data-v="${p.id}">${pico(p)}<span class="nm">${esc(p.name)}</span><span class="pr">${p.fav ? '<i role="img" aria-label="' + (L(658)) + '">★</i>' : ''}${p.qty <= 0 ? (L(284)) : money(p.price)}</span>${n ? `<span class="badge">${fmt(n)}</span>` : ''}</button>${n ? `<button class="step tm" data-a="dec" data-v="${U.cart.has(p.id) ? p.id : p.id + '#'}" aria-label="${L(269)} ${esc(p.name)}">−</button>` : ''}${p.pack > 1 && p.qty >= p.pack ? `<button class="boxb" data-a="add" data-v="${p.id}#">${L(286)}${fmt(p.pack)})</button>` : ''}</div>`; }).join('')}</div>` + more(all.length);
+    const nr = U.cart.size; return (U.resume && nr ? `<div class="resume"><b>${L(277)}</b><span>${nr === 1 ? (L(280)) : nr === 2 ? (L(281)) : count(nr, (L(282)), '', (L(283)))}، ${money(sum().sub)} ${L(91)}</span><div class="g2"><button class="btn or" data-a="resume">${L(278)}</button><button class="btn rd" data-a="cancelSale">${L(279)}</button></div></div>` : '') + `<div class="grid">${all.slice(0, U.max).map((p) => { const n = inCart(p.id); return `<div class="tw"><button class="tile ${n ? 'on' : ''} ${p.qty <= 0 ? 'out' : ''}" data-a="add" data-v="${p.id}">${pico(p)}<span class="nm">${esc(p.name)}</span><span class="pr">${p.fav ? '<i role="img" aria-label="' + (L(658)) + '">★</i>' : ''}${p.qty <= 0 ? (L(284)) : money(p.price)}</span>${n ? `<span class="badge">${fmt(n)}</span>` : xState(p) === 2 ? `<span class="xold">${XT.old}</span>` : ''}</button>${n ? `<button class="step tm" data-a="dec" data-v="${U.cart.has(p.id) ? p.id : p.id + '#'}" aria-label="${L(269)} ${esc(p.name)}">−</button>` : ''}${p.pack > 1 && p.qty >= p.pack ? `<button class="boxb" data-a="add" data-v="${p.id}#">${L(286)}${fmt(p.pack)})</button>` : ''}</div>`; }).join('')}</div>` + more(all.length);
   },
   bills() {
     const q = norm(U.q), o = OLDER && OLDER.q === q ? OLDER : null, all = [...D.invoices.values()].filter(billHit(q)).concat(o ? o.rows : []).sort((a, b) => b.ts - a.ts);
@@ -1404,10 +1480,10 @@ const LISTS = {
     return `<div class="list">${all.slice(0, U.max).map((i) => `<button class="li" data-a="inv" data-v="${i.id}"><span class="g"><span class="nm"><bdi>${i.no}</bdi> — ${esc(who(i))}</span><br><span class="mut">${dstr(i.ts)} ${tstr(i.ts)}${i.by && users().length > 1 ? ' · ' + esc(un(i.by)) : ''}</span></span><span style="text-align:left"><b>${money(i.total)}</b><br><span class="mut" style="${i.total > i.paid ? 'color:#9B1C1C' : ''}">${ret.has(i.id) ? (L(289)) : i.total > i.paid ? (L(290)) : (L(30))}</span></span></button>`).join('')}</div>` + more(all.length) + old;
   },
   stock() {
-    const all = products().filter((p) => (!U.lowOnly || isLow(p)) && match(p));
+    const f = U.lowOnly, all = products().filter((p) => (!f || (f === '1' ? isLow(p) : xState(p) === (f === 'old' ? 2 : 1))) && match(p)); if (f === 'near' || f === 'old') all.sort((a, b) => xEnd(a.exp) - xEnd(b.exp));
     if (!all.length) return `<div class="empty">${products().length ? (L(267)) : (L(291))}</div>`;
     if (PC) return TBL.stock(all.slice(0, U.max)) + more(all.length);
-    return `<div class="list">${all.slice(0, U.max).map((p) => `<button class="li" data-a="prod" data-v="${p.id}">${pico(p)}<span class="g"><span class="nm">${esc(p.name)}</span><br><span class="mut">${L(292)} ${money(p.price)}${can('rep') ? (" "+L(293)+" ") + money(p.cost) : ''}${inBoxes(p.qty, p.pack) ? '<br>' + inBoxes(p.qty, p.pack) : ''}</span></span><span style="text-align:left"><b style="${isLow(p) ? 'color:#B91C1C' : ''}">${fmt(p.qty)}</b><br><span class="mut">${p.qty <= 0 ? (L(284)) : isLow(p) ? (L(294)) : (L(295))}</span></span></button>`).join('')}</div>` + more(all.length);
+    return `<div class="list">${all.slice(0, U.max).map((p) => `<button class="li" data-a="prod" data-v="${p.id}">${pico(p)}<span class="g"><span class="nm">${esc(p.name)}</span><br><span class="mut">${L(292)} ${money(p.price)}${can('rep') ? (" "+L(293)+" ") + money(p.cost) : ''}${inBoxes(p.qty, p.pack) ? '<br>' + inBoxes(p.qty, p.pack) : ''}</span>${xTag(p)}</span><span style="text-align:left"><b style="${isLow(p) ? 'color:#B91C1C' : ''}">${fmt(p.qty)}</b><br><span class="mut">${p.qty <= 0 ? (L(284)) : isLow(p) ? (L(294)) : (L(295))}</span></span></button>`).join('')}</div>` + more(all.length);
   },
   cust() {
     const q = norm(U.q), all = customers().filter((c) => (!U.debtOnly || balance(c.id) > 0) && (!q || norm(c.name).includes(q) || c.phone.includes(q))).sort((a, b) => balance(b.id) - balance(a.id) || a.name.localeCompare(b.name, 'ar'));
@@ -1437,7 +1513,7 @@ function sum() { let sub = 0; [...U.cart.keys()].forEach((k) => { const l = cl(k
 function list() { const l = $('#list'); if (l && LISTS[U.tab]) l.innerHTML = LISTS[U.tab](); }
 function render(keep) {
   const y = keep && $('#view .scroll')?.scrollTop; $('#view').innerHTML = VIEWS[U.tab](); list(); if (y) $('#view .scroll').scrollTop = y;
-  const low = products().filter(isLow).length;
+  const low = needLook();
   $('#nav').innerHTML = TABS.map(([k, t, p, g]) => `<button class="${U.tab === k ? 'on' : ''}" data-a="tab" data-v="${k}" ${U.tab === k ? 'aria-current="page"' : ''}><span class="ico" style="background:linear-gradient(160deg,${g})">${svg(p)}</span>${t}${k === 'stock' && low ? `<span class="badge">${low}</span>` : ''}</button>`).join('');
   sideNav(); sideCart();
   try { News.show(); } catch (e) { console.warn(e); }
@@ -1456,7 +1532,7 @@ const ask = (title, text, yes, act, red) => { const s = open('dim', () => `<div 
 /* محتوى السلة وأسفلها، لصفحة الهاتف وللسلة الثابتة على الحاسبة */
 function cartParts() {
     const { sub, total } = sum(), c = U.cid && D.customers.get(U.cid), bal = c ? balance(c.id) : 0;
-    return [`<div class="list">${[...U.cart.keys()].map(cl).map((l) => { const p = l.p; return `<div class="li" style="flex-wrap:wrap"><span class="g"><span class="nm">${esc(p.name)}</span><br><span class="mut">${nOf(l.n, l.box)}${l.box ? ' (' + fmt(l.qty) + (" "+L(100)) : ''} × ${money(l.price)} = <b>${money(l.price * l.n)}</b></span></span><button class="step" data-a="dec" data-v="${l.key}" aria-label="${L(269)}">−</button><input class="q" inputmode="decimal" value="${fmt(l.n)}" data-c="qty" data-v="${l.key}" aria-label="${L(319)} ${esc(p.name)}"><button class="step p" data-a="inc" data-v="${l.key}" aria-label="${L(271)}">+</button>${!l.box && p.pack > 1 && !U.cart.has(p.id + '#') ? `<button class="boxb in" data-a="boxOf" data-v="${p.id}">${L(286)}${fmt(p.pack)} ${L(320)} ${money(boxPrice(p))}</button>` : ''}</div>`; }).join('')}</div>
+    return [`<div class="list">${[...U.cart.keys()].map(cl).map((l) => { const p = l.p; return `<div class="li" style="flex-wrap:wrap"><span class="g"><span class="nm">${esc(p.name)}</span>${xState(p) === 2 ? xTag(p) : '<br>'}<span class="mut">${nOf(l.n, l.box)}${l.box ? ' (' + fmt(l.qty) + (" "+L(100)) : ''} × ${money(l.price)} = <b>${money(l.price * l.n)}</b></span></span><button class="step" data-a="dec" data-v="${l.key}" aria-label="${L(269)}">−</button><input class="q" inputmode="decimal" value="${fmt(l.n)}" data-c="qty" data-v="${l.key}" aria-label="${L(319)} ${esc(p.name)}"><button class="step p" data-a="inc" data-v="${l.key}" aria-label="${L(271)}">+</button>${!l.box && p.pack > 1 && !U.cart.has(p.id + '#') ? `<button class="boxb in" data-a="boxOf" data-v="${p.id}">${L(286)}${fmt(p.pack)} ${L(320)} ${money(boxPrice(p))}</button>` : ''}</div>`; }).join('')}</div>
       ${can('debt') ? `<div class="g2"><button class="btn ${U.debt ? 'wh' : 'dk'}" data-a="mode" data-v="">${L(30)}</button><button class="btn ${U.debt ? 'dk' : 'wh'}" data-a="mode" data-v="1">${L(290)}</button></div>` : ''}
       <button class="card between" style="width:100%;min-height:54px" data-a="pick"><span>${L(317)}</span><b>${c ? esc(c.name) : U.debt ? (L(321)) : (L(4))}</b></button>
       ${c && bal ? `<div class="debt between"><span>${L(322)}</span><span>${money(bal)} ${L(91)}</span></div>` : ''}
@@ -1483,6 +1559,8 @@ function retPage(id) {
 }
 const seg = (on) => `<div class="g2 seg"><button class="btn ${on ? 'wh' : 'dk'}" data-a="seg" data-v="">${L(345)}</button><button class="btn ${on ? 'dk' : 'wh'}" data-a="seg" data-v="1">${L(346)}</button></div>`;
 const boxFields = (pack, cost) => `<div class="g2">${input('bn', (L(347)), '', { num: 1, ph: '0', on: 'box' })}${input('bp', (L(348)), pack > 1 ? fmt(pack) : '', { num: 1, on: 'box' })}${input('bc', (L(349)), cost ? money(cost) : '', { num: 1, on: 'box' })}${input('bx', (L(350)), '', { num: 1, ph: '0', on: 'box' })}</div>`;
+/* الصفر لا يُكتب في الخانة حتى لا يضطر المستخدم إلى حذفه (1.3.12) */
+const noZero = (n) => { const t = n ? money(n) : ''; return t === '0' ? '' : t; };
 const readBox = () => ({ boxes: nval('bn'), pack: nval('bp'), boxCost: nval('bc'), extra: nval('bx') });
 function segSet(s, on) { s.box = !!on; s.el.querySelectorAll('.seg button').forEach((b, i) => { b.className = 'btn ' + (!!i === s.box ? 'dk' : 'wh'); }); s.el.querySelectorAll('[data-box]').forEach((e) => { e.hidden = (e.dataset.box === '1') !== s.box; }); s.calc(); }
 function prodPage(id, code, after, pre) {
@@ -1492,13 +1570,13 @@ function prodPage(id, code, after, pre) {
     <div class="row" style="align-items:flex-end"><div style="flex:1;min-width:0">${input('pcode', (L(354)), p.code, { ph: (L(355)), on: 'pcode' })}</div><button class="ib or" style="height:50px" data-a="scan" data-v="form" aria-label="${L(217)}">${svg(P.scan, 26)}</button></div>
     ${Look.can() ? `<button class="card between" style="width:100%;min-height:60px;text-align:right" data-a="lookOpen"><span><b>${L(750)}</b><br><span class="mut">${L(751)}</span></span><b id="plook" style="color:#A84300;flex:none"></b></button>` : ''}
     ${input('pname', (L(356)), p.name, { on: 'pname' })}${id ? '' : `<div class="f"><span>${L(357)}</span>${seg(false)}</div><div data-box="1" hidden>${boxFields(0, 0)}</div>`}
-    <div class="g2">${input('pcost', (L(358)), p.cost === '' ? '' : money(p.cost), { num: 1, on: 'box' })}${input('pprice', (L(359)), p.price === '' ? '' : money(p.price), { num: 1, on: 'box' })}${input('pqty', id ? (L(360)) : (L(361)), p.qty === '' ? '' : fmt(p.qty), { num: 1 })}${input('pmin', (L(362)), fmt(p.min), { num: 1, ph: '0' })}</div>
-    <div class="sumline" id="psum" hidden></div>${id ? '' : oweBox()}
+    <div class="g2">${input('pcost', (L(358)), noZero(p.cost), { num: 1, on: 'box' })}${input('pprice', (L(359)), noZero(p.price), { num: 1, on: 'box' })}${input('pqty', id ? (L(360)) : (L(361)), p.qty ? fmt(p.qty) : '', { num: 1, ph: id ? '0' : '' })}${input('pmin', (L(362)), fmt(p.min), { num: 1, ph: '0' })}</div>
+    <div class="sumline" id="psum" hidden></div>${xBox(p)}${id ? '' : oweBox()}
     ${id ? `<div class="g2">${input('ppack', (L(348)), p.pack > 1 ? fmt(p.pack) : '', { num: 1, ph: (L(355)), on: 'box' })}${input('pbp', (L(363)), p.boxPrice ? money(p.boxPrice) : '', { num: 1, ph: (L(355)) })}</div>` : `<div data-box="1" hidden>${input('pbp', (L(364)), '', { num: 1, ph: (L(355)) })}</div>`}
     ${input('pcat', (L(365)), p.cat, { ph: (L(366)), list: 'cl' })}<datalist id="cl">${cats().map((c) => `<option value="${esc(c)}">`).join('')}</datalist>
     <div class="f"><span>${L(352)}</span><button class="card between" style="width:100%;min-height:64px" data-a="pickPic"><span id="pnow"></span><b>${(L(662))}</b></button><div class="sug" id="psug"></div></div>
     ${id ? `<button class="btn rd" data-a="delProd" data-v="${id}">${L(368)}</button>` : ''}`, id || after || pre ? ("<button class=\"btn or big\" data-a=\"saveProd\">"+L(305)+"</button>") : ("<div class=\"g2\"><button class=\"btn or big\" data-a=\"saveProd\">"+L(305)+"</button><button class=\"btn dk big\" style=\"font-size:16px\" data-a=\"saveProd\" data-v=\"more\">"+L(369)+"</button></div>")));
-  s.after2 = after; s.now = () => ({ icon, pic }); s.setPic = (v) => { picked = true; if (/^\d+$/.test(v)) { icon = +v; pic = ''; } else pic = v; show(); };
+  xInit(s, p); s.after2 = after; s.now = () => ({ icon, pic }); s.setPic = (v) => { picked = true; if (/^\d+$/.test(v)) { icon = +v; pic = ''; } else pic = v; show(); };
   const show = () => { const g = guess(val('pname')); if (!picked && g.length) pic = g[0]; $('#pnow', s.el).innerHTML = pico({ pic, icon }); const o = g.filter((x) => x !== pic); $('#psug', s.el).innerHTML = o.length ? '<span class="mut">' + (L(666)) + '</span>' + o.map((x) => `<button data-a="sugPic" data-v="${x}" aria-label="${esc(PICS.find((k) => k.id === x).n)}">${picImg(x)}</button>`).join('') : ''; };
   s.named = show; show(); s.look = () => look; s.setLook = (v) => { look = v; const e = $('#plook', s.el); if (e) e.textContent = look ? lookN(look) + ' ' + L(752) : ''; }; s.setLook(look);
   const hint = () => { const k = id ? nval('ppack') : s.box ? nval('bp') : 0, pr = nval('pprice'); $('#pbp', s.el).placeholder = k > 1 && pr ? money(k * pr) : (L(355)); };
@@ -1507,9 +1585,9 @@ function prodPage(id, code, after, pre) {
     let cost = nval('pcost'); if (b) { const ok = b.pack > 0; cost = ok ? b.boxCost / b.pack : 0; c.value = ok && b.boxCost ? money(cost) : ''; q.value = ok && (b.boxes || b.extra) ? fmt(r3(b.boxes * b.pack + b.extra)) : ''; }
     const pr = nval('pprice'), e = $('#psum', s.el); e.hidden = !(cost && pr); if (!e.hidden) { const g = pr - cost; e.className = 'sumline' + (g < 0 ? ' bad' : ''); e.textContent = (g < 0 ? (L(370)+" ") : (L(371)+" ")) + money(Math.abs(g)) + (b ? (L(372)+" ") + money(Math.abs(g * b.pack)) : ''); }
   };
-  s.read = () => { const b = s.box ? readBox() : null, c = b && carton(b); return { id, base: old, name: val('pname'), code: val('pcode'), cat: val('pcat'), cost: c ? c.cost : id && val('pcost') === money(p.cost) ? p.cost : nval('pcost'), price: nval('pprice'), qty: c ? c.qty : nval('pqty'), min: nval('pmin'), pack: b ? b.pack : id ? nval('ppack') : 0, boxPrice: b || id ? nval('pbp') : 0, icon, pic, look, owe: oweRead(s) }; };
+  s.read = () => { const b = s.box ? readBox() : null, c = b && carton(b); return { id, base: old, name: val('pname'), code: val('pcode'), cat: val('pcat'), cost: c ? c.cost : id && val('pcost') === noZero(p.cost) ? p.cost : nval('pcost'), price: nval('pprice'), qty: c ? c.qty : nval('pqty'), min: nval('pmin'), pack: b ? b.pack : id ? nval('ppack') : 0, boxPrice: b || id ? nval('pbp') : 0, icon, pic, look, ...s.xread(), owe: oweRead(s) }; };
   /* مادة أخرى: يبقى القسم والأيقونة وطريقة الشراء وعدد قطع الكارتونة */
-  s.next = () => { picked = false; s.setLook(''); ['pcode', 'pname', 'pcost', 'pprice', 'pqty', 'pbp', 'bn', 'bc', 'bx'].forEach((k) => { $('#' + k, s.el).value = ''; }); s.dirty = true; s.calc(); const l = $('#cl', s.el), c = val('pcat').trim(); if (c && ![...l.options].some((o) => o.value === c)) l.append(new Option('', c)); $('.scroll', s.el).scrollTop = 0; $('#pname', s.el).focus({ preventScroll: true }); };
+  s.next = () => { picked = false; s.setLook(''); ['pcode', 'pname', 'pcost', 'pprice', 'pqty', 'pbp', 'bn', 'bc', 'bx'].forEach((k) => { $('#' + k, s.el).value = ''; }); s.xnext(); s.dirty = true; s.calc(); const l = $('#cl', s.el), c = val('pcat').trim(); if (c && ![...l.options].some((o) => o.value === c)) l.append(new Option('', c)); $('.scroll', s.el).scrollTop = 0; $('#pname', s.el).focus({ preventScroll: true }); };
   s.end = () => { if (s.dirty) render(true); };
   if (id) hint();
   /* الاسم من المكتبة حسب الباركود، ولا يُستبدل اسم كتبه المستخدم */
@@ -1532,10 +1610,10 @@ function picPage() {
 function stockPage(id) {
   if (no('prod')) return;
   const p = D.products.get(id), pk = p.pack > 1;
-  const s = open('dim', () => `<div class="pop"><h2>${L(373)} ${esc(p.name)}</h2><p class="mut">${L(374)} ${fmt(p.qty)} ${inBoxes(p.qty, p.pack) ? '(' + inBoxes(p.qty, p.pack) + ')' : ''}</p>${seg(pk)}<div data-box="1">${boxFields(p.pack, pk ? p.cost * p.pack : 0)}</div><div data-box="0" class="g2">${input('iq', (L(375)), '', { num: 1, on: 'box' })}${input('ic', (L(358)), money(p.cost), { num: 1, on: 'box' })}</div>${oweBox()}<div class="sumline" id="isum"></div><div class="g2"><button class="btn or" data-a="stockSave" data-v="${id}">${L(305)}</button><button class="btn" data-a="close">${L(315)}</button></div></div>`);
-  s.val = () => { if (!s.box) return { qty: nval('iq'), cost: val('ic') === money(p.cost) ? p.cost : nval('ic'), pack: 0 }; const b = readBox(), c = carton(b); if (pk && b.pack === p.pack && val('bc') === money(p.cost * p.pack)) c.cost = p.cost; return { ...c, pack: b.pack }; };
+  const s = open('dim', () => `<div class="pop"><h2>${L(373)} ${esc(p.name)}</h2><p class="mut">${L(374)} ${fmt(p.qty)} ${inBoxes(p.qty, p.pack) ? '(' + inBoxes(p.qty, p.pack) + ')' : ''}</p>${seg(pk)}<div data-box="1">${boxFields(p.pack, pk ? p.cost * p.pack : 0)}</div><div data-box="0" class="g2">${input('iq', (L(375)), '', { num: 1, on: 'box' })}${input('ic', (L(358)), noZero(p.cost), { num: 1, on: 'box' })}</div>${xBox(p, 1)}${oweBox()}<div class="sumline" id="isum"></div><div class="g2"><button class="btn or" data-a="stockSave" data-v="${id}">${L(305)}</button><button class="btn" data-a="close">${L(315)}</button></div></div>`);
+  s.val = () => { if (!s.box) return { qty: nval('iq'), cost: val('ic') === noZero(p.cost) ? p.cost : nval('ic'), pack: 0 }; const b = readBox(), c = carton(b); if (pk && b.pack === p.pack && val('bc') === money(p.cost * p.pack)) c.cost = p.cost; return { ...c, pack: b.pack }; };
   s.calc = () => { let t = (L(23)); try { const v = s.val(); if (v.qty > 0) t = (L(376)+" ") + fmt(v.qty) + (" "+L(377)+" ") + money(v.cost) + (L(378)+" ") + fmt(r3(p.qty + v.qty)); } catch (e) {} $('#isum', s.el).textContent = t; };
-  segSet(s, pk);
+  xInit(s, p, 1); segSet(s, pk);
 }
 function custPage(id) {
   open('page', () => { const c = D.customers.get(id), b = balance(id), l = [...entries(id)].reverse();
@@ -1614,9 +1692,8 @@ function userPage(id) {
   s.read = () => ({ id, name: val('uname'), pin: digits(val('upin')).trim(), ...f });
 }
 /* ===== شاشات ديون علينا (1.3.7) ===== */
-const OWT = T2('ديون علينا', 'قەرزی سەرمان'), dateIn = (id, label, t) => `<div class="f"><label for="${id}">${label}</label><input class="in" type="date" id="${id}" value="${t ? dayStr(t) : ''}"></div>`;
-const dayStr = (t) => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-const dval = (id) => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(digits(val(id))); return m ? new Date(+m[1], m[2] - 1, +m[3]).getTime() : 0; };
+const OWT = T2('ديون علينا', 'قەرزی سەرمان');
+const dval = (id, past) => { const s = dread(id, past); if (s && s.length < 10) throw new UserError(T2('اكتب اليوم والشهر والسنة', 'ڕۆژ و مانگ و ساڵ بنووسە')); return s ? xStart(s) : 0; };
 const oweText = (e) => (e.k === 'owe' ? T2('دين', 'قەرز') : (L(32))) + (e.note ? ' — ' + e.note : '');
 const oweNote = () => { const a = can('owe') ? dueSups() : []; return a.length ? `<button class="debt" style="width:100%;text-align:right;margin-bottom:14px" data-a="oweDue">${T2('حان موعد التسديد: ', 'کاتی دانەوەی قەرز هات: ')}${a.slice(0, 3).map((x) => esc(x.s.name) + ' (' + money(x.amt) + ')').join('، ')}${a.length > 3 ? ' +' + (a.length - 3) : ''}</button>` : ''; };
 VIEWS.owe = () => head(OWT, searchBar(T2('ابحث باسم المورد أو هاتفه', 'بە ناوی دابینکەر یان مۆبایلەکەی بگەڕێ'))) + `<div class="chips">${[['', T2('كل الموردين', 'هەموو دابینکەران')], ['open', T2('لهم ديون علينا', 'قەرزیان لەسەرمانە')], ['due', T2('حان موعدهم (', 'کاتیان هاتووە (') + dueSups().length + ')']].map(([v, t]) => `<button class="chip ${(U.oweF || '') === v ? 'on' : ''}" data-a="oweF" data-v="${v}">${t}</button>`).join('')}</div><div class="scroll" id="list"></div><div class="foot"><button class="btn or" data-a="sup">${svg(P.plus)}${T2('مورد جديد', 'دابینکەری نوێ')}</button></div>`;
@@ -1636,7 +1713,7 @@ function supForm(id) {
 }
 function oweForm(id) {
   const t = day0(Date.now());
-  open('page', () => page(T2('دين جديد علينا', 'قەرزی نوێی سەرمان'), `<div class="card between"><span>${T2('المورد', 'دابینکەر')}</span><b>${esc(supOf(id).name)}</b></div>${input('oamt', T2('مبلغ الدين', 'بڕی قەرز'), '', { num: 1 })}${input('onote', T2('ملاحظة (اختياري)', 'تێبینی (ئارەزوومەندانە)'), '')}<div class="g2">${dateIn('oat', T2('تاريخ الدين', 'بەرواری قەرز'), t)}${dateIn('odue', T2('موعد التسديد (اختياري)', 'کاتی دانەوە (ئارەزوومەندانە)'), 0)}</div>`, `<button class="btn or big" data-a="oweSave" data-v="${id}">${L(305)}</button>`)); $('#oamt').focus();
+  open('page', () => page(T2('دين جديد علينا', 'قەرزی نوێی سەرمان'), `<div class="card between"><span>${T2('المورد', 'دابینکەر')}</span><b>${esc(supOf(id).name)}</b></div>${input('oamt', T2('مبلغ الدين', 'بڕی قەرز'), '', { num: 1 })}${input('onote', T2('ملاحظة (اختياري)', 'تێبینی (ئارەزوومەندانە)'), '')}${dateIn('oat', T2('تاريخ الدين', 'بەرواری قەرز'), t)}${dateIn('odue', T2('موعد التسديد (اختياري)', 'کاتی دانەوە (ئارەزوومەندانە)'), 0)}`, `<button class="btn or big" data-a="oweSave" data-v="${id}">${L(305)}</button>`)); $('#oamt').focus();
 }
 function settlePage(id) { const p = supOf(id); if (!(p.bal > 0)) return toast(T2('لا يوجد دين علينا لهذا المورد', 'هیچ قەرزێکی ئەم دابینکەرە لەسەرمان نییە')); open('dim', () => `<div class="pop"><h2>${T2('تسديد دين علينا', 'دانەوەی قەرزی سەرمان')}</h2><div class="debt between"><span>${esc(p.name)}</span><span>${money(p.bal)} ${L(91)}</span></div>${input('oset', T2('المبلغ المدفوع', 'بڕی پارەی دراو'), '', { num: 1 })}<button class="btn" data-a="oweAll" data-v="${p.bal}">${L(387)}</button><div class="g2"><button class="btn or" data-a="oweSettleSave" data-v="${id}">${L(305)}</button><button class="btn" data-a="close">${L(315)}</button></div></div>`); $('#oset').focus(); }
 const supDoc = (s) => ({ ...headOf(), name: (L(112)) + ' ' + s.name, w: 800, h: 1131, title: T2('كشف حساب مورد', 'کەشف حسابی دابینکەر'), meta: [[T2('المورد: ', 'دابینکەر: ') + s.name, dstr(Date.now())]].concat(s.phone ? [[(L(113) + ' ') + s.phone, '']] : []), cols: [{ t: (L(114)), w: 1.5 }, { t: (L(115)), w: 2.8 }, { t: T2('دين علينا', 'قەرز'), w: 1.2 }, { t: T2('سدّدنا', 'دراوەتەوە'), w: 1.2 }, { t: (L(118)), w: 1.3 }], rows: s.list.map((e) => [dstr(oweAt(e)), oweText(e), e.k === 'owe' ? money(e.amt) : '', e.k === 'settle' ? money(e.amt) : '', money(e.bal)]), totals: [[T2('المتبقي علينا', 'ماوەی قەرزی سەرمان'), money(s.bal) + (' ' + L(91)), 1]] });
@@ -1686,7 +1763,9 @@ Sync.onData = (news, neg) => {
 
 /* ===== قراءة الباركود: نافذة صغيرة فيها شريط فقط ===== */
 const FORMATS = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf', 'codabar'];
-let native, zx, wasm = 0, wasmT = 0;
+let native, native2 = null, zx, wasm = 0, wasmT = 0;
+/* الرمز المربع يُقرأ عند إضافة المادة فقط، فلا تتأثر سرعة كاميرا البيع (1.3.12) */
+let square = false;
 /* محرك سريع للأجهزة التي لا تملك قارئاً مدمجاً (الآيفون)، محفوظ مع البرنامج ويعمل بلا إنترنت */
 function loadWasm() { if (wasm || location.protocol === 'file:') return; wasm = 1; wasmT = performance.now(); const s = document.createElement('script'); s.src = 'zx/reader.js'; s.onload = async () => { try { await ZXingWASM.prepareZXingModule({ overrides: { locateFile: () => 'zx/reader.wasm' }, fireImmediately: true }); wasm = 2; } catch (e) { wasm = 3; console.warn(e); } }; s.onerror = () => { wasm = 0; }; document.head.append(s); }
 /* القارئ في خلفية البرنامج. إن تعذّر أو تأخر نعود إلى القراءة المعتادة */
@@ -1699,7 +1778,7 @@ function bgStart() {
   bgw.onerror = bgOff;
 }
 const bgRead = (im, opt) => new Promise((ok) => { const id = ++bgId, t = setTimeout(bgOff, 6000); bgWait.set(id, (v) => { clearTimeout(t); ok(v); }); bgw.postMessage({ id, buf: im.data.buffer, w: im.width, h: im.height, opt }, [im.data.buffer]); });
-async function pickEngine() { if (native !== undefined) return; native = null; if ('BarcodeDetector' in window) try { const ok = await BarcodeDetector.getSupportedFormats(), f = FORMATS.filter((x) => ok.includes(x)); if (f.includes('ean_13')) native = new BarcodeDetector({ formats: f }); } catch (e) {} if (!native) { loadWasm(); bgStart(); } }
+async function pickEngine() { if (native !== undefined) return; native = null; if ('BarcodeDetector' in window) try { const ok = await BarcodeDetector.getSupportedFormats(), f = FORMATS.filter((x) => ok.includes(x)); if (f.includes('ean_13')) native = new BarcodeDetector({ formats: f }); if (native && ok.includes('data_matrix')) native2 = new BarcodeDetector({ formats: [...f, 'data_matrix'] }); } catch (e) {} if (!native) { loadWasm(); bgStart(); } }
 /* مقارنة الخطوط الصغيرة غير الواضحة بأرقام المواد المسجلة، في الخلفية (1.2.7) */
 const Near = {
   w: null, off: false, busy: false, key: '', id: 0, cb: null,
@@ -1715,9 +1794,9 @@ async function decodeAll(cv, turn, lite) {
   await pickEngine();
   /* الآيفون: ننتظر المحرك السريع لحظة بدل تجميد الشاشة بالمحرك القديم */
   if (isIOS() && !native && wasm === 1 && performance.now() - wasmT < 8000) return [];
-  if (native) { try { return uniq((await native.detect(cv)).map((r) => ({ c: r.rawValue, b: r.boundingBox }))); } catch (e) { native = null; loadWasm(); bgStart(); } }
+  if (native) { try { return uniq((await (square && native2 || native).detect(cv)).map((r) => ({ c: r.rawValue, b: r.boundingBox }))); } catch (e) { native = null; loadWasm(); bgStart(); } }
   if (wasm === 2 || bgOk === 2) try {
-    const opt = { formats: ['EAN13', 'EAN8', 'UPCA', 'UPCE', 'Code128', 'Code39', 'ITF', 'Codabar'], tryHarder: !lite, tryRotate: !!turn && !lite, tryInvert: false, tryDownscale: !lite, maxNumberOfSymbols: 8 }, px = () => cv.getContext('2d').getImageData(0, 0, cv.width, cv.height);
+    const opt = { formats: ['EAN13', 'EAN8', 'UPCA', 'UPCE', 'Code128', 'Code39', 'ITF', 'Codabar', ...(square ? ['DataMatrix'] : [])], tryHarder: !lite, tryRotate: !!turn && !lite, tryInvert: false, tryDownscale: !lite, maxNumberOfSymbols: 8 }, px = () => cv.getContext('2d').getImageData(0, 0, cv.width, cv.height);
     let r = bgOk === 2 ? await bgRead(px(), opt) : null; if (!r) { if (wasm !== 2) return []; r = await ZXingWASM.readBarcodes(px(), opt); }
     return uniq(r.filter((x) => x.isValid !== false && x.text).map((x) => { const q = Object.values(x.position).filter((v) => v && typeof v === 'object'), X = q.map((v) => v.x), Y = q.map((v) => v.y), a = Math.min(...X), b = Math.min(...Y); return { c: x.text, b: { x: a, y: b, width: Math.max(...X) - a, height: Math.max(...Y) - b } }; })); } catch (e) { wasm = 3; console.warn(e); }
   const c = slow(cv); return c ? [{ c, b: { x: cv.width * .2, y: cv.height * .25, width: cv.width * .6, height: cv.height * .5 } }] : [];
@@ -1755,9 +1834,9 @@ function still(a, b) {
 const flat = (a) => { let x = 0, xx = 0; a.forEach((p) => { x += p; xx += p * p; }); return xx / 80 - x * x / 6400 < 12; };
 const inside = (b, a) => { const x = b.x + b.width / 2, y = b.y + b.height / 2; return x > a[0] && x < a[0] + a[2] && y > a[1] && y < a[1] + a[3]; };
 function scan(mode) {
-  const many = mode === 'sale' || mode === 'labels';
-  const s = open('dim', () => `<div class="pop scan"><div class="between"><b>${L(527)}</b><button class="ib" data-a="close" aria-label="${L(528)}">${svg(P.x)}</button></div><div class="strip"><video playsinline webkit-playsinline muted autoplay disablepictureinpicture></video>${camFront() ? '' : `<button class="zoomb" data-a="scanZoom" aria-label="${L(741)}">${camZoom()}x</button>`}${mode === 'sale' && Look.any() ? `<div class="guide"></div><button class="shapeb" data-a="lookBar" aria-pressed="false">${L(763)}</button>` : ''}<div class="far" hidden>${camFront() ? L(674) : L(529)}</div></div>${mode === 'sale' && Look.any() ? '<div class="looks" id="looks" hidden></div><div class="lundo" id="lundo" role="status" hidden></div>' : ''}${many ? `<div class="sdig" hidden><input id="sdig" inputmode="numeric" autocomplete="off" dir="ltr" placeholder="${L(739)}" aria-label="${L(739)}"><div id="sdigl" class="stack" style="gap:6px"></div></div>` + '<div id="sinfo" class="sinfo" role="status"></div><button class="boxb dk" id="sbox" data-a="scanBox" hidden></button><button class="btn or" id="sgo" data-a="scanGo"></button>' : ''}${mode === 'sale' ? ("<button class=\"btn rd\" id=\"scx\" data-a=\"cancelSale\" hidden>"+L(279)+"</button>") : ''}</div>`);
-  let stream = null, live = true, last = '', err = ''; const seen = new Map(), v = $('video', s.el), strip = $('.strip', s.el);
+  const many = mode === 'sale' || mode === 'labels', only = mode === 'exp'; square = mode === 'form' || only;
+  const s = open('dim', () => `<div class="pop scan"><div class="between"><b>${only ? T2('ضع الرمز المربع هنا', 'کۆدی چوارگۆشە لێرە دابنێ') : L(527)}</b><button class="ib" data-a="close" aria-label="${L(528)}">${svg(P.x)}</button></div><div class="strip"><video playsinline webkit-playsinline muted autoplay disablepictureinpicture></video>${camFront() ? '' : `<button class="zoomb" data-a="scanZoom" aria-label="${L(741)}">${camZoom()}x</button>`}${mode === 'sale' && Look.any() ? `<div class="guide"></div><button class="shapeb" data-a="lookBar" aria-pressed="false">${L(763)}</button>` : ''}<div class="far" hidden>${camFront() ? L(674) : L(529)}</div></div>${mode === 'sale' && Look.any() ? '<div class="looks" id="looks" hidden></div><div class="lundo" id="lundo" role="status" hidden></div>' : ''}${many ? `<div class="sdig" hidden><input id="sdig" inputmode="numeric" autocomplete="off" dir="ltr" placeholder="${L(739)}" aria-label="${L(739)}"><div id="sdigl" class="stack" style="gap:6px"></div></div>` + '<div id="sinfo" class="sinfo" role="status"></div><button class="boxb dk" id="sbox" data-a="scanBox" hidden></button><button class="btn or" id="sgo" data-a="scanGo"></button>' : ''}${mode === 'sale' ? ("<button class=\"btn rd\" id=\"scx\" data-a=\"cancelSale\" hidden>"+L(279)+"</button>") : ''}</div>`);
+  let stream = null, live = true, last = '', err = '', noDate = 0; const seen = new Map(), v = $('video', s.el), strip = $('.strip', s.el);
   /* الآيفون: تبقى الكاميرا داخل الشريط، مع تقريب 2x لأن عدسته لا تركّز على القريب جداً */
   const ios = isIOS(), far = $('.far', s.el); const front = camFront(); let crop = 1, wide = 1000, lastHit = 0, tick = [0, 0]; v.muted = true; v.playsInline = true;
   if (ios) { const back = () => { try { v.webkitExitFullscreen && v.webkitExitFullscreen(); } catch (e) {} v.play().catch(() => {}); }; v.addEventListener('webkitbeginfullscreen', back); }
@@ -1784,7 +1863,7 @@ function scan(mode) {
   };
   s.zoom = async () => { const z = camZoom() % 3 + 1; try { localStorage.setItem(NS + 'zoom', z); } catch (e) {} const b = $('.zoomb', s.el); if (b) b.textContent = z + 'x'; const k = stream && stream.getVideoTracks()[0]; if (k) await near(k); };
   const stop = () => { stream && stream.getTracks().forEach((t) => t.stop()); stream = null; };
-  s.scan = true; s.end = () => { live = false; stop(); if (shape) Look.idle(); };
+  s.scan = true; s.end = () => { live = false; square = false; stop(); if (shape) Look.idle(); };
   const bag = () => mode === 'sale' ? U.cart : U.lab;
   s.show = () => {
     if (!many) return; const sale = mode === 'sale', l = last && sale ? cl(last) : null, p = l ? l.p : D.products.get(last), n = bag().get(last) || 0, info = $('#sinfo', s.el), go = $('#sgo', s.el), bx = $('#sbox', s.el);
@@ -1837,7 +1916,8 @@ function scan(mode) {
   };
   s.bump = (d) => last && s.add(last, d); s.type = (n) => last && s.set(last, n);
   s.got = (c) => {
-    c = digits(c).trim(); if (!many) { close(); beep(); return gotCode(mode, c); }
+    c = digits(c).trim(); if (only) { const g = gs1(c); if (!g || !g.exp) { if (Date.now() - noDate > 4000) { noDate = Date.now(); toast(T2('هذا الرمز لا يحمل تاريخاً. اكتبه في الخانات', 'ئەم کۆدە بەرواری تێدا نییە. لە خانەکاندا بینووسە'), 1); } return; } close(); beep(); return gotCode(mode, c); }
+    if (!many) { close(); beep(); return gotCode(mode, c); }
     const p = byCode(c); if (p) { if (s.add(p.id, 1)) { beep(); flash(c); } else navigator.vibrate && navigator.vibrate([80, 60, 80]); }
     else { last = ''; err = `<b style="color:#FFB3B3">${L(534)}</b> <span dir="ltr">${esc(c)}</span></span><button class="btn or" style="width:auto;min-height:44px;font-size:14px" data-a="scanNew" data-v="${esc(c)}">${L(535)}</button><span>`; s.show(); hintLib(c, err); navigator.vibrate && navigator.vibrate([80, 60, 80]); }
   };
@@ -2067,7 +2147,9 @@ const Lib = {
   }
 };
 function gotCode(mode, c) {
-  if (mode === 'form') { $('#pcode', topS().el).value = c; topS().coded(); return; }
+  const g = gs1(c); if (mode === 'exp') { if (g && g.exp) topS().xset(g); return; }
+  if (g && !byCode(c)) { const f = topS(); if (mode === 'form') { $('#pcode', f.el).value = g.code; if (g.exp) f.xset(g); f.coded(); return; } c = g.code; }
+  if (mode === 'form') { $('#pcode', topS().el).value = c; if (g && g.exp) topS().xset(g); topS().coded(); return; }
   if (mode === 'lib') return topS().code(c);
   const p = byCode(c); if (p) { if (mode === 'sale') addCart(p.id, 1, 1); else if (mode === 'labels') { setLab(p.id, (U.lab.get(p.id) || 0) + 1); toast(p.name + ' — ' + U.lab.get(p.id) + (" "+L(308))); } else prodPage(p.id); return; }
   if (can('prod') && Lib.fits(c)) return Lib.miss(c);
@@ -2075,7 +2157,9 @@ function gotCode(mode, c) {
 }
 function pickFile(accept, fn, cap) { const i = document.createElement('input'); i.type = 'file'; i.accept = accept; if (cap) i.capture = camFront() ? 'user' : 'environment'; i.onchange = () => i.files[0] && fn(i.files[0]); i.click(); }
 /* يعيد نص الخطأ إن لم تكفِ الكمية */
-function putCart(key, n) { const l = cl(key), p = l.p; n = r3(n); if (n <= 0) { U.cart.delete(key); return ''; } if (r3(inCart(p.id) - l.qty + n * l.pack) > p.qty) return p.qty > 0 ? (L(44)+" ") + p.name + (" "+L(45)+" ") + fmt(p.qty) + (" "+L(547)) : (L(548)+" ") + p.name; U.cart.set(key, n); U.resume = false; return ''; }
+function putCart(key, n) { const l = cl(key), p = l.p; n = r3(n); if (n <= 0) { U.cart.delete(key); return ''; } if (r3(inCart(p.id) - l.qty + n * l.pack) > p.qty) return p.qty > 0 ? (L(44)+" ") + p.name + (" "+L(45)+" ") + fmt(p.qty) + (" "+L(547)) : (L(548)+" ") + p.name; const up = n > l.n; U.cart.set(key, n); U.resume = false; if (up && xState(p) === 2) xWarn(p); return ''; }
+/* تحذير فقط، ولا يُمنع البيع. يظهر بعد رسالة الإضافة المعتادة */
+const xWarn = (p) => setTimeout(() => { toast(T2('تنبيه: المادة منتهية الصلاحية — ', 'ئاگاداری: کاڵاکە بەسەرچووە — ') + p.name + ' (' + xShow(p.exp) + ')', 1); try { navigator.vibrate && navigator.vibrate([80, 60, 80]); } catch (e) {} }, 60);
 function addCart(key, n, say) { const e = putCart(key, cl(key).n + n); if (e) return toast(e, 1); if (U.tab === 'sale') list(); if (say) { const l = cl(key); toast(l.p.name + ' — ' + money(l.price) + (" "+L(91))); } }
 /* كتابة الكمية ثم ضغط زر مباشرة: نثبّت الكمية فوراً ونؤخر رسم السلة حتى تكتمل الضغطة، وإلا اختفى الزر من تحت الإصبع وضاعت.
    وإن كانت الكمية مرفوضة لا تُحفظ الفاتورة بهذه الضغطة، ليرى البائع التنبيه أولاً */
@@ -2096,7 +2180,7 @@ function gunRead(c) {
   c = digits(c).trim(); if (!c) return; const p = byCode(c), s = topS(), ding = (bad) => { if (gunSnd()) beep(bad); };
   if (s && $('#gunT', s.el)) { ding(); $('#gunT', s.el).innerHTML = `<b style="color:#18713E">${L(698)}</b><br><b dir="ltr" style="font-size:22px">${esc(c)}</b><br><span class="mut">${p ? esc(p.name) + ' — ' + money(p.price) + ' ' + L(91) : L(699)}</span>`; return; }
   if (s && s.scan) return s.got(c);
-  if (s && $('#pcode', s.el)) { $('#pcode', s.el).value = c; s.coded(); return ding(); }
+  if (s && $('#pcode', s.el)) { gotCode('form', c); return ding(); }
   if (s && s.code) { ding(); return s.code(c); }
   if (s && $('[data-a="newSale"]', s.el)) A.newSale(); else if (s && !$('[data-a="sell"]', s.el)) { ding(1); return toast(L(702), 1); }
   if (!stack.length) {
@@ -2277,7 +2361,7 @@ const A = {
   acc: (v) => accPage(v), accGo: () => topS().go(), accKey: () => topS().to('key'), eye() { topS().el.querySelectorAll('#aold,#apass,#apass2').forEach((i) => { i.type = i.type === 'password' ? 'text' : 'password'; }); }, phones: phonesPage, keyDone() { const k = topS(); k.ok = 1; k.next(); }, async keyCopy() { try { await navigator.clipboard.writeText(topS().key); toast((L(554))); } catch (e) { toast((L(555)), 1); } },
   keyShare() { const text = topS().key, no = () => whats('', text); navigator.share ? share({ text }, null, no) : no(); },
   leave() { ask((L(556)), (L(557)) + (Sync.pend ? (" "+L(558)+" ") + ops(Sync.pend) + (" "+L(559)) : ''), (L(560)), async () => { await Sync.leave(); close(); redraw(); render(true); toast((L(561))); }, 1); },
-  user: userPage, uSet: (v) => topS().set(v), async userSave() { const u = await saveUser(topS().read()); if (ME && ME.id === u.id) ME = u; close(); redraw(); render(true); toast((L(562))); }, negs() { U.tab = 'stock'; U.lowOnly = true; U.q = ''; render(); },
+  user: userPage, uSet: (v) => topS().set(v), async userSave() { const u = await saveUser(topS().read()); if (ME && ME.id === u.id) ME = u; close(); redraw(); render(true); toast((L(562))); }, negs() { U.tab = 'stock'; U.lowOnly = '1'; U.q = ''; render(); },
   inbox: () => inboxPage(), newsOk: (id) => News.done(id), newsWa(id) { const s = News.s(), m = [...s.own, ...s.all].find((x) => x.id === id); licWa(m && m.b ? raw('أرسل لكم صورة وصل الحوالة') : raw('بخصوص رسالتكم')); News.done(id); },
   stopWa: () => licWa(raw('ترخيصي موقوف وأرغب بإعادة التفعيل')),
   async stopAsk() { const s = await Stop.go(true); if (s === true) throw new UserError(L(813)); if (s === null) throw new UserError(L(navigator.onLine === false ? 196 : 807)); },
@@ -2290,7 +2374,7 @@ const A = {
   labQty() { products().filter((p) => p.code && match(p)).forEach((p) => { const n = Math.min(1000, Math.floor(p.qty)); if (n > 0) U.lab.set(p.id, n); else U.lab.delete(p.id); }); list(); }, labClear() { U.lab.clear(); list(); },
   lInc: (v) => setLab(v, (U.lab.get(v) || 0) + 1), lDec: (v) => setLab(v, (U.lab.get(v) || 0) - 1), labView, labPrint: () => printLabels(topS().job()), labPdf: () => shareFile(labelPDF(topS().job()), (L(568))),
   cancelSale() { const s = topS(); ask((L(279)), (L(569)), (L(279)), () => { resetCart(); close(); if (s && s.scan) s.clear(); list(); toast((L(570))); }, 1); }, resume() { U.resume = false; list(); },
-  tab(v) { if (v === 'owe' && no('owe')) return; if (v !== U.tab && !stack.length) { HIST = OLDER = null; OLD.clear(); } U.resume = v === 'sale' && U.tab !== 'sale' && U.cart.size > 0; U.tab = v; U.q = ''; U.max = 60; render(); }, cat(v) { U.cat = v; render(); }, low(v) { U.lowOnly = !!v; render(); }, debtors(v) { U.debtOnly = !!v; render(); }, more() { U.max += 60; list(); },
+  tab(v) { if (v === 'owe' && no('owe')) return; if (v !== U.tab && !stack.length) { HIST = OLDER = null; OLD.clear(); } U.resume = v === 'sale' && U.tab !== 'sale' && U.cart.size > 0; U.tab = v; U.q = ''; U.max = 60; render(); }, cat(v) { U.cat = v; render(); }, low(v) { U.lowOnly = v; U.max = 60; render(); }, debtors(v) { U.debtOnly = !!v; render(); }, more() { U.max += 60; list(); },
   add(v) { addCart(v, 1); }, cart: cartPage, inc: (v) => setQty(v, cl(v).n + 1), dec: (v) => setQty(v, cl(v).n - 1),
   boxOf(v) { const e = putCart(v + '#', cl(v + '#').n + 1); if (e) toast(e, 1); redraw(); list(); }, mode(v) { U.debt = !!v; if (!v) U.paid = 0; redraw(); if (v && !U.cid) pickPage(); }, pick: pickPage,
   setCust(v) { U.cid = v; close(); redraw(); }, async quick() { const c = await saveCustomer({ name: topS().name(), phone: '', open: 0 }); U.cid = c.id; close(); redraw(); },
@@ -2305,8 +2389,8 @@ const A = {
    async saveProd(v) { const s = topS(), f = s.read(); if (oddPrice(f)) return ask((L(579)), `${L(580)} <b>${money(f.price)}</b> ${L(581)} <b>${L(582)}</b>${L(583)}${fmt(f.pack)} ${L(584)}`, (L(585)), async () => { close(); await A.saveNow(s, f, v); }); return A.saveNow(s, f, v); },
   async saveNow(s, f, v) { const p = await saveProduct(f); toast((L(586)+" ") + p.name); if (v) return s.next(); s.dirty = false; close(); render(true); s.after2 && s.after2(p); },
   delProd(v) { ask((L(368)), (L(587)), (L(420)), async () => { await delProduct(v); U.cart.delete(v); U.cart.delete(v + '#'); closeAll(); render(); toast((L(588))); }, 1); },
-  stockIn: stockPage, seg: (v) => segSet(topS(), v),
-  async stockSave(v) { const s = topS(), x = s.val(), owe = oweRead(s), n = await addStock(v, x.qty, x.cost, x.pack, owe); closeAll(); render(true); toast((L(589)+" ") + fmt(n.qty) + (owe ? '، ' + T2('وسُجّل الدين', 'و قەرزەکە تۆمار کرا') : '')); },
+  stockIn: stockPage, xTog: () => topS().xtog(), xLife: (v) => topS().life(v), xClear: () => topS().xclear(), seg: (v) => segSet(topS(), v),
+  async stockSave(v) { const s = topS(), x = s.val(), owe = oweRead(s), xd = s.xread(), n = await addStock(v, x.qty, x.cost, x.pack, owe, xd); closeAll(); render(true); toast((L(589)+" ") + fmt(n.qty) + (owe ? '، ' + T2('وسُجّل الدين', 'و قەرزەکە تۆمار کرا') : '')); },
   scanGo() { const m = U.tab; close(); if (m === 'labels') labView(); else cartPage(); }, scanAdd: (v) => topS().bump(+v), scanBox: () => topS().box(), scanZoom: () => topS().zoom(), scanPick: (v) => topS().pick(v), scanNew(v) { const s = topS(), f = (p) => s.add(p.id, 1); return Lib.fits(v) ? Lib.miss(v, f) : prodPage('', v, f); }, lib: () => Lib.page(), libPick() { const s = topS(); Lib.page((x) => { s.fill(x, x.code); $('#pcost', s.el).focus({ preventScroll: true }); }); }, libAdd: (v) => topS().take(v), libMore: () => topS().more(), libTry: () => topS().go(), nearAdd: (v) => topS().take(+v), nearNew: () => topS().blank(),
   cust: () => custForm(''), custOpen: custPage, custEdit: custForm, async saveCust() { const id = topS().id; await saveCustomer({ id, name: val('cname'), phone: val('cphone'), open: id ? 0 : nval('copen') }); close(); redraw(); render(true); toast((L(590))); },
   delCust(v) { ask((L(37)), (L(591)), (L(420)), async () => { await delCustomer(v); if (U.cid === v) U.cid = ''; closeAll(); render(); }, 1); },
@@ -2315,7 +2399,7 @@ const A = {
   oweF(v) { U.oweF = v; U.max = 60; render(); }, oweDue() { U.tab = 'owe'; U.q = ''; U.max = 60; U.oweF = 'due'; render(); }, supOpen: supPage, sup: supForm, oweNew: oweForm, oweSettle: settlePage, oweAll(v) { $('#oset').value = money(+v); },
   async supSave() { const id = topS().id, sid = await saveSup({ id, name: val('sname2'), phone: val('sphone2') }); close(); redraw(); render(true); if (!id) supPage(sid); toast(T2('حُفظ المورد', 'دابینکەر پاشەکەوت کرا')); },
   supDel(v) { ask(T2('حذف المورد', 'سڕینەوەی دابینکەر'), T2('يُحذف المورد من القائمة، ويبقى ما سُجّل له في سجل العمليات.', 'دابینکەر لە لیستەکە دەسڕێتەوە، و تۆمارەکانی لە تۆماری کارەکاندا دەمێننەوە.'), (L(420)), async () => { await delSup(v); closeAll(); render(); }, 1); },
-  async oweSave(v) { await addOwe({ sid: v, amt: nval('oamt'), note: val('onote'), at: dval('oat'), due: dval('odue') }); close(); redraw(); render(true); toast(T2('سُجّل الدين', 'قەرزەکە تۆمار کرا')); autoSnap(); GD.auto(); },
+  async oweSave(v) { await addOwe({ sid: v, amt: nval('oamt'), note: val('onote'), at: dval('oat', true), due: dval('odue') }); close(); redraw(); render(true); toast(T2('سُجّل الدين', 'قەرزەکە تۆمار کرا')); autoSnap(); GD.auto(); },
   async oweSettleSave(v) { await settle(v, nval('oset')); close(); redraw(); render(true); toast(T2('سُجّل التسديد', 'دانەوەکە تۆمار کرا')); autoSnap(); GD.auto(); },
   oweRow(v) { const e = D.log.get(v); if (!e) return; if (!isAdmin()) return toast(T2('إلغاء القيد للمدير فقط', 'هەڵوەشاندنەوە تەنها بۆ بەڕێوەبەرە')); ask(T2('إلغاء هذا القيد؟', 'ئەم تۆمارە هەڵبوەشێنرێتەوە؟'), `${esc(oweText(e))}: <b>${money(e.amt)} ${L(91)}</b>${e.pid ? '<br>' + T2('الإلغاء لا يغيّر كمية المخزون. عدّلها من المادة إن أُرجعت البضاعة.', 'هەڵوەشاندنەوە بڕی کۆگا ناگۆڕێت. ئەگەر کاڵاکە گەڕێنرایەوە لە کاڵاکەوە بیگۆڕە.') : ''}`, T2('إلغاء القيد', 'هەڵوەشاندنەوە'), async () => { await A.oweVoid(v); }, 1); },
   async oweVoid(v) { if (no('admin')) return; await voidOwe(v); close(); redraw(); render(true); toast(T2('أُلغي القيد', 'تۆمارەکە هەڵوەشێنرایەوە')); },
@@ -2356,7 +2440,7 @@ const Ch = { scan: (v) => topS().type(num(v)), lab: (v, id) => setLab(id, num(v)
 function tots() { const { total } = sum(); $('#tot').textContent = money(total) + (" "+L(91)); if ($('#aft')) $('#aft').textContent = money((U.cid ? balance(U.cid) : 0) + total - U.paid) + (" "+L(91)); }
 function oops(e) { if (!(e instanceof UserError)) console.error(e); toast(e instanceof UserError ? e.message : e instanceof SaveError ? (L(619)) : (L(807)), 1); }
 /* حماية ثانية: الأمر الذي لا يملك المستخدم صلاحيته لا يُنفّذ حتى لو ظهر زره */
-const NEED = { lib: 'prod', libAdd: 'prod', libPick: 'prod', nearAdd: 'prod', prod: 'prod', lookOpen: 'prod', lookShot: 'prod', lookDone: 'prod', lookDel: 'prod', pickPic: 'prod', setPic: 'prod', sugPic: 'prod', saveProd: 'prod', delProd: 'prod', stockIn: 'prod', stockSave: 'prod', scanNew: 'prod', gen: 'prod', genAll: 'prod', demo: 'prod', ret: 'ret', rSave: 'ret', payOpen: 'pay', paySave: 'pay', cust: 'cust', custEdit: 'cust', saveCust: 'cust', quick: 'cust', delCust: 'cust', oweF: 'owe', oweDue: 'owe', supOpen: 'owe', sup: 'owe', supSave: 'owe', supDel: 'owe', oweNew: 'owe', oweSave: 'owe', oweSettle: 'owe', oweSettleSave: 'owe', oweRow: 'owe', oweVoid: 'admin', oweMode: 'owe', owePick: 'owe', oweSet: 'owe', oweQuick: 'owe', supPdf: 'owe', supPrint: 'owe', supWa: 'owe', todayRep: 'rep', preset: 'rep', repPdf: 'rep', cal: 'rep', user: 'admin', userSave: 'admin', export: 'admin', exportShare: 'admin', import: 'admin', gdLink: 'admin', gdNow: 'admin', gdOff: 'admin', gdLater: 'admin', gdList: 'admin', gdGet: 'admin', saveSet: 'admin', logo: 'admin', logoDel: 'admin', leave: 'admin', pwCopy: 'admin', pwSave: 'admin', phones: 'admin' };
+const NEED = { xTog: 'prod', xLife: 'prod', xClear: 'prod', lib: 'prod', libAdd: 'prod', libPick: 'prod', nearAdd: 'prod', prod: 'prod', lookOpen: 'prod', lookShot: 'prod', lookDone: 'prod', lookDel: 'prod', pickPic: 'prod', setPic: 'prod', sugPic: 'prod', saveProd: 'prod', delProd: 'prod', stockIn: 'prod', stockSave: 'prod', scanNew: 'prod', gen: 'prod', genAll: 'prod', demo: 'prod', ret: 'ret', rSave: 'ret', payOpen: 'pay', paySave: 'pay', cust: 'cust', custEdit: 'cust', saveCust: 'cust', quick: 'cust', delCust: 'cust', oweF: 'owe', oweDue: 'owe', supOpen: 'owe', sup: 'owe', supSave: 'owe', supDel: 'owe', oweNew: 'owe', oweSave: 'owe', oweSettle: 'owe', oweSettleSave: 'owe', oweRow: 'owe', oweVoid: 'admin', oweMode: 'owe', owePick: 'owe', oweSet: 'owe', oweQuick: 'owe', supPdf: 'owe', supPrint: 'owe', supWa: 'owe', todayRep: 'rep', preset: 'rep', repPdf: 'rep', cal: 'rep', user: 'admin', userSave: 'admin', export: 'admin', exportShare: 'admin', import: 'admin', gdLink: 'admin', gdNow: 'admin', gdOff: 'admin', gdLater: 'admin', gdList: 'admin', gdGet: 'admin', saveSet: 'admin', logo: 'admin', logoDel: 'admin', leave: 'admin', pwCopy: 'admin', pwSave: 'admin', phones: 'admin' };
 let busy = false;
 const FREE = ['newsOk', 'newsWa', 'stopWa', 'stopAsk', 'licWa', 'licCopy', 'licFile', 'licText', 'export', 'close', 'install', 'shareApp', 'lang', 'acc', 'accGo', 'accKey', 'eye', 'keyShare', 'keyCopy', 'keyDone'];
 async function act(name, v, b) { if (busy) return; if (NEED[name] && no(NEED[name])) return; if (name === 'mode' && v && no('debt')) return; if (!FREE.includes(name) && !Lic.state().ok) return gate(); busy = true; b && b.classList.add('wait'); try { await A[name](v); } catch (e) { oops(e); } finally { busy = false; b && b.classList.remove('wait'); } }
@@ -2485,8 +2569,13 @@ document.addEventListener('click', (e) => { if (lpHit && e.detail) { lpHit = fal
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (b) act(b.dataset.a, b.dataset.v || '', b); });
 document.addEventListener('input', (e) => {
   const t = e.target; if (t.hasAttribute('data-num')) { const s = digits(t.value).replace('٫', '.').replace(/[^\d.]/g, ''), [a, ...r] = s.split('.'); const end = t.selectionStart === t.value.length; t.value = a.replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+$)/g, ',') + (r.length ? '.' + r.join('') : ''); if (end) t.setSelectionRange(t.value.length, t.value.length); }
+  if (t.dataset.dt) { const v = digits(t.value).replace(/\D/g, ''); if (v !== t.value) t.value = v; const id = t.dataset.dt, s = topS(); if (v.length === 2 && e.inputType !== 'deleteContentBackward') { const n = t.id.endsWith('-d') ? '-m' : t.id.endsWith('-m') ? '-y' : ''; if (n) { const x = $('#' + id + n); x.focus(); x.select(); } } s && s.dated && s.dated(id); }
   if (t.dataset.i) I[t.dataset.i](t.value);
 });
+/* عند ترك الخانة: 5 تصبح 05، و27 تصبح 2027 */
+document.addEventListener('focusin', (e) => { const t = e.target; const v = t.value; if (t.dataset && t.dataset.dt && v) setTimeout(() => { if (document.activeElement === t && t.value === v) t.select(); }, 30); });
+document.addEventListener('focusout', (e) => { const t = e.target; if (!t.dataset || !t.dataset.dt || !t.isConnected || !t.value) return; const v = t.value, n = t.id.endsWith('-y') ? (v.length === 2 ? '20' + v : v) : +v ? p2(+v) : v; if (n !== v) { t.value = n; const s = topS(); s && s.dated && s.dated(t.dataset.dt); } });
+document.addEventListener('keydown', (e) => { const t = e.target; if (e.key !== 'Backspace' || !t.dataset || !t.dataset.dt || t.value) return; const n = t.id.endsWith('-y') ? '-m' : t.id.endsWith('-m') ? '-d' : ''; if (n) { e.preventDefault(); $('#' + t.dataset.dt + n).focus(); } });
 document.addEventListener('change', (e) => { const t = e.target; if (t.dataset.c) try { Ch[t.dataset.c](t.value, t.dataset.v); } catch (x) { oops(x); } });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && stack.length) return close();
