@@ -1,0 +1,3 @@
+model.bin: PP-LCNet x1.0 weights (timm "lcnet_100.ra2_in1k", Ross Wightman, Apache License 2.0; architecture by PaddlePaddle), quantized to 8 bits,
+with a 128-value projection fitted on the Grocery Store Dataset (Marcus Klasson et al., MIT License).
+look.wasm / plain.wasm / worker.js: BYTE.

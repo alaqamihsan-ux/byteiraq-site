@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>دقّة كاشير برو موبايل</title>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#2E2F34;color:#fff;font:600 18px/1.8 Cairo,Tahoma,sans-serif;text-align:center}a{color:#FF9A4D}</style></head>
+<body><p>جارٍ الرجوع إلى البرنامج…<br><a href="/cashier-play/">اضغط هنا إن لم يرجع وحده</a></p>
+<script>
+/* صفحة الرجوع من Google بعد ربط Drive (1.3.10). خارج مجلد البرنامج حتى لا تدخل في نسخته المحفوظة للعمل بلا إنترنت.
+   الرمز المؤقت يبقى في هذا الهاتف، ويُمسح من العنوان فوراً، ولا يُقبل إلا رد طلب خرج من البرنامج نفسه */
+(function () {
+  var NS = 'dcp-', h = new URLSearchParams(location.hash.slice(1) || location.search.slice(1)), g = function (k) { return h.get(k) || ''; };
+  history.replaceState(null, '', location.pathname);
+  var out = { t: Date.now(), state: g('state'), tok: g('access_token'), sec: +g('expires_in') || 3600, ok: g('scope').split(' ').indexOf('https://www.googleapis.com/auth/drive.file') >= 0, err: g('error') };
+  if (window.parent !== window) { window.parent.postMessage({ gd: out }, location.origin); return; }
+  try {
+    var ask = JSON.parse(localStorage.getItem(NS + 'gdWait') || 'null'); localStorage.removeItem(NS + 'gdWait');
+    if (ask && out.state && ask.state === out.state && Date.now() - ask.t < 9e5) {
+      out.act = ask.act; localStorage.setItem(NS + 'gdRet', JSON.stringify(out));
+      var who = JSON.parse(sessionStorage.getItem(NS + 'gdWho') || 'null');
+      if (who && Date.now() - who.t < 3e5) sessionStorage.setItem(NS + 'res', JSON.stringify({ id: who.id, t: Date.now() }));
+    }
+    sessionStorage.removeItem(NS + 'gdWho');
+  } catch (e) {}
+  location.replace('/cashier-play/');
+})();
+</script></body></html>
