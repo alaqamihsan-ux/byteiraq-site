@@ -143,7 +143,7 @@ function usage(r) {
 }
 /* حالة الترخيص الآن: قد تنتهي المدة بعد آخر إشارة */
 const off = (r) => !!STOPS && r.id in STOPS;
-const lic = (r) => off(r) ? 's' : r.l === 'c' ? 'c' : r.l === 'e' || (r.x && r.x < Date.now()) ? 'e' : r.l, LN = { t: 'تجربة', a: 'مفعّل', e: 'منتهٍ', c: 'خلل بالتاريخ', s: 'موقوف' }, ON = { i: 'آيفون', a: 'أندرويد', o: 'حاسبة أو غيرها' };
+const lic = (r) => off(r) ? 's' : r.l === 'c' ? 'c' : r.l === 'e' || (r.x > 0 && r.x < Date.now()) ? 'e' : r.l, LN = { t: 'تجربة', a: 'مفعّل', e: 'منتهٍ', c: 'خلل بالتاريخ', s: 'موقوف' }, ON = { i: 'آيفون', a: 'أندرويد', o: 'حاسبة أو غيرها' };
 /* خانات الشراء: مؤشر من البيع الفعلي يُحسب لكل محل مرة واحدة، واختيار صاحب البرنامج يغلب الحساب. المفعّل والموقوف خارجها.
    المحتمل: باع في يومين مختلفين على الأقل، وله 10 فواتير أو أكثر في 7 أيام، وآخر بيع اليوم أو أمس أو أول أمس.
    المستبعد: لم يبع بعد 3 أيام من التنزيل، أو لم يبع منذ 4 أيام، أو انتهت تجربته بأقل من 5 فواتير. والباقي قيد المتابعة */
@@ -153,8 +153,10 @@ let CAT = CATS[read(CK, '')] || ['end', 'acc'].includes(read(CK, '')) ? read(CK,
 const EK = 'dcm-stats-end', QUICK = [[0, 0, 'اليوم'], [1, 1, 'غداً'], [2, 2, 'بعد يومين'], [1, 3, '1–3 أيام'], [1, 7, '1–7 أيام']];
 let ER = read(EK, null); if (!Array.isArray(ER) || ER.length !== 2 || !ER.every((n) => Number.isInteger(n) && n >= 0 && n <= 999)) ER = [1, 3];
 /* مدة التجربة: 7 أيام في نسخة الموقع و30 في نسخة المتجر. تُعرف من الإشارة نفسها: أيام مضت مع أيام باقية */
+/* نسخة المتجر من 1.7.0: الحد 100 عملية بلا مدة، والباقي يصل سالباً. -1000000 مختبِر بلا حد */
+const byOps = (r) => r.x < 0, opsLeft = (r) => -1 - r.x, opsOut = (r) => byOps(r) && r.l === 'e';
 const trial = (r) => r.l === 't' && r.x && Math.round((r.x - r.t) / DAY) + Math.floor((r.t - r.f) / DAY) > 15 ? 30 : 7;
-const endOf = (r) => off(r) ? 0 : r.l === 't' ? r.f + trial(r) * DAY : r.l === 'a' && r.x ? r.x : 0, inDays = (t) => Math.round((day0(t) - day0(Date.now())) / DAY);
+const endOf = (r) => off(r) || byOps(r) ? 0 : r.l === 't' ? r.f + trial(r) * DAY : r.l === 'a' && r.x ? r.x : 0, inDays = (t) => Math.round((day0(t) - day0(Date.now())) / DAY);
 const sold7 = (r) => r.s >= day0(Date.now()) - 6 * DAY ? r.n || 0 : 0, wday = (t) => new Date(t).toLocaleDateString('ar-IQ', { weekday: 'long' });
 function ending() { const mine = read(MK, []), [a, b] = [Math.min(...ER), Math.max(...ER)]; return ROWS.filter((r) => { if (mine.includes(r.id)) return false; const e = endOf(r), d = e ? inDays(e) : -1; return d >= a && d <= b; }).sort((x, y) => inDays(endOf(x)) - inDays(endOf(y)) || sold7(y) - sold7(x) || endOf(x) - endOf(y)); }
 const endName = () => { const [a, b] = [Math.min(...ER), Math.max(...ER)], n = (d) => cnt(d, 'يوم', 'يومين', 'أيام', 'يوماً'); return a === b ? a === 0 ? 'تنتهي اليوم' : a === 1 ? 'تنتهي غداً' : 'تنتهي بعد ' + n(a) : a === 0 ? 'تنتهي من اليوم حتى ' + n(b) : 'تنتهي بعد ' + a + '–' + b + (b <= 10 ? ' أيام' : ' يوماً'); };
@@ -175,7 +177,7 @@ function groups() {
     const rows = M[key].sort((a, b) => (b.w || 0) - (a.w || 0) || b.t - a.t), mx = (f) => Math.max(...rows.map((r) => f(r) || 0));
     const g = { key, rows, r: rows[0], n: mx((r) => r.s >= w0 ? r.n : 0), k: mx((r) => r.k), s: mx((r) => r.s), t: mx((r) => r.t), w: rows.reduce((a, r) => a + (r.w || 0), 0), m: rows.reduce((a, r) => a + (r.m || 0), 0), f: Math.min(...rows.map((r) => r.f)) };
     if (rows.some((r) => lic(r) === 'a' || off(r))) return null;
-    const idle = (now - g.t) / DAY, age = (now - g.f) / DAY, gap = g.s ? Math.round((day0(now) - day0(g.s)) / DAY) : Infinity; g.left = Math.max(0, Math.max(...rows.map(trial)) - Math.floor(age)); g.d = sellDays(rows, g.n, w0);
+    const idle = (now - g.t) / DAY, age = (now - g.f) / DAY, gap = g.s ? Math.round((day0(now) - day0(g.s)) / DAY) : Infinity; g.left = rows.some(byOps) ? (rows.some(opsOut) ? 0 : 99) : Math.max(0, Math.max(...rows.map(trial)) - Math.floor(age)); g.d = sellDays(rows, g.n, w0);
     g.auto = g.d >= 2 && g.n >= 10 && gap <= 2 ? 'likely' : (!g.s && age >= 3) || (g.s && gap >= 4) || (!g.left && g.n < 5) ? 'out' : 'watch';
     const own = [key, ...rows.map((r) => r.id)].map((k) => NAMES[catKey(k)]).find((v) => CATS[v]); g.own = !!own; g.cat = own || g.auto;
     const used = [g.n ? cnt(g.n, 'فاتورة واحدة', 'فاتورتان', 'فواتير', 'فاتورة') + ' خلال 7 أيام' + (g.d ? ' في ' + cnt(g.d, 'يوم بيع واحد', 'يومي بيع', 'أيام بيع', 'يوم بيع') : '') : '', g.w >= 1 ? 'عمل فعلي ' + dur(g.w) : ''].filter(Boolean).join('، ');
@@ -241,6 +243,7 @@ function state(id) {
   if (k && k.k && !(r && r.t > k.t && r.l === 'a')) { const v = seal(k.k, id); if (v.ok) return ['p', 'بانتظار وصول التفعيل']; }
   if (!r) return ['t', 'تجريبي، لم تصل إشارته بعد']; const l = lic(r);
   if (l === 'a') return ['a', r.x ? 'فعّال، ينتهي ' + dstr(r.x) + '، بقي ' + days(Math.max(1, inDays(r.x))) : 'فعّال، دائم'];
+  if (byOps(r)) return l === 'e' ? ['e', 'وصل إلى 100 عملية'] : r.x <= -1e6 ? ['t', 'مختبِر، بلا حد'] : ['t', 'تجريبي، استعمل ' + (100 - opsLeft(r)) + ' من 100 عملية'];
   if (l === 't') return ['t', 'تجريبي، بقي ' + days(Math.max(1, Math.ceil((endOf(r) - Date.now()) / DAY)))]; return l === 'c' ? ['e', 'غير فعّال، خلل بتاريخ الهاتف'] : ['e', 'غير فعّال'];
 }
 /* حذف حساب المحل نهائياً: المجموعات الفرعية أولاً، وسجل الحساب آخراً حتى يبقى الزر إن انقطع الإنترنت في المنتصف.
@@ -330,7 +333,7 @@ function draw() {
   $('#out').innerHTML = cats + `${RULES ? '' : '<p class="card err" style="margin-top:12px">قواعد Firebase لم تُحدَّث بعد، لذلك لا تصل ساعات الاستعمال ولا تُحفظ الأسماء.</p>'}<h2>الآن</h2><div class="top">${EVERY ? `<div class="card live"><b>${NOW.length}</b><span>هواتف متصلة الآن</span></div>${big(R.length - NOW.length, 'هواتف غير متصلة')}` : big('—', 'الإشارات متوقفة')}${big(acc, 'محلات بحساب')}${big(p((r) => !r.h), 'هواتف دون حساب')}</div>
   <h2>المحلات</h2><div class="top">${big(c((s) => s.s >= wk), 'باع خلال 7 أيام', 1)}${big(c((s) => s.s >= t0), 'باع اليوم')}${big(c((s) => s.t >= t0), 'فتح البرنامج اليوم')}${big(V.length, 'كل المحلات')}</div>
   <div class="two" style="margin-top:12px"><div class="card rows">${row('5 فواتير أو أكثر في آخر 7 أيام', c((s) => s.n >= 5))}${row('فتح البرنامج ولم يبع أبداً', c((s) => !s.s))}${row('توقف: لم يفتحه منذ 7 أيام', c((s) => s.t < wk))}${row('محلات تستعمل أكثر من هاتف', Object.values(R.reduce((o, r) => { if (r.h) o[r.h] = (o[r.h] || 0) + 1; return o; }, {})).filter((n) => n > 1).length)}</div>
-  <div class="card rows">${row('هواتف في التجربة', p((r) => lic(r) === 't'))}${row('هواتف مفعّلة', p((r) => lic(r) === 'a'))}${row('هواتف انتهى ترخيصها أو تجربتها', p((r) => lic(r) === 'e'))}${row('هواتف أوقفتَ ترخيصها', p((r) => lic(r) === 's'))}</div>
+  <div class="card rows">${row('هواتف في التجربة', p((r) => lic(r) === 't'))}${row('هواتف مفعّلة', p((r) => lic(r) === 'a'))}${row('هواتف انتهى ترخيصها أو تجربتها', p((r) => lic(r) === 'e'))}${row('هواتف وصلت إلى 100 عملية', p((r) => lic(r) === 'e' && byOps(r)))}${row('هواتف أوقفتَ ترخيصها', p((r) => lic(r) === 's'))}</div>
   <div class="card rows">${['a', 'i', 'o'].map((k) => row(ON[k], p((r) => r.o === k))).join('')}</div><div class="card rows">${Object.keys(vers).sort((a, b) => b.localeCompare(a, 'en', { numeric: true })).slice(0, 6).map((v) => row('الإصدار ' + esc(v), vers[v])).join('') || row('الإصدارات', 0)}</div></div>
   <div class="hh"><h2>الرسائل${NEWS ? ' (' + sentCount() + ')' : ''}</h2>${NEWS ? `<button type="button" class="btn d" id="hideM" aria-expanded="${!HIDEM}">${HIDEM ? 'إظهار الرسائل' : 'إخفاء الرسائل'}</button>` : ''}</div>${NEWS ? `<button type="button" class="btn" data-msg="">رسالة جديدة</button>${HIDEM ? '' : `<div class="sent">${sentList() || '<p class="mut">لم تُرسل أي رسالة بعد.</p>'}</div>`}` : '<p class="mut">الرسائل تحتاج تحديث قواعد Firebase أولاً.</p>'}
   <div class="hh"><h2>الهواتف (${ROWS.length})</h2><button type="button" class="btn d" id="hide" aria-expanded="${!HIDE}">${HIDE ? 'إظهار الهواتف' : 'إخفاء الهواتف'}</button></div>${HIDE ? '' : `<div class="tools"><label>الترتيب<select id="sort">${opts(SORTS, SORT)}</select></label><label>إشارة الهواتف<select id="every" ${RULES ? '' : 'disabled'}>${[[30, 'كل نصف ساعة'], [60, 'كل ساعة'], [120, 'كل ساعتين'], [0, 'متوقفة']].map(([k, n]) => `<option value="${k}" ${k === EVERY ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>

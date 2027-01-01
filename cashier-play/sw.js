@@ -1,6 +1,6 @@
 /* دقّة كاشير برو موبايل — يعمل بلا إنترنت بعد أول فتح، ويصل التحديث تلقائياً عند توفر الإنترنت */
-const VERSION = 'diqqa-cstore-app-1.6.0', PREFIX = 'diqqa-cstore-app-';
-const CORE = ['./', './manifest.webmanifest', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png', './zx/reader.js', './zx/reader.wasm', './zx/worker.js', './zx/fuzzy.js', './fb/cloud4.js', './fonts/ku.woff2'];
+const VERSION = 'diqqa-cstore-app-1.7.0', PREFIX = 'diqqa-cstore-app-';
+const CORE = ['./', './manifest.webmanifest', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png', './zx/reader.js', './zx/reader.wasm', './zx/worker.js', './zx/fuzzy.js', './fb/cloud5.js', './fonts/ku.woff2'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(VERSION).then((c) => c.addAll(CORE.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 /* لا نحذف إلا نسخ هذا البرنامج، لأن الديون وقسطك على الموقع نفسه */
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith(PREFIX) && x !== VERSION).map((x) => caches.delete(x)))).then(() => self.clients.claim())));

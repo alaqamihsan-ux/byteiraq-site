@@ -209,7 +209,7 @@ if (KU) {
 
 /* دقّة كاشير برو موبايل — الحسابات والحفظ */
 'use strict';
-const VER = '1.6.0', NS = 'dcp-', DBN = 'diqqa-cashier-play';
+const VER = '1.7.0', NS = 'dcp-', DBN = 'diqqa-cashier-play';
 const STORES = ['products', 'customers', 'invoices', 'returns', 'payments', 'moves', 'log', 'users', 'snaps', 'meta', 'out'];
 const DATA = ['products', 'customers', 'invoices', 'returns', 'payments', 'moves', 'log', 'users'];
 const D = {}; DATA.forEach((s) => D[s] = new Map());
@@ -956,7 +956,7 @@ async function printLabels(j) {
 }
 
 /* ختم دقّة: البرنامج يحمل المفتاح العام فقط، يفحص الترخيص ولا يستطيع إصداره */
-const PROG_ID = 189, SEAL_PUB = 'MCowBQYDK2VwAyEAFa9SaB42uYE4IOPVj25hqEW8lpWS+mdhuB9Ek9m56CM=', TRIAL_DAYS = 30, /* مدة تجربة Google Play */ BYTE_WA = '07867492096', DAY = 864e5;
+const PROG_ID = 189, SEAL_PUB = 'MCowBQYDK2VwAyEAFa9SaB42uYE4IOPVj25hqEW8lpWS+mdhuB9Ek9m56CM=', TRIAL_DAYS = 7, /* لنسخة الموقع. نسخة المتجر حدّها 100 عملية: انظر Ops */ BYTE_WA = '07867492096', DAY = 864e5;
 const daysW = (n) => n === 1 ? (L(155)) : n === 2 ? (L(156)) : n % 100 >= 3 && n % 100 <= 10 ? n + (" "+L(157)) : n + (" "+L(158));
 const unb64 = (s) => { s = String(s).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), (c) => c.charCodeAt(0)); };
 const Lic = {
@@ -967,7 +967,7 @@ const Lic = {
   async init() {
     const a = await new Promise((ok, no) => { const q = db.transaction('meta').objectStore('meta').get('lic'); q.onsuccess = () => ok(q.result || {}); q.onerror = () => no(q.error); }), b = Lic.read(), AL = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
     const rnd = [...crypto.getRandomValues(new Uint8Array(8))].map((x) => AL[x % AL.length]).join('');
-    Lic.r = { id: 'lic', dev: a.dev || b.dev || rnd.slice(0, 4) + '-' + rnd.slice(4), start: Math.min(a.start || Infinity, b.start || Infinity, META.born || Infinity, Date.now()), seen: Math.max(a.seen || 0, b.seen || 0), key: a.key || b.key || '', used: a.used || b.used || [], stop: (a.stop ?? b.stop) ? 1 : 0 };
+    Lic.r = { id: 'lic', dev: a.dev || b.dev || rnd.slice(0, 4) + '-' + rnd.slice(4), start: Math.min(a.start || Infinity, b.start || Infinity, META.born || Infinity, Date.now()), seen: Math.max(a.seen || 0, b.seen || 0), key: a.key || b.key || '', used: a.used || b.used || [], stop: (a.stop ?? b.stop) ? 1 : 0, ops: Math.max(a.ops || 0, b.ops || 0), oth: Math.max(a.oth || 0, b.oth || 0), othU: a.othU || b.othU || '' };
     Lic.tick(); await Lic.save(); if (META.born !== Lic.r.start) await atomic((_, m) => { m.born = Lic.r.start; }, true);
   },
   tick() { const n = Date.now(); Lic.back = Lic.r.seen - n > DAY; if (!Lic.back && n > Lic.r.seen) Lic.r.seen = n; },
@@ -987,9 +987,10 @@ const Lic = {
     } catch (e) { return { ok: false, why: (L(171)) }; }
   },
   state() {
-    Lic.tick(); if (Lic.back) return { ok: false, why: (L(172)) };
+    Lic.tick(); if (Lic.back && PLAY && !Lic.r.key) Lic.back = false; if (Lic.back) return { ok: false, why: (L(172)) };
     if (Lic.r.stop) return { ok: false, stop: true, why: L(808) };
     if (Lic.r.key) { const c = Lic.c, n = Date.now(); const r = c && c.key === Lic.r.key && n - c.t < 6e4 && n >= c.t ? c.r : Lic.verify(Lic.r.key); if (!c || c.r !== r) Lic.c = { key: Lic.r.key, t: n, r }; if (r.ok || r.over) return r; }
+    if (PLAY) return { ok: true, trial: true, left: -1 };
     const left = TRIAL_DAYS - Math.floor((Date.now() - Lic.r.start) / DAY);
     return left > 0 ? { ok: true, trial: true, left } : { ok: false, why: (L(173)) };
   },
@@ -1001,9 +1002,44 @@ const Lic = {
    المفعّل يُفحص كل نصف ساعة، وهاتف التجربة كل ساعة (1.3.6). الإيقاف لا يقع إلا بجواب صريح من الخادم، وانقطاع الإنترنت أو أي خطأ لا يغيّر الحالة */
 /* التفعيل من صفحة الإحصائيات (1.5.0): وثيقة keys/رمز الجهاز فيها ملف الترخيص نفسه الصادر من خاتم دقّة. يُفحص ختمه هنا كما يُفحص الملف، ولا يُقبل إلا لهذا الجهاز.
    كل ترخيص يُطبَّق مرة واحدة، فلا يلغي ترخيصاً أحدث أدخله الزبون بيده */
+/* حد النسخة التجريبية في نسخة المتجر (1.7.0): 100 عملية للمحل كله، بدل المدة. العملية: حفظ فاتورة، أو طباعتها أو إرسالها، أو إلغاء بيع أو إرجاعه.
+   بعدها يتوقف حفظ الفواتير وطباعتها وإرسالها، وتبقى البيانات كلها ظاهرة. لا حد للمشترك، ولا لمن أُضيف بريده إلى مختبِري Google Play.
+   ops عدّاد هذا الهاتف ولا ينقص أبداً، وoth مجموع بقية هواتف المحل من uses/رقم الحساب، وMETA.ops المجموع داخل النسخة الاحتياطية */
+const Ops = {
+  MAX: 100, busy: false,
+  free: () => !PLAY || !Lic.state().trial || !!(META.link && Beat.get('opsFree') === META.link.uid),
+  total() { const r = Lic.r, me = r.ops || 0, o = META.link && r.othU && r.othU !== META.link.uid ? 0 : r.oth || 0; return Math.max(me + o, META.ops || 0); },
+  left: () => Math.max(0, Ops.MAX - Ops.total()), full: () => !Ops.free() && Ops.left() <= 0,
+  w: (n) => KU ? n + ' کردار' : n === 1 ? 'عملية واحدة' : n === 2 ? 'عمليتان' : n % 100 >= 3 && n % 100 <= 10 ? n + ' عمليات' : n + ' عملية',
+  title: () => Ops.free() ? T2('نسخة تجريبية مفتوحة للمختبِرين', 'وەشانی تاقیکاری کراوە بۆ تاقیکەرەوان') : Ops.left() ? T2('نسخة تجريبية، المتبقي ', 'وەشانی تاقیکاری، ماوە: ') + Ops.w(Ops.left()) + T2(' من ', ' لە ') + Ops.MAX : T2('وصلت إلى حد النسخة التجريبية', 'گەیشتیتە سنووری وەشانی تاقیکاری'),
+  note: () => Ops.free() ? '' : `<button class="card between" style="width:100%;margin-top:22px" data-a="goSet" data-v="lic"><span>${L(220)}</span><b style="color:#A84300">${Ops.left() ? T2('المتبقي ', 'ماوە: ') + Ops.w(Ops.left()) : T2('انتهت العمليات', 'کردارەکان تەواو بوون')}</b></button>`,
+  /* ما يُرسل في إشارة الاستعمال: سالب حتى لا يُقرأ تاريخاً. -1 لا شيء باقٍ، -101 بقيت مئة، -1000000 مختبِر */
+  code: () => Ops.free() ? -1e6 : -1 - Ops.left(),
+  wall() {
+    if (!Ops.full()) return false;
+    open('dim', () => `<div class="pop"><h2>${T2('وصلت إلى ', 'گەیشتیتە ') + Ops.MAX + T2(' عملية', ' کردار')}</h2><p style="line-height:28px">${T2('هذا هو حد النسخة التجريبية، فتوقف حفظ الفواتير وطباعتها.<br>بياناتك كلها محفوظة وتستطيع رؤيتها في أي وقت.', 'ئەمە سنووری وەشانی تاقیکارییە، بۆیە پاشەکەوتکردن و چاپکردنی پسوولەکان وەستا.<br>هەموو داتاکانت پارێزراون و هەر کاتێک دەتوانیت بیانبینیت.')}</p><button class="btn or" data-a="opsLic">${L(403)}</button>${U.cart.size ? `<button class="btn rd" data-a="cancelSale">${L(279)}</button>` : ''}<button class="btn" data-a="close">${T2('حسناً', 'باشە')}</button></div>`);
+    Ops.sync(true); return true;
+  },
+  async hit() {
+    if (Ops.free() || Ops.left() <= 0) return;
+    try { const t = Ops.total() + 1; Lic.r.ops = (Lic.r.ops || 0) + 1; await Lic.save(); await atomicLocal((m) => { m.ops = Math.max(t, Ops.total()); }); } catch (e) { console.warn(e); }
+    { const n = Ops.left(); if (!stack.length) render(true); if ([10, 5, 2, 1].includes(n)) toast(T2('المتبقي في النسخة التجريبية: ', 'ماوە لە وەشانی تاقیکاری: ') + Ops.w(n)); if (!n) { Beat.set('beat', ''); setTimeout(Beat.go, 2000); } }
+    clearTimeout(Ops.tm); Ops.tm = setTimeout(() => Ops.sync(true), 4000);
+  },
+  async sync(force) {
+    const lk = META.link; if (!PLAY || Ops.busy || location.hostname !== 'byteiraq.com' || NS !== 'dcp-' || !lk || !lk.p || navigator.onLine === false || (!force && !Beat.old('opsAt', 36e5))) return;
+    const C = window.Clouds && Clouds.b, cu = C && C.user && Sync.ready.b ? C.user() : null; if (!cu || cu.uid !== lk.uid || !C.useGet || !Lic.state().trial) return; Ops.busy = true;
+    try {
+      const was = Ops.free() + '|' + Ops.left(), j = await within(C.joinGet(), 2e4), d = Lic.r.dev, c = ((await within(C.useGet(), 2e4)) || {}).c || {}; let o = 0; Object.keys(c).forEach((k) => { if (k !== d) o += +c[k] || 0; });
+      Beat.set('opsFree', j && j.a ? lk.uid : ''); const me = Math.max(Lic.r.ops || 0, +c[d] || 0); if (me !== Lic.r.ops || o !== Lic.r.oth || Lic.r.othU !== lk.uid) { Lic.r.ops = me; Lic.r.oth = o; Lic.r.othU = lk.uid; await Lic.save(); }
+      if (me > (+c[d] || 0)) await within(C.useSet(d, me), 2e4); Beat.set('opsAt', Date.now());
+      if (was !== Ops.free() + '|' + Ops.left() && unlocked && !stack.length && !$('.lock')) render(true);
+    } catch (e) { console.warn(e); } finally { Ops.busy = false; }
+  }
+};
 const Key = {
   at: 0, busy: false,
-  due() { return document.visibilityState === 'visible' && Math.abs(Date.now() - Key.at) >= (Lic.state().ok ? 36e5 : 12e4); },
+  due() { return document.visibilityState === 'visible' && Math.abs(Date.now() - Key.at) >= (Lic.state().ok && !Ops.full() ? 36e5 : 12e4); },
   async go(force) {
     if (location.hostname !== 'byteiraq.com' || NS !== 'dcp-' || !db || !Lic.r.dev || Key.busy || (!force && (navigator.onLine === false || !Key.due()))) return;
     Key.busy = true; Key.at = Date.now();
@@ -1109,7 +1145,7 @@ function inboxPage() {
 /* رسالة BYTE تبقى بالعربية دائماً */
 const licWa = (why) => whats(BYTE_WA, raw('السلام عليكم') + '\n' + why + raw(': دقّة كاشير برو موبايل') + '\n' + raw('رمز الجهاز: ') + Lic.r.dev + (META.shop ? '\n' + raw('المحل: ') + META.shop : ''));
 const readLic = () => new Promise((ok) => pickFile('', async (f) => ok(f.size > 20000 ? 'x' : await f.text())));
-const licTitle = (s) => s.trial ? (L(176)+" ") + daysW(s.left) : s.ok ? (s.exp ? (L(177)+" ") + s.exp : (L(178))) : s.why;
+const licTitle = (s) => s.trial && PLAY ? Ops.title() : s.trial ? (L(176)+" ") + daysW(s.left) : s.ok ? (s.exp ? (L(177)+" ") + s.exp : (L(178))) : s.why;
 function licBody(why) {
   return `<div class="card between"><span>${L(179)}</span><b dir="ltr" style="font-size:22px;letter-spacing:1px">${Lic.r.dev}</b></div>${PLAY && !why ? `<button class="btn wh" data-a="licCopy">${L(181)}</button>` : `<div class="g2"><button class="btn gr" data-a="licWa" data-v="${why || ''}">${L(180)}</button><button class="btn wh" data-a="licCopy">${L(181)}</button></div>`}
     <button class="btn or" data-a="licFile" data-v="${why || ''}">${why ? (L(182)) : (L(183))}</button>${input('ltxt', (L(184)), '')}<button class="btn dk" data-a="licText" data-v="${why || ''}">${why ? (L(185)) : (L(186))}</button>`;
@@ -1156,7 +1192,7 @@ const Sync = {
   lib: null, ready: {}, seen: {},
   load(p) {
     p = p || (META.link && !META.link.p ? 'a' : 'b');
-    Sync.lib ||= new Promise((ok, no) => { if (window.Clouds) return ok(); const s = document.createElement('script'); s.src = 'fb/cloud4.js'; s.onload = () => ok(); s.onerror = () => { Sync.lib = null; s.remove(); no(new Error('network')); }; document.head.append(s); });
+    Sync.lib ||= new Promise((ok, no) => { if (window.Clouds) return ok(); const s = document.createElement('script'); s.src = 'fb/cloud5.js'; s.onload = () => ok(); s.onerror = () => { Sync.lib = null; s.remove(); no(new Error('network')); }; document.head.append(s); });
     return Sync.lib.then(() => Sync.ready[p] ||= Clouds[p].init(NS + 'app').catch((e) => { Sync.ready[p] = null; throw e; }));
   },
   use(p) { window.Cloud = Clouds[p]; },
@@ -1352,7 +1388,7 @@ const Join = {
       const u = await within(B().google(o.tok), 3e4);
       if (link) { if (u.uid !== link.uid) { await B().out(); throw new UserError(T2('هذا الهاتف مرتبط بالبريد ', 'ئەم مۆبایلە بەستراوە بە ئیمەیڵی ') + link.user); } Sync.use('b'); await Sync.start(); Pair.warm(); toast(L(511)); return; }
       const acc = await within(B().account(), 3e4), go = async () => {
-        Sync.use('b'); await Sync.attach(u.email, 'b'); await loadLogo(); resetCart(); closeAll(); render(); setTimeout(Join.tell, 500); Pair.warm();
+        Sync.use('b'); await Sync.attach(u.email, 'b'); await loadLogo(); resetCart(); closeAll(); render(); setTimeout(Join.tell, 500); setTimeout(() => Ops.sync(true), 1500); Pair.warm();
         ME = null; lockScreen(users().some((x) => x.pin) ? 'in' : 'new'); toast(T2('تم الدخول ببريدك', 'بە ئیمەیڵەکەت چوویتە ژوورەوە'));
       };
       if (acc && acc.base && (D.products.size || D.invoices.size)) {
@@ -1496,7 +1532,7 @@ const Pair = {
   /* اسم صاحب الهاتف ورمزه. إن كان الرمز مستعملاً عند غيره في المحل يُطلب رمز آخر */
   async me(o, pin) {
     let name = o.name; for (let i = 2; users().some((u) => norm(u.name) === norm(name)); i++) name = o.name + ' ' + i;
-    if (pin && !await whoIs(pin)) { ME = null; const u = await saveUser({ id: '', name, role: o.role, perms: o.perms, active: true, pin }); localStorage.removeItem(NS + 'pairU'); closeAll(); $('.lock:not(.splash)')?.remove(); ME = D.users.get(u.id) || u; $('#main').inert = false; unlocked = true; U.tab = 'home'; render(); gate(); toast(T2('تم ربط هاتفك بالمحل', 'مۆبایلەکەت بە دوکانەکەوە بەسترایەوە')); return; }
+    if (pin && !await whoIs(pin)) { ME = null; const u = await saveUser({ id: '', name, role: o.role, perms: o.perms, active: true, pin }); localStorage.removeItem(NS + 'pairU'); closeAll(); $('.lock:not(.splash)')?.remove(); ME = D.users.get(u.id) || u; setTimeout(() => Ops.sync(true), 1000); $('#main').inert = false; unlocked = true; U.tab = 'home'; render(); gate(); toast(T2('تم ربط هاتفك بالمحل', 'مۆبایلەکەت بە دوکانەکەوە بەسترایەوە')); return; }
     closeAll(); const s = open('page', () => page(T2('اختر رمزك السري', 'کۆدی نهێنیت هەڵبژێرە'), `${pin ? `<div class="debt">${T2('هذا الرمز لا يصلح في هذا المحل. اختر رمزاً آخر.', 'ئەم کۆدە لەم دوکانەدا ناگونجێت. کۆدێکی تر هەڵبژێرە.')}</div>` : ''}${input('ppin', T2('رمزك السري: 4 أرقام', 'کۆدی نهێنیت: 4 ژمارە'), '', { pass: 1 })}`, `<button class="btn or big" data-a="pairSend">${L(305)}</button>`));
     s.send = async () => { const p = digits(val('ppin')).trim(); if (!/^\d{4}$/.test(p)) throw new UserError(L(77)); s.end = null; await Pair.me(o, p); }; s.end = () => setTimeout(() => Pair.me(o, ''), 0);
   },
@@ -1623,7 +1659,7 @@ const match = (p) => { const q = norm(U.q); return !q || norm(p.name).includes(q
 const more = (n) => n > U.max ? `<button class="btn wh" data-a="more" style="margin-top:12px">${L(218)}${fmt(n - U.max)})</button>` : '';
 const FAV = '\u0001fav';
 const cats = () => [...new Set(products().map((p) => p.cat).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ar'));
-const licNote = () => { const s = Lic.state(); return s.ok && (s.trial || (s.left >= 0 && s.left <= 7)) ? `<button class="card between" style="width:100%;margin-top:22px" data-a="goSet" data-v="lic"><span>${s.trial ? (L(220)) : (L(221))}</span><b style="color:#A84300">${L(219)} ${daysW(s.left)}</b></button>` : ''; };
+const licNote = () => { const s = Lic.state(); if (PLAY && s.trial) return Ops.note(); return s.ok && (s.trial || (s.left >= 0 && s.left <= 7)) ? `<button class="card between" style="width:100%;margin-top:22px" data-a="goSet" data-v="lic"><span>${s.trial ? (L(220)) : (L(221))}</span><b style="color:#A84300">${L(219)} ${daysW(s.left)}</b></button>` : ''; };
 const VIEWS = {
   home() {
     const t = day0(Date.now()), all = can('rep'), r = report(t, t, all ? '' : ME.id), neg = products().filter((p) => p.qty < 0);
@@ -1849,7 +1885,7 @@ function setPage() {
       bar: barTab, gen: () => `${langPick()}${input('sname', (L(83)), META.shop)}${input('sphone', (L(415)), META.phone, { tel: 1 })}${input('saddr', (L(416)), META.address)}<div class="card between"><span>${META.logo ? `<img src="${esc(META.logo)}" alt="${L(417)}" style="max-height:48px;max-width:120px;display:block">` : (L(417))}</span><span class="row"><button class="btn" data-a="logo">${META.logo ? (L(418)) : (L(419))}</button>${META.logo ? ("<button class=\"btn rd\" data-a=\"logoDel\">"+L(420)+"</button>") : ''}</span></div><button class="btn or" data-a="saveSet">${L(305)}</button><button class="btn dk" data-a="pinChange">${L(410)}</button><button class="btn wh" data-a="lock">${L(411)}</button><div class="card between"><span>${L(412)}</span><b id="wk">${wakeText()}</b></div>`,
       bak: () => (`<div class="card stack" id="gdBox">${gdBox()}</div><div class="card stack"><p style="line-height:26px">${L(421)}</p><span class="mut">${L(422)} ${META.lastExport ? dstr(META.lastExport) + ' ' + tstr(META.lastExport) : (L(426))}</span></div><button class="btn or" data-a="export">${isIOS() ? L(423) : PC ? T2('حفظ نسخة على الحاسبة', 'پاشەکەوتکردنی وێنەیەک لەسەر کۆمپیوتەر') : L(703)}</button>${jsonShare() ? `<button class="btn wh" data-a="exportShare">${L(704)}</button>` : ''}<button class="btn dk" data-a="${META.link ? 'bakLinked' : 'import'}">${L(428)}</button>${META.link ? `<p class="mut">${L(427)}</p>` : ''}<button class="btn wh" data-a="testBak">${L(424)}</button><p class="mut">${L(425)}</p>`),
       safe: () => `<button class="btn or" data-a="check">${L(429)}</button><h2 style="font-size:16px">${L(430)}</h2>${D.log.size ? `<div class="list">${[...D.log.values()].sort((a, b) => b.ts - a.ts).slice(0, 80).map((l) => `<div class="li"><span class="g"><span class="nm">${esc(l.text)}</span><br><span class="mut">${dstr(l.ts)} ${tstr(l.ts)}${l.by ? ' · ' + esc(un(l.by)) : ''}</span></span></div>`).join('')}</div>` : ("<div class=\"empty\">"+L(431)+"</div>")}`,
-      lic: () => { const s = Lic.state(); return `<div class="sumline ${s.ok ? '' : 'bad'}" style="font-size:16px">${esc(licTitle(s))}</div>${s.ok && !s.trial && !s.exp ? `<div class="card between"><span>${L(179)}</span><b dir="ltr">${Lic.r.dev}</b></div>` : licBody()}`; },
+      lic: () => { const s = Lic.state(); return `<div class="sumline ${s.ok && !Ops.full() ? '' : 'bad'}" style="font-size:16px">${esc(licTitle(s))}</div>${s.ok && !s.trial && !s.exp ? `<div class="card between"><span>${L(179)}</span><b dir="ltr">${Lic.r.dev}</b></div>` : licBody()}`; },
       about: () => `<div class="card" style="background:#2E2F34;color:#fff;padding:24px">${BRAND(84)}</div>${!canInst() ? '' : ("<button class=\"btn or\" data-a=\"install\">"+(onPhone() ? L(434) : L(656))+"</button>")}${PLAY ? '' : `<button class="btn wh" data-a="shareApp">${L(432)}</button>`}<div class="card between"><span>${L(433)}</span><b>${VER}${NS === 'dcp-' ? '' : (" "+L(435))}</b></div><div class="card between"><span>${L(335)}</span><b dir="ltr">0786 749 2096</b></div><p class="mut" style="line-height:24px">${L(783)}</p><button class="btn wh" data-a="privacy">${T2('سياسة الخصوصية', 'سیاسەتی تایبەتمەندی')}</button>`
     };
     return page((L(216)), `<div class="chips" style="padding:0;margin:0 -16px;padding-inline:16px">${tabs.map(([k, t]) => `<button class="chip ${U.set === k ? 'on' : ''}" data-a="setTab" data-v="${k}">${t}</button>`).join('')}</div>${B[U.set]()}`);
@@ -1951,7 +1987,7 @@ const gBtn = () => `<button class="btn wh big" style="gap:10px;border:1px solid 
 function welcome() {
   $('.lock:not(.splash)')?.remove(); const el = document.createElement('div'); el.className = 'lock'; $('#app').append(el); $('#main').inert = true;
   const lg = (v, t) => `<button class="btn dk2" style="width:auto;min-height:44px;padding:0 22px${KU === (v === 'ku') ? ';border-color:#FF7A1A' : ''}" data-a="lang" data-v="${v}">${raw(t)}</button>`;
-  el.innerHTML = `${BRAND(84)}<div class="stack" style="width:100%;max-width:360px"><p style="text-align:center;line-height:26px">${T2('كاشير لمحلك على هاتفك، جرّبه شهراً كاملاً', 'کاشێر بۆ دوکانەکەت لەسەر مۆبایلەکەت، مانگێکی تەواو تاقی بکەرەوە')}</p>${gBtn()}<button class="btn dk2 big" data-w="pair">${svg('M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM20 14v6h-6')}${T2('ربط بمحل موجود', 'بەستنەوە بە دوکانێکی هەبوو')}</button><p class="tip" style="margin-top:-4px">${T2('للكاشير أو المدير الثاني: امسح رمز QR من هاتف صاحب المحل', 'بۆ کاشێر یان بەڕێوەبەری دووەم: کۆدی QR لە مۆبایلی خاوەن دوکان سکان بکە')}</p>${canInst() ? `<button class="btn dk2" data-a="install">${svg('M12 4v11M7.500 11L12 15.500 16.500 11M5 20h14')}${onPhone() ? L(434) : L(656)}</button>` : ''}<div class="row" style="justify-content:center;gap:10px">${lg('ar', 'العربية')}${lg('ku', 'کوردی')}</div><button data-w="login" style="background:none;border:0;padding:0 12px;color:inherit;opacity:.85;text-decoration:underline;min-height:44px;font-size:14px">${T2('لديّ حساب برقم الهاتف', 'هەژمارم بە ژمارەی مۆبایل هەیە')}</button></div>`;
+  el.innerHTML = `${BRAND(84)}<div class="stack" style="width:100%;max-width:360px"><p style="text-align:center;line-height:26px">${T2('كاشير لمحلك على هاتفك، جرّبه بـ100 عملية بيع', 'کاشێر بۆ دوکانەکەت لەسەر مۆبایلەکەت، بە 100 کرداری فرۆشتن تاقی بکەرەوە')}</p>${gBtn()}<button class="btn dk2 big" data-w="pair">${svg('M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM20 14v6h-6')}${T2('ربط بمحل موجود', 'بەستنەوە بە دوکانێکی هەبوو')}</button><p class="tip" style="margin-top:-4px">${T2('للكاشير أو المدير الثاني: امسح رمز QR من هاتف صاحب المحل', 'بۆ کاشێر یان بەڕێوەبەری دووەم: کۆدی QR لە مۆبایلی خاوەن دوکان سکان بکە')}</p>${canInst() ? `<button class="btn dk2" data-a="install">${svg('M12 4v11M7.500 11L12 15.500 16.500 11M5 20h14')}${onPhone() ? L(434) : L(656)}</button>` : ''}<div class="row" style="justify-content:center;gap:10px">${lg('ar', 'العربية')}${lg('ku', 'کوردی')}</div><button data-w="login" style="background:none;border:0;padding:0 12px;color:inherit;opacity:.85;text-decoration:underline;min-height:44px;font-size:14px">${T2('لديّ حساب برقم الهاتف', 'هەژمارم بە ژمارەی مۆبایل هەیە')}</button></div>`;
   el.onclick = (e) => { const b = e.target.closest('[data-w]'); if (!b) return; el.remove(); $('#main').inert = false; if (b.dataset.w === 'pair') Pair.scan(true).catch(oops); else accPage(b.dataset.w, true); };
 }
 Sync.onChange = () => { const h = synText(); document.querySelectorAll('#syn,.synb').forEach((e) => e.innerHTML = h); };
@@ -2580,17 +2616,18 @@ const A = {
   async gen(v) { await genCodes([v]); setLab(v, 1); render(true); toast((L(566))); }, async genAll() { const n = await genCodes(products().filter((p) => !p.code).map((p) => p.id)); if (U.labF === 'no') U.labF = ''; render(); toast((L(567)+" ") + n + (" "+L(142))); },
   labQty() { products().filter((p) => p.code && match(p)).forEach((p) => { const n = Math.min(1000, Math.floor(p.qty)); if (n > 0) U.lab.set(p.id, n); else U.lab.delete(p.id); }); list(); }, labClear() { U.lab.clear(); list(); },
   lInc: (v) => setLab(v, (U.lab.get(v) || 0) + 1), lDec: (v) => setLab(v, (U.lab.get(v) || 0) - 1), labView, labPrint: () => printLabels(topS().job()), labPdf: () => shareFile(labelPDF(topS().job()), (L(568))),
-  cancelSale() { const s = topS(); ask((L(279)), (L(569)), (L(279)), () => { resetCart(); close(); if (s && s.scan) s.clear(); list(); toast((L(570))); }, 1); }, resume() { U.resume = false; list(); },
+  cancelSale() { const s = topS(); ask((L(279)), (L(569)), (L(279)), () => { if (U.cart.size) Ops.hit(); resetCart(); close(); if (s && s.scan) s.clear(); list(); toast((L(570))); }, 1); }, resume() { U.resume = false; list(); },
   tab(v) { if (v === 'owe' && no('owe')) return; if (v !== U.tab && !stack.length) { HIST = OLDER = null; OLD.clear(); } U.resume = v === 'sale' && U.tab !== 'sale' && U.cart.size > 0; U.tab = v; U.q = ''; U.max = 60; render(); }, cat(v) { U.cat = v; render(); }, low(v) { U.lowOnly = v; U.max = 60; render(); }, debtors(v) { U.debtOnly = !!v; render(); }, more() { U.max += 60; list(); },
   add(v) { addCart(v, 1); }, cart: cartPage, inc: (v) => setQty(v, cl(v).n + 1), dec: (v) => setQty(v, cl(v).n - 1),
   boxOf(v) { const e = putCart(v + '#', cl(v + '#').n + 1); if (e) toast(e, 1); redraw(); list(); }, mode(v) { U.debt = !!v; if (!v) U.paid = 0; redraw(); if (v && !U.cid) pickPage(); }, pick: pickPage,
   setCust(v) { U.cid = v; close(); redraw(); }, async quick() { const c = await saveCustomer({ name: topS().name(), phone: '', open: 0 }); U.cid = c.id; close(); redraw(); },
-  clear() { ask((L(318)), (L(571)), (L(572)), () => { resetCart(); closeAll(); render(); }, 1); },
-  async sell(v) { if (Date.now() - badQty < 700) return; const inv = await sell({ items: [...U.cart.keys()].map(cl).map((l) => l.box ? { pid: l.p.id, box: l.n } : { pid: l.p.id, qty: l.n }), disc: U.disc, debt: U.debt, cid: U.cid, paid: U.paid }); $('.toast')?.remove(); resetCart(); closeAll(); render(); invPage(inv.id, true); autoSnap(); GD.auto(); if (v === 'p') try { await printDoc(invoiceDoc(inv), prn().copies); } catch (e) { console.warn(e); toast((L(573)), 1); } },
+  clear() { ask((L(318)), (L(571)), (L(572)), () => { if (U.cart.size) Ops.hit(); resetCart(); closeAll(); render(); }, 1); },
+  opsLic() { closeAll(); A.goSet('lic'); },
+  async sell(v) { if (Date.now() - badQty < 700 || Ops.wall()) return; const inv = await sell({ items: [...U.cart.keys()].map(cl).map((l) => l.box ? { pid: l.p.id, box: l.n } : { pid: l.p.id, qty: l.n }), disc: U.disc, debt: U.debt, cid: U.cid, paid: U.paid }); $('.toast')?.remove(); resetCart(); closeAll(); render(); invPage(inv.id, true); await Ops.hit(); autoSnap(); GD.auto(); if (v === 'p') try { await printDoc(invoiceDoc(inv), prn().copies); } catch (e) { console.warn(e); toast((L(573)), 1); } },
   newSale() { closeAll(); U.tab = 'sale'; U.q = ''; render(); }, async inv(v) { if (await needInv(v)) invPage(v); }, async older() { const n = U.max; await loadOlder(norm(U.q)); U.max = n + 60; list(); },
-  invWa(v) { const i = invOf(v); whats(i.phone, invText(i)); }, invPdf: (v) => sharePDF(invoiceDoc(invOf(v))), invPrint: (v) => printDoc(invoiceDoc(invOf(v)), prn().copies),
+  invWa(v) { if (Ops.wall()) return; const i = invOf(v); Ops.hit(); whats(i.phone, invText(i)); }, invPdf(v) { if (Ops.wall()) return; Ops.hit(); return sharePDF(invoiceDoc(invOf(v))); }, invPrint(v) { if (Ops.wall()) return; Ops.hit(); return printDoc(invoiceDoc(invOf(v)), prn().copies); },
   ret: retPage, rInc: (v) => topS().set(v, (topS().W[v] || 0) + 1), rDec: (v) => topS().set(v, (topS().W[v] || 0) - 1), rAll: () => topS().all(),
-  async rSave() { const s = topS(), r = await giveBack(s.inv, s.W); close(); redraw(); render(true); toast(r.toDebt && r.cash ? (L(574)+" ") + money(r.toDebt) + (" "+L(575)+" ") + money(r.cash) : r.toDebt ? (L(574)+" ") + money(r.toDebt) + (" "+L(576)) : (L(577)+" ") + money(r.cash) + (" "+L(578))); },
+  async rSave() { const s = topS(), r = await giveBack(s.inv, s.W); Ops.hit(); close(); redraw(); render(true); toast(r.toDebt && r.cash ? (L(574)+" ") + money(r.toDebt) + (" "+L(575)+" ") + money(r.cash) : r.toDebt ? (L(574)+" ") + money(r.toDebt) + (" "+L(576)) : (L(577)+" ") + money(r.cash) + (" "+L(578))); },
   prod: (v) => prodPage(v), pickPic: picPage, sugPic: (v) => topS().setPic(v), picCat: (v) => topS().cat(v), setPic: (v) => topS().pick(v),
   async fav(v) { const p = await atomic((put) => { const o = D.products.get(v); return put('products', { ...o, fav: !o.fav }); }, true); list(); toast((p.fav ? (L(660)) : (L(661))) + ' ' + p.name); },
    async saveProd(v) { const s = topS(), f = s.read(); if (oddPrice(f)) return ask((L(579)), `${L(580)} <b>${money(f.price)}</b> ${L(581)} <b>${L(582)}</b>${L(583)}${fmt(f.pack)} ${L(584)}`, (L(585)), async () => { close(); await A.saveNow(s, f, v); }); return A.saveNow(s, f, v); },
@@ -2856,7 +2893,7 @@ const Beat = {
     D.invoices.forEach((i) => { if (i.ts <= n) { if (i.ts > last) last = i.ts; if (i.ts >= from) c++; } });
     /* رمز مشتق من المعرّف العشوائي للحساب وليس من رقم الهاتف، ليُحسب المحل واحداً وإن تعددت هواتفه */
     const h = META.link ? [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(META.link.uid)))].slice(0, 8).map((x) => x.toString(16).padStart(2, '0')).join('') : '';
-    return { v: VER, l: Lic.back ? 'c' : !s.ok ? 'e' : s.trial ? 't' : 'a', x: s.ok && s.left >= 0 ? n + s.left * DAY : 0, o: isIOS() ? 'i' : /Android/.test(navigator.userAgent) ? 'a' : 'o', h, f: Lic.r.start, s: last, n: Math.min(c, 9999) };
+    return { v: VER, l: Lic.back ? 'c' : !s.ok || (PLAY && s.trial && Ops.full()) ? 'e' : s.trial ? 't' : 'a', x: PLAY && s.trial ? Ops.code() : s.ok && s.left >= 0 ? n + s.left * DAY : 0, o: isIOS() ? 'i' : /Android/.test(navigator.userAgent) ? 'a' : 'o', h, f: Lic.r.start, s: last, n: Math.min(c, 9999) };
   },
   send(d) {
     const fields = {}; Object.keys(d).forEach((k) => fields[k] = typeof d[k] === 'number' ? { integerValue: String(Math.round(d[k])) } : { stringValue: d[k] });
@@ -2878,7 +2915,7 @@ const Beat = {
     } catch (e) { console.warn(e); } finally { Beat.busy = false; }
   }
 };
-setInterval(() => { Use.tick(); if (Beat.due()) Beat.go(); if (Stop.due()) Stop.go(); if (Key.due()) Key.go(); if (News.due()) News.go(); News.show(); }, 15000);
+setInterval(() => { Use.tick(); if (Beat.due()) Beat.go(); if (Stop.due()) Stop.go(); if (Key.due()) Key.go(); if (News.due()) News.go(); News.show(); if (Beat.old('opsAt', 36e5) && document.visibilityState === 'visible') Ops.sync(); }, 15000);
 window.addEventListener('online', () => { setTimeout(Beat.go, 8000); setTimeout(Stop.go, 3000); setTimeout(Key.go, 3500); setTimeout(News.go, 4000); });
 window.addEventListener('pagehide', () => Use.tick());
 /* إذا رجعت الموافقة في نافذة أخرى من البرنامج */
@@ -2894,7 +2931,7 @@ async function boot() {
     navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {});
     await Promise.all([document.fonts.load('600 20px Cairo', (L(653))), document.fonts.load('800 20px Cairo', (L(653))), loadLogo()]).catch(() => {});
     const old = users().some((u) => u.pin); let back = null; try { const r = JSON.parse(sessionStorage.getItem(NS + 'res')); sessionStorage.removeItem(NS + 'res'); const u = r && Date.now() - r.t < 15000 && D.users.get(r.id); if (u && u.active !== false && !u.del) back = u; } catch (e) {}
-    if (back) ME = back; render(); back ? (unlocked = true, A.goSet(isAdmin() ? 'gen' : 'me'), gate()) : Pair.left() ? Pair.me(Pair.left(), '') : old ? lockScreen('in') : META.link ? lockScreen('new') : Pair.hash ? setTimeout(() => Pair.go(true), 2200) : welcome(); autoSnap(); if (!old && !META.link && !back) { const o = Join.back(); if (o) { $('.lock:not(.splash)')?.remove(); setTimeout(() => Join.finish(o, true), 2200); } } GD.back(); if (META.link) Sync.start(); if (isIOS()) setTimeout(pickEngine, 1200); setTimeout(keepPics, 5000); setTimeout(Beat.go, 9000); setTimeout(Stop.go, 4000); setTimeout(Key.go, 4500); setTimeout(Join.tell, 11000); setTimeout(News.go, 5000);
+    if (back) ME = back; render(); back ? (unlocked = true, A.goSet(isAdmin() ? 'gen' : 'me'), gate()) : Pair.left() ? Pair.me(Pair.left(), '') : old ? lockScreen('in') : META.link ? lockScreen('new') : Pair.hash ? setTimeout(() => Pair.go(true), 2200) : welcome(); autoSnap(); if (!old && !META.link && !back) { const o = Join.back(); if (o) { $('.lock:not(.splash)')?.remove(); setTimeout(() => Join.finish(o, true), 2200); } } GD.back(); if (META.link) Sync.start(); if (isIOS()) setTimeout(pickEngine, 1200); setTimeout(keepPics, 5000); setTimeout(Beat.go, 9000); setTimeout(Stop.go, 4000); setTimeout(Key.go, 4500); setTimeout(Join.tell, 11000); setTimeout(Ops.sync, 9000); setTimeout(News.go, 5000);
     if (location.protocol === 'https:' || location.hostname === 'localhost') { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch((e) => console.warn(e)); if (!PLAY && !installed() && !old && /Android|iPhone|iPad|iPod/.test(navigator.userAgent) || (!installed() && !old && isIOS())) installPage(true); }
     history.pushState(1, ''); window.addEventListener('popstate', () => { history.pushState(1, ''); if ($('.lock')) return; if (stack.length) close(); else if (U.tab !== 'home') A.tab('home'); });
   } catch (e) { console.error(e); sp.innerHTML = ("<p style=\"line-height:30px;text-align:center;font-size:17px\">"+L(654)+"</p>"); return; }
