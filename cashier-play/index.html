@@ -209,7 +209,7 @@ if (KU) {
 
 /* دقّة كاشير برو موبايل — الحسابات والحفظ */
 'use strict';
-const VER = '1.5.2', NS = 'dcp-', DBN = 'diqqa-cashier-play';
+const VER = '1.6.0', NS = 'dcp-', DBN = 'diqqa-cashier-play';
 const STORES = ['products', 'customers', 'invoices', 'returns', 'payments', 'moves', 'log', 'users', 'snaps', 'meta', 'out'];
 const DATA = ['products', 'customers', 'invoices', 'returns', 'payments', 'moves', 'log', 'users'];
 const D = {}; DATA.forEach((s) => D[s] = new Map());
@@ -1156,7 +1156,7 @@ const Sync = {
   lib: null, ready: {}, seen: {},
   load(p) {
     p = p || (META.link && !META.link.p ? 'a' : 'b');
-    Sync.lib ||= new Promise((ok, no) => { if (window.Clouds) return ok(); const s = document.createElement('script'); s.src = 'fb/cloud3.js'; s.onload = () => ok(); s.onerror = () => { Sync.lib = null; s.remove(); no(new Error('network')); }; document.head.append(s); });
+    Sync.lib ||= new Promise((ok, no) => { if (window.Clouds) return ok(); const s = document.createElement('script'); s.src = 'fb/cloud4.js'; s.onload = () => ok(); s.onerror = () => { Sync.lib = null; s.remove(); no(new Error('network')); }; document.head.append(s); });
     return Sync.lib.then(() => Sync.ready[p] ||= Clouds[p].init(NS + 'app').catch((e) => { Sync.ready[p] = null; throw e; }));
   },
   use(p) { window.Cloud = Clouds[p]; },
@@ -1350,9 +1350,9 @@ const Join = {
       const B = () => window.Clouds.b, link = META.link; await within(Sync.load('b'), 3e4);
       if (link && !isMail(link.user)) return;
       const u = await within(B().google(o.tok), 3e4);
-      if (link) { if (u.uid !== link.uid) { await B().out(); throw new UserError(T2('هذا الهاتف مرتبط بالبريد ', 'ئەم مۆبایلە بەستراوە بە ئیمەیڵی ') + link.user); } Sync.use('b'); await Sync.start(); toast(L(511)); return; }
+      if (link) { if (u.uid !== link.uid) { await B().out(); throw new UserError(T2('هذا الهاتف مرتبط بالبريد ', 'ئەم مۆبایلە بەستراوە بە ئیمەیڵی ') + link.user); } Sync.use('b'); await Sync.start(); Pair.warm(); toast(L(511)); return; }
       const acc = await within(B().account(), 3e4), go = async () => {
-        Sync.use('b'); await Sync.attach(u.email, 'b'); await loadLogo(); resetCart(); closeAll(); render(); setTimeout(Join.tell, 500);
+        Sync.use('b'); await Sync.attach(u.email, 'b'); await loadLogo(); resetCart(); closeAll(); render(); setTimeout(Join.tell, 500); Pair.warm();
         ME = null; lockScreen(users().some((x) => x.pin) ? 'in' : 'new'); toast(T2('تم الدخول ببريدك', 'بە ئیمەیڵەکەت چوویتە ژوورەوە'));
       };
       if (acc && acc.base && (D.products.size || D.invoices.size)) {
@@ -1365,7 +1365,7 @@ const Join = {
   },
   /* حساب جديد أو تغيّر اسم المحل: مرة واحدة لكل تغيير. والبريد الذي ينتظر الإضافة إلى Google Play يُسأل عنه كل ساعة */
   async tell() {
-    const lk = META.link; if (location.hostname !== 'byteiraq.com' || NS !== 'dcp-' || !lk || !lk.p || navigator.onLine === false || Sync.st === 'login' || Sync.st === 'off') return;
+    const lk = META.link; if (location.hostname !== 'byteiraq.com' || NS !== 'dcp-' || !lk || !lk.p || lk.q || navigator.onLine === false || Sync.st === 'login' || Sync.st === 'off') return;
     const C = window.Clouds && Clouds.b, cu = C && C.user && Sync.ready.b ? C.user() : null; if (!cu || cu.uid !== lk.uid || !cu.email) return;
     const inP = localStorageGet('inPlay') ? 1 : 0, sig = [lk.uid, META.shop || '', inP].join('|'), g = isMail(lk.user) && onAndroid() ? 1 : 0, wait = g && Beat.get('joined') !== '1';
     if (Beat.get('join') === sig && !(wait && Beat.old('joinAt', 36e5))) return;
@@ -1383,11 +1383,128 @@ const Join = {
   TEST: 'https://play.google.com/apps/testing/com.byteiraq.cashiermobile', APP: 'https://play.google.com/store/apps/details?id=com.byteiraq.cashiermobile',
   /* بطاقة الشاشة الرئيسية بعد إضافة البريد إلى قائمة المختبِرين، وتختفي بعد فتح التطبيق المنزّل من Google Play */
   note() {
-    if (!isAdmin() || !onAndroid() || !META.link || !isMail(META.link.user) || Beat.get('joined') !== '1' || localStorageGet('inPlay')) return '';
+    if (!isAdmin() || !onAndroid() || !META.link || META.link.q || !isMail(META.link.user) || Beat.get('joined') !== '1' || localStorageGet('inPlay')) return '';
     return `<div class="card stack" style="margin-bottom:14px"><b>${T2('نسختك على Google Play جاهزة', 'وەشانەکەت لە Google Play ئامادەیە')}</b><p style="line-height:27px">${T2('افتح الزر الأول واضغط «الانضمام»، ثم نزّل التطبيق من الزر الثاني. استعمل البريد نفسه: ', 'دوگمەی یەکەم بکەرەوە و بەشداری بکە، پاشان ئەپەکە لە دوگمەی دووەم دابەزێنە. هەمان ئیمەیڵ بەکاربهێنە: ')}<bdi dir="ltr" style="overflow-wrap:anywhere">${esc(META.link.user)}</bdi></p>${gdBtn('playJoin', 'or', T2('1. انضم إلى التجربة', '1. بەشداری تاقیکردنەوە بکە'))}${gdBtn('playGet', 'dk', T2('2. نزّل التطبيق', '2. ئەپەکە دابەزێنە'))}</div>`;
   }
 };
 if (document.referrer.startsWith('android-app://com.byteiraq.cashiermobile') || /[?&]store=play\b/.test(location.search)) localStorageSet('inPlay', 1);
+/* ربط حساب ثانٍ برمز QR (1.6.0): المدير يعرض الرمز، والهاتف الجديد يمسحه ويكتب اسمه ورمزه السري، ثم يختار المدير: مدير أو كاشير أو رفض.
+   الرمز يحمل رقماً عشوائياً لوثيقة مؤقتة pairs لا غير، ويعمل مرة واحدة خلال 5 دقائق. مفتاح الحساب لا يُرسل إلا بعد الموافقة، ومشفّراً لذلك الهاتف وحده.
+   والرمز السري يبقى في هاتف صاحبه ولا يصل إلى المدير */
+const Pair = {
+  h: null, j: null, hash: '', AL: 'abcdefghjkmnpqrstuvwxyz23456789',
+  rnd(n, al) { return [...crypto.getRandomValues(new Uint8Array(n))].map((x) => al[x % al.length]).join(''); },
+  b: (u) => btoa(String.fromCharCode(...new Uint8Array(u))),
+  gen: () => crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveKey']),
+  pub: async (k) => Pair.b(await crypto.subtle.exportKey('raw', k.publicKey)),
+  aes: async (k, p) => crypto.subtle.deriveKey({ name: 'ECDH', public: await crypto.subtle.importKey('raw', unb64(p), { name: 'ECDH', namedCurve: 'P-256' }, false, []) }, k.privateKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']),
+  async lock(p, o) { const k = await Pair.gen(), iv = crypto.getRandomValues(new Uint8Array(12)); return JSON.stringify({ q: await Pair.pub(k), i: Pair.b(iv), c: Pair.b(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await Pair.aes(k, p), new TextEncoder().encode(JSON.stringify(o)))) }); },
+  async open(k, t) { const o = JSON.parse(t); return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(o.i) }, await Pair.aes(k, o.q), unb64(o.c)))); },
+  /* مفتاح دخول الهواتف المربوطة. حساب Gmail بلا كلمة مرور، فيُنشأ له مفتاح عشوائي مرة واحدة ويُحفظ في الحساب نفسه */
+  async key() {
+    if (!isMail(META.link.user)) { const k = Sync.k || (Sync.pw ? await keyOf(META.link.user, Sync.pw.p) : ''); if (!k) throw new UserError(T2('اكتب كلمة مرور المحل أولاً في هذه الصفحة، ثم حاول مرة أخرى', 'سەرەتا وشەی نهێنی دوکانەکە لەم پەڕەیەدا بنووسە، پاشان دووبارە هەوڵ بدەرەوە')); return k; }
+    const a = await within(Cloud.account(), 2e4); if (a && a.lk) return a.lk; const k = Pair.rnd(32, B32); await within(Cloud.setPass(k), 2e4); await within(Cloud.save({ lk: k }), 2e4); return k;
+  },
+  warm() { if (META.link && META.link.p && isMail(META.link.user) && !META.link.q) Pair.key().catch((e) => console.warn(e)); },
+
+  /* ===== هاتف المدير ===== */
+  async show() {
+    if (!isAdmin()) return; if (!META.link || Sync.st === 'login') throw new UserError(T2('ادخل بحسابك أولاً', 'سەرەتا بە هەژمارەکەت بچۆ ژوورەوە')); if (!META.link.p) throw new UserError(T2('ينتقل حساب المحل الآن. حاول بعد دقائق', 'هەژماری دوکان ئێستا دەگوازرێتەوە. دوای چەند خولەکێک هەوڵ بدەرەوە'));
+    toast(L(510));
+    try { await Pair.key(); } catch (e) { if (e && e.code === 'auth/requires-recent-login') return ask(T2('أكّد بريدك مرة واحدة', 'جارێک ئیمەیڵەکەت دڵنیا بکەرەوە'), T2('لربط حساب ثانٍ نحتاج أن تدخل ببريدك مرة أخرى الآن. بياناتك تبقى كما هي.', 'بۆ بەستنەوەی هەژماری دووەم پێویستە ئێستا دووبارە بە ئیمەیڵەکەت بچیتە ژوورەوە. داتاکانت وەک خۆیان دەمێننەوە.'), T2('الدخول ببريد Gmail', 'چوونەژوورەوە بە Gmail'), () => Join.start()); throw cloudErr(e); }
+    Pair.stop(); const old = Beat.get('pairOld'); if (old) Cloud.pairDel(old).catch(() => {});
+    const id = Pair.rnd(28, Pair.AL); try { await within(Cloud.pairSet(id, { u: META.link.uid, s: 0 }, true), 2e4); } catch (e) { throw cloudErr(e); } Beat.set('pairOld', id); $('.toast')?.remove();
+    Pair.h = { id, till: Date.now() + 3e5, s: 0 }; Pair.h.tm = setInterval(Pair.look, 3000);
+    const pg = open('page', () => page(T2('ربط حساب ثانٍ', 'بەستنەوەی هەژماری دووەم'), `<div class="card stack" style="align-items:center;text-align:center"><canvas id="qrc" role="img" aria-label="${T2('رمز QR للربط', 'کۆدی QR بۆ بەستنەوە')}" style="width:min(270px,72vw);height:auto;image-rendering:pixelated"></canvas><b role="status">${T2('بانتظار الهاتف الثاني…', 'چاوەڕێی مۆبایلی دووەم…')}</b><span class="mut">${T2('يعمل مرة واحدة، وينتهي بعد 5 دقائق', 'یەک جار کار دەکات و دوای 5 خولەک بەسەردەچێت')}</span></div><div class="card"><ol style="padding-inline-start:22px;line-height:30px"><li>${T2('افتح البرنامج على الهاتف الثاني', 'بەرنامەکە لەسەر مۆبایلی دووەم بکەرەوە')}</li><li>${T2('اضغط «ربط بمحل موجود» وامسح هذا الرمز', '«بەستنەوە بە دوکانێکی هەبوو» دابگرە و ئەم کۆدە سکان بکە')}</li><li>${T2('يكتب صاحبه اسمه ورمزه السري، ثم تختار أنت: مدير أو كاشير', 'خاوەنەکەی ناو و کۆدی نهێنی خۆی دەنووسێت، پاشان تۆ هەڵدەبژێریت: بەڕێوەبەر یان کاشێر')}</li></ol></div><p class="mut">${T2('لا تعرض الرمز إلا لمن يعمل معك في هذا المحل.', 'کۆدەکە تەنها پیشانی ئەو کەسانە بدە کە لەم دوکانەدا لەگەڵت کار دەکەن.')}</p>`), () => Pair.qr(id)); Pair.h.pg = pg;
+  },
+  qr(id) {
+    const c = $('#qrc'); if (!c) return; const m = ZXing.QRCodeEncoder.encode('https://byteiraq.com/cashier-play/#link=' + id, ZXing.QRCodeDecoderErrorCorrectionLevel.M, new Map()).getMatrix(), n = m.getWidth(), k = 8; c.width = c.height = (n + 8) * k;
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.width); x.fillStyle = '#000'; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (m.get(j, i)) x.fillRect((j + 4) * k, (i + 4) * k, k, k);
+  },
+  stop(del) { const h = Pair.h; if (!h) return; clearInterval(h.tm); Pair.h = null; if (del) Cloud.pairDel(h.id).catch(() => {}); if (h.pg && stack.includes(h.pg) && topS() === h.pg) close(); },
+  async look() {
+    const h = Pair.h; if (!h || h.busy || document.visibilityState !== 'visible') return; h.busy = true;
+    try {
+      const d = await within(Cloud.pairGet(h.id), 1e4); if (Pair.h !== h) return;
+      if (!d) { const nm = h.ok && h.nm; Pair.stop(); if (nm) { toast(T2('تم ربط هاتف ', 'مۆبایلی بەسترایەوە: ') + nm); render(true); } return; }
+      if (d.s === 1 && !h.ok) { if (h.s === 0) { h.s = 1; h.till = Date.now() + 6e5; h.nm = String(d.n || '').slice(0, 30); navigator.vibrate && navigator.vibrate(150); } if (!h.dlg && unlocked && !$('.lock') && !busy) Pair.decide(d); return; }
+      if (Date.now() > h.till) { Pair.stop(true); if (!h.ok) toast(T2('انتهت مدة الرمز. اعرض رمزاً جديداً', 'ماوەی کۆدەکە بەسەرچوو. کۆدێکی نوێ پیشان بدە'), 1); }
+    } catch (e) { console.warn(e); } finally { h.busy = false; }
+  },
+  decide(d) {
+    const h = Pair.h; if (h.pg && topS() === h.pg) close(); h.pg = null; h.d = d;
+    h.dlg = open('dim', () => `<div class="pop"><h2>${T2('طلب دخول إلى محلك', 'داوای چوونەژوورەوە بۆ دوکانەکەت')}</h2><p style="line-height:28px"><b style="font-size:20px">${esc(h.nm)}</b><br>${{ a: T2('هاتف أندرويد', 'مۆبایلی ئەندرۆید'), i: T2('آيفون', 'ئایفۆن') }[d.o] || T2('حاسبة', 'کۆمپیوتەر')}</p><p class="mut" style="line-height:25px">${T2('المدير يرى كل شيء. والكاشير يبيع، وتحدد صلاحياته من «المستخدمون».', 'بەڕێوەبەر هەموو شتێک دەبینێت. کاشێر دەفرۆشێت و مافەکانی لە «بەکارهێنەران» دیاری دەکەیت.')}</p><button class="btn or" data-a="pairOk" data-v="seller">${T2('كاشير', 'کاشێر')}</button><button class="btn dk" data-a="pairOk" data-v="admin">${T2('مدير', 'بەڕێوەبەر')}</button><button class="btn rd" data-a="pairOk" data-v="">${T2('رفض', 'ڕەتکردنەوە')}</button></div>`); h.dlg.end = () => { h.dlg = null; };
+  },
+  async answer(role) {
+    const h = Pair.h; if (!h || !h.d) return close();
+    try {
+      if (!role) { await within(Cloud.pairSet(h.id, { s: 3 }), 2e4); h.ok = 1; close(); Pair.stop(); return toast(T2('رُفض الطلب', 'داواکارییەکە ڕەتکرایەوە')); }
+      const nm = h.nm.trim(); let name = nm; for (let i = 2; users().some((u) => norm(u.name) === norm(name)); i++) name = nm + ' ' + i; h.nm = name;
+      const k = await Pair.lock(h.d.p, { u: META.link.user, k: await Pair.key(), name, role, perms: role === 'admin' ? {} : { debt: 1, pay: 1, cust: 1 } });
+      await within(Cloud.pairSet(h.id, { s: 2, k }), 2e4); h.ok = 1; close(); toast(T2('جارٍ ربط الهاتف…', 'مۆبایلەکە دەبەسترێتەوە…'));
+    } catch (e) { throw cloudErr(e); }
+  },
+
+  /* ===== الهاتف الجديد ===== */
+  async scan(first) {
+    let live = true, st = null, done = false; const s = open('page', () => page(T2('ربط بمحل موجود', 'بەستنەوە بە دوکانێکی هەبوو'), `<p style="line-height:27px">${T2('اطلب من المدير أن يفتح: الإعدادات، ثم حساب المحل، ثم «ربط حساب ثانٍ»، ووجّه الكاميرا إلى الرمز.', 'داوا لە بەڕێوەبەر بکە بیکاتەوە: ڕێکخستنەکان، پاشان هەژماری دوکان، پاشان «بەستنەوەی هەژماری دووەم»، و کامێراکە بۆ کۆدەکە ڕابگرە.')}</p><div style="position:relative;width:100%;max-width:360px;aspect-ratio:1;margin:0 auto;border-radius:22px;overflow:hidden;background:#111"><video id="qrv" playsinline muted style="width:100%;height:100%;object-fit:cover"></video><i style="position:absolute;inset:14%;border:3px solid #FF7A1A;border-radius:18px"></i></div><p id="qrm" role="status" style="text-align:center;line-height:26px;font-weight:700"></p>`));
+    s.end = () => { live = false; st && st.getTracks().forEach((t) => t.stop()); if (first && !done) welcome(); };
+    const say = (t) => { const m = $('#qrm', s.el); if (m) m.textContent = t; };
+    try { st = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 1280 } } }); } catch (e) { console.warn(e); return say(T2('اسمح باستعمال الكاميرا، أو امسح الرمز بكاميرا الهاتف نفسها وافتح الرابط.', 'ڕێگە بە کامێرا بدە، یان کۆدەکە بە کامێرای مۆبایلەکە سکان بکە و بەستەرەکە بکەرەوە.')); }
+    if (!live) return st.getTracks().forEach((t) => t.stop()); const v = $('#qrv', s.el); v.srcObject = st; await v.play().catch(() => {});
+    let nat = null; try { if ('BarcodeDetector' in window && (await BarcodeDetector.getSupportedFormats()).includes('qr_code')) nat = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) {}
+    const c = document.createElement('canvas'), N = 480; c.width = c.height = N; const x = c.getContext('2d', { willReadFrequently: true });
+    while (live) {
+      await new Promise((ok) => setTimeout(ok, 160)); if (!live || !v.videoWidth) continue; const q = Math.min(v.videoWidth, v.videoHeight); x.drawImage(v, (v.videoWidth - q) / 2, (v.videoHeight - q) / 2, q, q, 0, 0, N, N); let t = '';
+      try { if (nat) t = ((await nat.detect(c))[0] || {}).rawValue || ''; } catch (e) { nat = null; }
+      if (!t) try { const p = x.getImageData(0, 0, N, N).data, g = new Uint8ClampedArray(N * N); for (let i = 0; i < g.length; i++) g[i] = (p[i * 4] * 3 + p[i * 4 + 1] * 6 + p[i * 4 + 2]) / 10; t = new ZXing.QRCodeReader().decode(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.RGBLuminanceSource(g, N, N)))).getText(); } catch (e) {}
+      if (!t || !live) continue; const m = /#link=([a-z2-9]{28})$/.exec(t); if (!m) { say(T2('هذا ليس رمز ربط من البرنامج', 'ئەمە کۆدی بەستنەوەی بەرنامەکە نییە')); continue; }
+      navigator.vibrate && navigator.vibrate(80); done = true; close(); Pair.form(m[1], first);
+    }
+  },
+  form(id, first) {
+    let ok = false; const s = open('page', () => page(T2('ربط بمحل موجود', 'بەستنەوە بە دوکانێکی هەبوو'), `${input('pnm', T2('اسمك', 'ناوت'), '', { ph: T2('مثلاً: علي', 'بۆ نموونە: عەلی') })}${input('ppin', T2('رمزك السري: 4 أرقام', 'کۆدی نهێنیت: 4 ژمارە'), '', { pass: 1 })}${input('ppin2', T2('أعد كتابة الرمز', 'کۆدەکە دووبارە بنووسەرەوە'), '', { pass: 1 })}<p class="mut" style="line-height:25px">${T2('تدخل بهذا الرمز كل مرة، ولا يراه المدير.', 'هەموو جارێک بەم کۆدە دەچیتە ژوورەوە و بەڕێوەبەر نایبینێت.')}</p>${D.products.size || D.invoices.size ? `<div class="debt">${L(503)}</div>` : ''}`, `<button class="btn or big" data-a="pairSend">${T2('إرسال الطلب إلى المدير', 'ناردنی داواکاری بۆ بەڕێوەبەر')}</button>`));
+    ['ppin', 'ppin2'].forEach((i) => { const e = $('#' + i); if (e) { e.inputMode = 'numeric'; e.maxLength = 4; } });
+    s.end = () => { if (first && !ok) welcome(); };
+    s.send = async () => {
+      const n = val('pnm').trim(), p = digits(val('ppin')).trim(); if (!n) throw new UserError(T2('اكتب اسمك', 'ناوت بنووسە')); if (!/^\d{4}$/.test(p)) throw new UserError(L(77)); if (p !== digits(val('ppin2')).trim()) throw new UserError(T2('الرمزان غير متطابقين', 'دوو کۆدەکە وەک یەک نین'));
+      const gone = new UserError(T2('انتهت مدة الرمز أو استُعمل. اطلب رمزاً جديداً من المدير', 'ماوەی کۆدەکە بەسەرچووە یان بەکارهاتووە. کۆدێکی نوێ لە بەڕێوەبەر داوا بکە'));
+      try { await within(Sync.load('b'), 3e4); const B = Clouds.b, d = await within(B.pairGet(id), 2e4); if (!d || d.s !== 0) throw gone; const k = await Pair.gen(); try { await within(B.pairSet(id, { s: 1, n: n.slice(0, 30), p: await Pair.pub(k), d: Lic.r.dev, o: isIOS() ? 'i' : onAndroid() ? 'a' : 'o' }), 2e4); } catch (e) { if (e && e.code === 'permission-denied') throw gone; throw e; } ok = true; close(); Pair.wait(id, k, p, first); }
+      catch (e) { throw cloudErr(e); }
+    };
+  },
+  wait(id, k, pin, first) {
+    const till = Date.now() + 6e5; let on = true, run = false, ok = false;
+    const s = open('page', () => page(T2('بانتظار موافقة المدير', 'چاوەڕێی ڕەزامەندی بەڕێوەبەر'), `<div class="card stack" style="text-align:center"><b style="font-size:19px" role="status" id="pws">${T2('وصل طلبك إلى هاتف المدير', 'داواکارییەکەت گەیشتە مۆبایلی بەڕێوەبەر')}</b><p style="line-height:27px">${T2('يفتح البرنامج هنا وحده بعد أن يوافق. أبقِ هذه الشاشة مفتوحة.', 'دوای ڕەزامەندی ئەو، بەرنامەکە لێرە خۆی دەکرێتەوە. ئەم شاشەیە بە کراوەیی بهێڵەرەوە.')}</p></div>`));
+    const back = (t) => { on = false; clearInterval(tm); if (topS() === s) { ok = true; close(); } toast(t, 1); if (first && !META.link) welcome(); };
+    s.end = () => { if (ok) return; on = false; clearInterval(tm); if (first && !META.link) welcome(); };
+    const tm = setInterval(async () => {
+      if (!on || run) return; run = true;
+      try {
+        const d = await within(Clouds.b.pairGet(id), 1e4); if (!on) return;
+        if (!d || Date.now() > till) return back(T2('انتهت مدة الطلب. اطلب رمزاً جديداً من المدير', 'ماوەی داواکارییەکە بەسەرچوو. کۆدێکی نوێ لە بەڕێوەبەر داوا بکە'));
+        if (d.s === 3) { Clouds.b.pairDel(id).catch(() => {}); return back(T2('لم يوافق المدير على الطلب', 'بەڕێوەبەر ڕەزامەندی لەسەر داواکارییەکە نەدا')); }
+        if (d.s === 2) { on = false; clearInterval(tm); const m = $('#pws'); if (m) m.textContent = T2('وافق المدير. جارٍ تنزيل بيانات المحل…', 'بەڕێوەبەر ڕازی بوو. داتاکانی دوکان دادەبەزن…'); try { await Pair.enter(await Pair.open(k, d.k), pin); Clouds.b.pairDel(id).catch(() => {}); } catch (e) { back(cloudErr(e).message); } }
+      } catch (e) { console.warn(e); } finally { run = false; }
+    }, 3000); s.tm = tm;
+  },
+  async enter(o, pin) {
+    await within(Clouds.b.login(isMail(o.u) ? o.u : mailOf(o.u), o.k), 3e4); Sync.use('b'); const me = { name: o.name, role: o.role, perms: o.perms || {} };
+    try { localStorage.setItem(NS + 'pairU', JSON.stringify(me)); await Sync.attach(o.u, 'b'); } catch (e) { if (!META.link) localStorage.removeItem(NS + 'pairU'); throw e; }
+    await atomicLocal((m) => { m.link = { ...m.link, q: 1 }; }); await loadLogo(); resetCart(); await Pair.me(me, pin);
+  },
+  /* اسم صاحب الهاتف ورمزه. إن كان الرمز مستعملاً عند غيره في المحل يُطلب رمز آخر */
+  async me(o, pin) {
+    let name = o.name; for (let i = 2; users().some((u) => norm(u.name) === norm(name)); i++) name = o.name + ' ' + i;
+    if (pin && !await whoIs(pin)) { ME = null; const u = await saveUser({ id: '', name, role: o.role, perms: o.perms, active: true, pin }); localStorage.removeItem(NS + 'pairU'); closeAll(); $('.lock:not(.splash)')?.remove(); ME = D.users.get(u.id) || u; $('#main').inert = false; unlocked = true; U.tab = 'home'; render(); gate(); toast(T2('تم ربط هاتفك بالمحل', 'مۆبایلەکەت بە دوکانەکەوە بەسترایەوە')); return; }
+    closeAll(); const s = open('page', () => page(T2('اختر رمزك السري', 'کۆدی نهێنیت هەڵبژێرە'), `${pin ? `<div class="debt">${T2('هذا الرمز لا يصلح في هذا المحل. اختر رمزاً آخر.', 'ئەم کۆدە لەم دوکانەدا ناگونجێت. کۆدێکی تر هەڵبژێرە.')}</div>` : ''}${input('ppin', T2('رمزك السري: 4 أرقام', 'کۆدی نهێنیت: 4 ژمارە'), '', { pass: 1 })}`, `<button class="btn or big" data-a="pairSend">${L(305)}</button>`));
+    s.send = async () => { const p = digits(val('ppin')).trim(); if (!/^\d{4}$/.test(p)) throw new UserError(L(77)); s.end = null; await Pair.me(o, p); }; s.end = () => setTimeout(() => Pair.me(o, ''), 0);
+  },
+  left() { try { return META.link && META.link.q ? JSON.parse(localStorage.getItem(NS + 'pairU')) : null; } catch (e) { return null; } },
+  /* فُتح البرنامج من كاميرا الهاتف */
+  go(first) { const id = Pair.hash; if (!id) return; Pair.hash = ''; if (META.link) return toast(T2('هذا الهاتف مرتبط بمحل. ألغِ الربط من الإعدادات أولاً', 'ئەم مۆبایلە بە دوکانێکەوە بەستراوە. سەرەتا لە ڕێکخستنەکان پچڕێنە'), 1); Pair.form(id, first); }
+};
+{ const m = /^#link=([a-z2-9]{28})$/.exec(location.hash); if (m) { Pair.hash = m[1]; history.replaceState(null, '', location.pathname + location.search); } }
 const atomicLocal = (f) => { const p = queue.then(() => run((_, m) => f(m), 0, false, true)); queue = p.catch(() => {}); return p; };
 window.addEventListener('online', () => { if (META.link) { Sync.un ? Sync.show() : Sync.start(); Sync.kick(); } }); window.addEventListener('offline', () => Sync.show());
 
@@ -1761,9 +1878,9 @@ const ops = (n) => n === 1 ? (L(453)) : n === 2 ? (L(454)) : count(n, (L(455)), 
 const synText = () => Sync.st === 'login' ? ("<i class=\"d r\"></i>"+L(457)+"") : (Sync.st === 'on' ? Sync.pend ? ("<i class=\"d y\"></i>"+L(458)+"") : ("<i class=\"d g\"></i>"+L(459)+"") : ("<i class=\"d y\"></i>"+L(460)+"")) + (Sync.pend ? '، ' + ops(Sync.pend) + (" "+L(461)) : '');
 const acLabel = (u) => isMail(u) ? T2('البريد', 'ئیمەیڵ') : isPhone(u) ? (L(462)) : (L(463));
 function shopTab() {
-  if (!META.link) return `<div class="card stack"><b>${L(464)}</b><p style="line-height:26px">${L(465)}</p></div>${gBtn()}<button class="btn or" data-a="acc" data-v="create">${L(466)}</button><button class="btn dk" data-a="acc" data-v="login">${L(467)}</button>`;
+  if (!META.link) return `<div class="card stack"><b>${L(464)}</b><p style="line-height:26px">${L(465)}</p></div>${gBtn()}<button class="btn dk" data-a="pairScan">${T2('ربط بمحل موجود', 'بەستنەوە بە دوکانێکی هەبوو')}</button><button class="btn wh" data-a="acc" data-v="login">${T2('لديّ حساب برقم الهاتف', 'هەژمارم بە ژمارەی مۆبایل هەیە')}</button>`;
   const mail = isMail(META.link.user), pw = mail || Sync.st === 'login' ? '' : Sync.pw ? `<div class="card between"><span>${L(468)}</span><span class="row" style="gap:10px;min-width:0"><b dir="ltr" id="spw" style="overflow-wrap:anywhere;user-select:text;-webkit-user-select:text">${esc(Sync.pw.p)}</b><button class="btn" style="width:auto;min-height:44px;padding:0 16px" data-a="pwCopy">${L(469)}</button></span></div>` : `<div class="card stack">${input('pwin', (L(471)), '', { pass: 1 })}<button class="btn dk" data-a="pwSave">${L(470)}</button></div>`;
-  return `<div class="card between"><span>${acLabel(META.link.user)}</span><b dir="ltr">${esc(META.link.user)}</b></div>${pw}<div class="card between"><span>${L(472)}</span><b class="synb">${synText()}</b></div>${Sync.st === 'login' ? ("<button class=\"btn or\" data-a=\"acc\" data-v=\"login\">"+L(477)+"</button>") : ''}<button class="btn dk" data-a="phones">${L(473)}</button>${mail ? '' : `<button class="btn wh" data-a="acc" data-v="pass">${L(474)}</button><p class="mut">${L(475)}</p>`}<button class="btn rd" data-a="leave">${L(476)}</button><button class="btn rd" data-a="accDel">${T2('طلب حذف حساب المحل', 'داوای سڕینەوەی هەژماری دوکان')}</button>`;
+  return `<div class="card between"><span>${acLabel(META.link.user)}</span><b dir="ltr">${esc(META.link.user)}</b></div>${pw}<div class="card between"><span>${L(472)}</span><b class="synb">${synText()}</b></div>${Sync.st === 'login' ? ("<button class=\"btn or\" data-a=\"acc\" data-v=\"login\">"+L(477)+"</button>") : ''}<button class="btn or" data-a="pairShow">${T2('ربط حساب ثانٍ', 'بەستنەوەی هەژماری دووەم')}</button><p class="mut" style="margin-top:-6px">${T2('لهاتف كاشير أو مدير في المحل نفسه', 'بۆ مۆبایلی کاشێر یان بەڕێوەبەر لە هەمان دوکان')}</p><button class="btn dk" data-a="phones">${L(473)}</button>${mail ? '' : `<button class="btn wh" data-a="acc" data-v="pass">${L(474)}</button><p class="mut">${L(475)}</p>`}<button class="btn rd" data-a="leave">${L(476)}</button><button class="btn rd" data-a="accDel">${T2('طلب حذف حساب المحل', 'داوای سڕینەوەی هەژماری دوکان')}</button>`;
 }
 const usersTab = () => `<div class="list">${users().sort((a, b) => a.ts - b.ts).map((u) => `<button class="li" data-a="user" data-v="${u.id}"><span class="g"><span class="nm">${esc(un(u.name))}</span><br><span class="mut">${u.role === 'admin' ? (L(480)) : (L(481))}${u.active === false ? (L(482)) : ''}</span></span></button>`).join('')}</div><button class="btn or" data-a="user">${svg(P.plus)}${L(478)}</button><p class="mut">${L(479)}</p>`;
 function userPage(id) {
@@ -1834,8 +1951,8 @@ const gBtn = () => `<button class="btn wh big" style="gap:10px;border:1px solid 
 function welcome() {
   $('.lock:not(.splash)')?.remove(); const el = document.createElement('div'); el.className = 'lock'; $('#app').append(el); $('#main').inert = true;
   const lg = (v, t) => `<button class="btn dk2" style="width:auto;min-height:44px;padding:0 22px${KU === (v === 'ku') ? ';border-color:#FF7A1A' : ''}" data-a="lang" data-v="${v}">${raw(t)}</button>`;
-  el.innerHTML = `${BRAND(84)}<div class="stack" style="width:100%;max-width:360px"><p style="text-align:center;line-height:26px">${T2('كاشير لمحلك على هاتفك، جرّبه شهراً كاملاً', 'کاشێر بۆ دوکانەکەت لەسەر مۆبایلەکەت، مانگێکی تەواو تاقی بکەرەوە')}</p>${gBtn()}<div class="row" style="gap:10px;align-items:center;opacity:.75"><i style="flex:1;border-top:1px solid #77787f"></i>${T2('أو برقم الهاتف', 'یان بە ژمارەی مۆبایل')}<i style="flex:1;border-top:1px solid #77787f"></i></div><div class="g2"><button class="btn or" data-w="create">${T2('حساب جديد', 'هەژماری نوێ')}</button><button class="btn dk2" data-w="login">${T2('لديّ حساب', 'هەژمارم هەیە')}</button></div><button class="btn dk2" data-w="later">${PC ? T2('العمل على هذه الحاسبة فقط', 'کارکردن تەنها لەسەر ئەم کۆمپیوتەرە') : L(524)}</button>${canInst() ? `<button class="btn dk2" data-a="install">${svg('M12 4v11M7.500 11L12 15.500 16.500 11M5 20h14')}${onPhone() ? L(434) : L(656)}</button>` : ''}<div class="row" style="justify-content:center;gap:10px">${lg('ar', 'العربية')}${lg('ku', 'کوردی')}</div></div>`;
-  el.onclick = (e) => { const b = e.target.closest('[data-w]'); if (!b) return; el.remove(); $('#main').inert = false; if (b.dataset.w === 'later') lockScreen('new'); else accPage(b.dataset.w, true); };
+  el.innerHTML = `${BRAND(84)}<div class="stack" style="width:100%;max-width:360px"><p style="text-align:center;line-height:26px">${T2('كاشير لمحلك على هاتفك، جرّبه شهراً كاملاً', 'کاشێر بۆ دوکانەکەت لەسەر مۆبایلەکەت، مانگێکی تەواو تاقی بکەرەوە')}</p>${gBtn()}<button class="btn dk2 big" data-w="pair">${svg('M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM20 14v6h-6')}${T2('ربط بمحل موجود', 'بەستنەوە بە دوکانێکی هەبوو')}</button><p class="tip" style="margin-top:-4px">${T2('للكاشير أو المدير الثاني: امسح رمز QR من هاتف صاحب المحل', 'بۆ کاشێر یان بەڕێوەبەری دووەم: کۆدی QR لە مۆبایلی خاوەن دوکان سکان بکە')}</p>${canInst() ? `<button class="btn dk2" data-a="install">${svg('M12 4v11M7.500 11L12 15.500 16.500 11M5 20h14')}${onPhone() ? L(434) : L(656)}</button>` : ''}<div class="row" style="justify-content:center;gap:10px">${lg('ar', 'العربية')}${lg('ku', 'کوردی')}</div><button data-w="login" style="background:none;border:0;padding:0 12px;color:inherit;opacity:.85;text-decoration:underline;min-height:44px;font-size:14px">${T2('لديّ حساب برقم الهاتف', 'هەژمارم بە ژمارەی مۆبایل هەیە')}</button></div>`;
+  el.onclick = (e) => { const b = e.target.closest('[data-w]'); if (!b) return; el.remove(); $('#main').inert = false; if (b.dataset.w === 'pair') Pair.scan(true).catch(oops); else accPage(b.dataset.w, true); };
 }
 Sync.onChange = () => { const h = synText(); document.querySelectorAll('#syn,.synb').forEach((e) => e.innerHTML = h); };
 let logoWas = '';
@@ -2347,7 +2464,7 @@ const GD = {
   },
   /* بعد الرجوع من Google وفتح البرنامج */
   async back() {
-    if (!unlocked) return; const jn = Join.back(); if (jn) return Join.finish(jn, false); let o = null; try { o = JSON.parse(localStorage.getItem(NS + 'gdRet')); localStorage.removeItem(NS + 'gdRet'); } catch (e) {}
+    if (!unlocked) return; if (Pair.hash) return Pair.go(false); const jn = Join.back(); if (jn) return Join.finish(jn, false); let o = null; try { o = JSON.parse(localStorage.getItem(NS + 'gdRet')); localStorage.removeItem(NS + 'gdRet'); } catch (e) {}
     if (!o || Date.now() - o.t > 9e5) return; if (isAdmin() && !$('.gate')) stack.length ? A.setTab('bak') : A.goSet('bak');
     try { GD.take(o); await GD.run(o.act); } catch (e) { GD.fail(e); }
   },
@@ -2443,8 +2560,9 @@ const A = {
   }, lookOpen: () => lookPage(), lookShot: () => topS().shot(), lookDone: () => topS().done(), lookDel: () => topS().wipe(), lookAdd: (v) => topS().pickLook(v), lookUndo: () => { const f = topS().undo; f && f(); }, lookBar: () => topS().bar(),
   cam(v) { try { localStorage.setItem(NS + 'cam', v); } catch (e) {} if (Look.on()) { if (camFront()) Look.stop(); return redraw(); } document.querySelectorAll('[data-a="cam"]').forEach((b) => { const on = b.dataset.v === (camFront() ? 'front' : 'back'); b.className = 'btn ' + (on ? 'dk' : 'wh'); b.setAttribute('aria-pressed', on); }); },
   lang(v) { if ((v === 'ku') === KU) return; if (U.cart.size) throw new UserError((L(553))); setLang(v); if (ME) try { sessionStorage.setItem(NS + 'res', JSON.stringify({ id: ME.id, t: Date.now() })); } catch (e) {} location.reload(); },
+  pairShow: () => Pair.show(), pairOk: (v) => Pair.answer(v), pairScan() { Pair.scan(false).catch(oops); }, pairSend: () => topS().send(),
   gmail: () => Join.start(), gmailLater() { localStorageSet('joinAsk', Date.now() + 3 * DAY); render(true); }, playJoin() { window.open(Join.TEST, '_blank', 'noopener'); }, playGet() { window.open(Join.APP, '_blank', 'noopener'); },
-  acc: (v) => v === 'login' && META.link && isMail(META.link.user) ? Join.start() : accPage(v), accGo: () => topS().go(), accKey: () => topS().to('key'), eye() { topS().el.querySelectorAll('#aold,#apass,#apass2').forEach((i) => { i.type = i.type === 'password' ? 'text' : 'password'; }); }, phones: phonesPage, keyDone() { const k = topS(); k.ok = 1; k.next(); }, async keyCopy() { try { await navigator.clipboard.writeText(topS().key); toast((L(554))); } catch (e) { toast((L(555)), 1); } },
+  acc(v) { if (v === 'login' && META.link && META.link.q) throw new UserError(T2('انتهى ربط هذا الهاتف. ألغِ الربط، ثم اطلب من المدير رمز QR جديداً', 'بەستنەوەی ئەم مۆبایلە بەسەرچوو. بیپچڕێنە، پاشان کۆدێکی QR نوێ لە بەڕێوەبەر داوا بکە')); return v === 'login' && META.link && isMail(META.link.user) ? Join.start() : accPage(v); }, accGo: () => topS().go(), accKey: () => topS().to('key'), eye() { topS().el.querySelectorAll('#aold,#apass,#apass2').forEach((i) => { i.type = i.type === 'password' ? 'text' : 'password'; }); }, phones: phonesPage, keyDone() { const k = topS(); k.ok = 1; k.next(); }, async keyCopy() { try { await navigator.clipboard.writeText(topS().key); toast((L(554))); } catch (e) { toast((L(555)), 1); } },
   keyShare() { const text = topS().key, no = () => whats('', text); navigator.share ? share({ text }, null, no) : no(); },
   leave() { ask((L(556)), (L(557)) + (Sync.pend ? (" "+L(558)+" ") + ops(Sync.pend) + (" "+L(559)) : ''), (L(560)), async () => { await Sync.leave(); close(); redraw(); render(true); toast((L(561))); }, 1); },
   user: userPage, uSet: (v) => topS().set(v), async userSave() { const u = await saveUser(topS().read()); if (ME && ME.id === u.id) ME = u; close(); redraw(); render(true); toast((L(562))); }, negs() { U.tab = 'stock'; U.lowOnly = '1'; U.q = ''; render(); },
@@ -2531,7 +2649,7 @@ function oops(e) { if (!(e instanceof UserError)) console.error(e); toast(e inst
 /* حماية ثانية: الأمر الذي لا يملك المستخدم صلاحيته لا يُنفّذ حتى لو ظهر زره */
 const NEED = { xTog: 'prod', xLife: 'prod', xClear: 'prod', lib: 'prod', libAdd: 'prod', libPick: 'prod', nearAdd: 'prod', prod: 'prod', lookOpen: 'prod', lookShot: 'prod', lookDone: 'prod', lookDel: 'prod', pickPic: 'prod', setPic: 'prod', sugPic: 'prod', saveProd: 'prod', delProd: 'prod', stockIn: 'prod', stockSave: 'prod', scanNew: 'prod', gen: 'prod', genAll: 'prod', demo: 'prod', ret: 'ret', rSave: 'ret', payOpen: 'pay', paySave: 'pay', cust: 'cust', custEdit: 'cust', saveCust: 'cust', quick: 'cust', delCust: 'cust', oweF: 'owe', oweDue: 'owe', supOpen: 'owe', sup: 'owe', supSave: 'owe', supDel: 'owe', oweNew: 'owe', oweSave: 'owe', oweSettle: 'owe', oweSettleSave: 'owe', oweRow: 'owe', oweVoid: 'admin', oweMode: 'owe', owePick: 'owe', oweSet: 'owe', oweQuick: 'owe', supPdf: 'owe', supPrint: 'owe', supWa: 'owe', todayRep: 'rep', preset: 'rep', repPdf: 'rep', cal: 'rep', user: 'admin', userSave: 'admin', export: 'admin', exportShare: 'admin', import: 'admin', gdLink: 'admin', gdNow: 'admin', gdOff: 'admin', gdLater: 'admin', gdList: 'admin', gdGet: 'admin', saveSet: 'admin', logo: 'admin', logoDel: 'admin', leave: 'admin', pwCopy: 'admin', pwSave: 'admin', phones: 'admin' };
 let busy = false;
-const FREE = ['gmail', 'privacy', 'newsOk', 'newsWa', 'stopWa', 'stopAsk', 'licWa', 'licCopy', 'licFile', 'licText', 'export', 'close', 'install', 'shareApp', 'lang', 'acc', 'accGo', 'accKey', 'eye', 'keyShare', 'keyCopy', 'keyDone'];
+const FREE = ['pairShow', 'pairOk', 'pairScan', 'pairSend', 'gmail', 'privacy', 'newsOk', 'newsWa', 'stopWa', 'stopAsk', 'licWa', 'licCopy', 'licFile', 'licText', 'export', 'close', 'install', 'shareApp', 'lang', 'acc', 'accGo', 'accKey', 'eye', 'keyShare', 'keyCopy', 'keyDone'];
 async function act(name, v, b) { if (busy) return; if (NEED[name] && no(NEED[name])) return; if (name === 'mode' && v && no('debt')) return; if (!FREE.includes(name) && !Lic.state().ok) return gate(); busy = true; b && b.classList.add('wait'); try { await A[name](v); } catch (e) { oops(e); } finally { busy = false; b && b.classList.remove('wait'); } }
 
 /* ===== الدخول ===== */
@@ -2577,7 +2695,7 @@ const instFlag = (v) => { try { if (v === undefined) return localStorage.getItem
 const canInst = () => !(PLAY && (localStorageGet('inPlay') || (onAndroid() && Beat.get('joined') === '1'))) && !installed() && (!!deferred || (onPhone() && !instFlag()));
 const instIcon = () => { sideNav(); if ($('#view .home') && !stack.length) render(true); };
 if (installed()) instFlag(true);
-window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; instFlag(false); inst && inst.draw(); instIcon(); if ($('.lock [data-w=create]') && !$('.lock [data-a=install]')) welcome(); });
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; instFlag(false); inst && inst.draw(); instIcon(); if ($('.lock [data-w=pair]') && !$('.lock [data-a=install]')) welcome(); });
 window.addEventListener('appinstalled', () => { deferred = null; instFlag(true); if (inst) { inst.done = true; inst.draw(); } instIcon(); });
 async function askInst() { const d = deferred; deferred = null; d.prompt(); const ok = (await d.userChoice).outcome === 'accepted'; if (ok) instFlag(true); instIcon(); return ok; }
 async function instNow() { if (!deferred) return installPage(); if (await askInst()) { installPage(); inst.done = true; inst.draw(); } }
@@ -2776,7 +2894,7 @@ async function boot() {
     navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {});
     await Promise.all([document.fonts.load('600 20px Cairo', (L(653))), document.fonts.load('800 20px Cairo', (L(653))), loadLogo()]).catch(() => {});
     const old = users().some((u) => u.pin); let back = null; try { const r = JSON.parse(sessionStorage.getItem(NS + 'res')); sessionStorage.removeItem(NS + 'res'); const u = r && Date.now() - r.t < 15000 && D.users.get(r.id); if (u && u.active !== false && !u.del) back = u; } catch (e) {}
-    if (back) ME = back; render(); back ? (unlocked = true, A.goSet(isAdmin() ? 'gen' : 'me'), gate()) : old ? lockScreen('in') : META.link ? lockScreen('new') : welcome(); autoSnap(); if (!old && !META.link && !back) { const o = Join.back(); if (o) { $('.lock:not(.splash)')?.remove(); setTimeout(() => Join.finish(o, true), 2200); } } GD.back(); if (META.link) Sync.start(); if (isIOS()) setTimeout(pickEngine, 1200); setTimeout(keepPics, 5000); setTimeout(Beat.go, 9000); setTimeout(Stop.go, 4000); setTimeout(Key.go, 4500); setTimeout(Join.tell, 11000); setTimeout(News.go, 5000);
+    if (back) ME = back; render(); back ? (unlocked = true, A.goSet(isAdmin() ? 'gen' : 'me'), gate()) : Pair.left() ? Pair.me(Pair.left(), '') : old ? lockScreen('in') : META.link ? lockScreen('new') : Pair.hash ? setTimeout(() => Pair.go(true), 2200) : welcome(); autoSnap(); if (!old && !META.link && !back) { const o = Join.back(); if (o) { $('.lock:not(.splash)')?.remove(); setTimeout(() => Join.finish(o, true), 2200); } } GD.back(); if (META.link) Sync.start(); if (isIOS()) setTimeout(pickEngine, 1200); setTimeout(keepPics, 5000); setTimeout(Beat.go, 9000); setTimeout(Stop.go, 4000); setTimeout(Key.go, 4500); setTimeout(Join.tell, 11000); setTimeout(News.go, 5000);
     if (location.protocol === 'https:' || location.hostname === 'localhost') { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch((e) => console.warn(e)); if (!PLAY && !installed() && !old && /Android|iPhone|iPad|iPod/.test(navigator.userAgent) || (!installed() && !old && isIOS())) installPage(true); }
     history.pushState(1, ''); window.addEventListener('popstate', () => { history.pushState(1, ''); if ($('.lock')) return; if (stack.length) close(); else if (U.tab !== 'home') A.tab('home'); });
   } catch (e) { console.error(e); sp.innerHTML = ("<p style=\"line-height:30px;text-align:center;font-size:17px\">"+L(654)+"</p>"); return; }
