@@ -100,12 +100,13 @@ function sentList() {
     return `<div class="card"><div class="hd"><strong>${all ? AUD[m.a][0] : m.c && CATS[m.c] ? CATS[m.c] : esc(to.map((id) => NAMES[id] || id).join('، '))}</strong><span class="mut">${ago(m.t)}</span><span class="tag">${m.k === 'i' ? 'مهمة' : 'عادية'}</span>${m.g ? '<span class="tag">للمدير</span>' : ''}<span class="tag ${seen ? 'y' : ''}">${seen ? 'ظهرت على ' + phones(seen) + (all ? '' : ' من ' + to.length) : 'لم تظهر بعد'}</span>${old ? '<span class="tag">انتهت مدتها</span>' : ''}</div><p>${esc(m.x)}</p><button type="button" class="mini" data-del="${esc(m.id)}">${ASK === 'del:' + m.id ? 'تأكيد الحذف' : 'إلغاء الرسالة'}</button></div>`;
   }).join('');
 }
+const sentCount = () => new Set(Object.values(NEWS || {}).flatMap((j) => list(j).map((m) => m.id))).size;
 let STOPS = null, ASK = '';
 let NAMES = {}, EVERY = 30, RULES = true, OPEN = new Set(), SORT = 'on';
 /* الترتيب وإخفاء قائمة الهواتف يُحفظان في هذا المتصفح */
 const OK = 'dcm-stats-sort', HK = 'dcm-stats-hide', SORTS = [['on', 'المتصل أولاً'], ['days', 'أيام الاستعمال'], ['hours', 'ساعات الاستعمال'], ['inv', 'فواتير البيع'], ['work', 'العمل الفعلي'], ['idle', 'الأطول انقطاعاً'], ['shop', 'محلات بأكثر من هاتف']];
 const CSORTS = [['', 'الافتراضي'], ['days', 'أيام الاستعمال'], ['hours', 'ساعات الاستعمال'], ['inv', 'فواتير البيع']], BY = { days: 'k', hours: 'm', inv: 'n' };
-SORT = SORTS.some(([k]) => k === read(OK, '')) ? read(OK, '') : 'on'; let HIDE = read(HK, 0) === 1, CSORT = '';
+SORT = SORTS.some(([k]) => k === read(OK, '')) ? read(OK, '') : 'on'; let HIDEM = read('dcm-stats-hidemsg', 1) === 1, HIDE = read(HK, 0) === 1, CSORT = '';
 const opts = (l, v) => l.map(([k, n]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${n}</option>`).join('');
 async function load(quick) {
   if (!S) { $('#re').hidden = true; $('#msg').textContent = ''; return show('login'); }
@@ -331,7 +332,7 @@ function draw() {
   <div class="two" style="margin-top:12px"><div class="card rows">${row('5 فواتير أو أكثر في آخر 7 أيام', c((s) => s.n >= 5))}${row('فتح البرنامج ولم يبع أبداً', c((s) => !s.s))}${row('توقف: لم يفتحه منذ 7 أيام', c((s) => s.t < wk))}${row('محلات تستعمل أكثر من هاتف', Object.values(R.reduce((o, r) => { if (r.h) o[r.h] = (o[r.h] || 0) + 1; return o; }, {})).filter((n) => n > 1).length)}</div>
   <div class="card rows">${row('هواتف في التجربة', p((r) => lic(r) === 't'))}${row('هواتف مفعّلة', p((r) => lic(r) === 'a'))}${row('هواتف انتهى ترخيصها أو تجربتها', p((r) => lic(r) === 'e'))}${row('هواتف أوقفتَ ترخيصها', p((r) => lic(r) === 's'))}</div>
   <div class="card rows">${['a', 'i', 'o'].map((k) => row(ON[k], p((r) => r.o === k))).join('')}</div><div class="card rows">${Object.keys(vers).sort((a, b) => b.localeCompare(a, 'en', { numeric: true })).slice(0, 6).map((v) => row('الإصدار ' + esc(v), vers[v])).join('') || row('الإصدارات', 0)}</div></div>
-  <h2>الرسائل</h2>${NEWS ? `<button type="button" class="btn" data-msg="">رسالة جديدة</button><div class="sent">${sentList() || '<p class="mut">لم تُرسل أي رسالة بعد.</p>'}</div>` : '<p class="mut">الرسائل تحتاج تحديث قواعد Firebase أولاً.</p>'}
+  <div class="hh"><h2>الرسائل${NEWS ? ' (' + sentCount() + ')' : ''}</h2>${NEWS ? `<button type="button" class="btn d" id="hideM" aria-expanded="${!HIDEM}">${HIDEM ? 'إظهار الرسائل' : 'إخفاء الرسائل'}</button>` : ''}</div>${NEWS ? `<button type="button" class="btn" data-msg="">رسالة جديدة</button>${HIDEM ? '' : `<div class="sent">${sentList() || '<p class="mut">لم تُرسل أي رسالة بعد.</p>'}</div>`}` : '<p class="mut">الرسائل تحتاج تحديث قواعد Firebase أولاً.</p>'}
   <div class="hh"><h2>الهواتف (${ROWS.length})</h2><button type="button" class="btn d" id="hide" aria-expanded="${!HIDE}">${HIDE ? 'إظهار الهواتف' : 'إخفاء الهواتف'}</button></div>${HIDE ? '' : `<div class="tools"><label>الترتيب<select id="sort">${opts(SORTS, SORT)}</select></label><label>إشارة الهواتف<select id="every" ${RULES ? '' : 'disabled'}>${[[30, 'كل نصف ساعة'], [60, 'كل ساعة'], [120, 'كل ساعتين'], [0, 'متوقفة']].map(([k, n]) => `<option value="${k}" ${k === EVERY ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
   <p class="mut" style="margin-bottom:10px">الأخضر: فُتح البرنامج خلال آخر ${EVERY ? dur(EVERY + 5) : 'مدة'}. الأحمر: مغلق أو دون إنترنت. اضغط على الهاتف لترى أيامه وتكتب اسم المحل. تغيير مدة الإشارة يصل إلى الهواتف خلال 6 ساعات.</p>
   ${show.map(card).join('') || `<p class="card">${G ? 'لا يوجد محل بأكثر من هاتف.' : 'لم تصل أي إشارة بعد.'}</p>`}`}
@@ -361,6 +362,7 @@ setInterval(() => { if (S && !document.hidden && !$('#out').hidden && !(document
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('button') || e.target;
   if (b.dataset.go) { const id = b.dataset.go; OPEN.add(id); draw(); let el = document.querySelector(`.dev[data-id="${id}"]`); if (!el) { CAT = ''; keep(CK, ''); HIDE = false; keep(HK, 0); draw(); el = document.querySelector(`.dev[data-id="${id}"]`); } if (el) { el.scrollIntoView({ block: 'start' }); el.querySelector('summary').focus(); } return; }
+  if (b.id === 'hideM') { HIDEM = !HIDEM; keep('dcm-stats-hidemsg', HIDEM ? 1 : 0); draw(); $('#hideM').focus(); return; }
   if (b.id === 'hide') { HIDE = !HIDE; keep(HK, HIDE ? 1 : 0); draw(); $('#hide').focus(); return; }
   if (b.dataset.end) { ER = b.dataset.end.split(',').map(Number); keep(EK, ER); draw(); const n = document.querySelector(`.chip[data-end="${ER}"]`); n && n.focus(); return; }
   if ('cat' in b.dataset) { CAT = CAT === b.dataset.cat ? '' : b.dataset.cat; if (CAT === 'acc') { SHOWN = LAST; JMAX = 20; } keep(CK, CAT); draw(); const n = document.querySelector(`.cat[data-cat="${CAT}"]`); n && n.focus(); return; }
