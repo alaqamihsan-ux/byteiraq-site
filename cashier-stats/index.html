@@ -21,6 +21,7 @@ dialog{border:0;border-radius:18px;padding:18px;width:min(560px,calc(100vw - 24p
 .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.hd strong{font-size:17px}.hd .id{font-size:13px;color:#5D5E66}.dot{width:14px;height:14px;border-radius:50%;background:#D12F27;flex:none}.on .dot{background:#1FA24A;box-shadow:0 0 0 4px #1FA24A33}.st{font-weight:800;color:#A3201A}.on .st{color:#14722F}
 .tag{font-size:12px;font-weight:600;border-radius:8px;padding:2px 8px;background:#E7E7EA}.tag.y{background:#DDF3E3;color:#0F5A25}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px 12px;margin-top:10px}.g span{display:block;font-size:12px;color:#5D5E66}.g b{font-size:16px}
 .more{border-top:1px solid #E7E7EA;padding:14px 16px}.nm{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.nm input{flex:1;min-width:150px}tr.z td{color:#A3201A;background:#FDF1F0}[hidden]{display:none!important}
+.nb{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:14px;padding:0 8px;background:#D12F27;color:#fff;font-size:15px;font-weight:800;margin-inline-start:8px}.acc{background:#fff;border-radius:16px;padding:14px 16px;margin-bottom:10px}.acc.new{box-shadow:inset 5px 0 #FF7A1A}.acc .ct{font-weight:800;overflow-wrap:anywhere;user-select:all}.acc .acts{margin-top:10px}.acc .acts .btn{flex:0 1 auto}.pill{display:inline-flex;align-items:center;gap:7px;font-weight:800;font-size:14px;border-radius:10px;padding:3px 10px}.pill i{width:11px;height:11px;border-radius:50%;background:currentColor;flex:none}.pill.a{background:#DDF3E3;color:#0F5A25}.pill.t{background:#DFEBFA;color:#0B4A8C}.pill.p{background:#FFE9D2;color:#8A4B00}.pill.e{background:#FBE3E1;color:#8E1B15}.pill.s{background:#2E2F34;color:#fff}#kR{font-weight:700;border-radius:12px;padding:10px 12px;background:#F1F1F3}#kR.ok{background:#DDF3E3;color:#0F5A25}#kR.no{background:#FBE3E1;color:#8E1B15}
 </style></head><body>
 <header><div class="in"><svg width="44" height="44" viewBox="0 0 104 104" aria-hidden="true"><path d="M14 30L52 8l38 22v44L52 96 14 74l12-7 26 15 26-15V37L52 22 26 37z" fill="#fff"/><path d="M52 32l17 10-17 10-17-10z" fill="#FF9C45"/><path d="M35 42l17 10v20L35 62z" fill="#FF7A1A"/><path d="M69 42L52 52v20l17-10z" fill="#E0620A"/></svg><div style="flex:1"><h1>إحصائيات كاشير برو موبايل</h1><p id="when">دقّة من BYTE للحلول البرمجية</p></div><button class="btn" id="re" hidden>تحديث</button></div></header>
 <main class="in"><form class="card login" id="login" hidden><h2 style="margin:0">دخول صاحب البرنامج</h2><p class="mut">ادخل بحساب محلك في كاشير برو موبايل.</p><label>رقم الهاتف<input id="u" type="tel" autocomplete="username" required></label><label>كلمة المرور<input id="p" type="password" autocomplete="current-password" required></label><button class="btn">دخول</button><p class="err" id="lerr" role="alert"></p></form>
@@ -32,7 +33,10 @@ dialog{border:0;border-radius:18px;padding:18px;width:min(560px,calc(100vw - 24p
 <div class="pair"><label>الشكل<select id="cK"><option value="n">عادية: بطاقة أعلى الشاشة الرئيسية</option><option value="i">مهمة: نافذة وسط الشاشة</option></select></label><label>زر واتساب<select id="cB"><option value="0">مراسلة BYTE واتساب</option><option value="1">إرسال صورة الوصل واتساب</option></select></label></div>
 <label class="ck"><input type="checkbox" id="cG" checked>يراها مدير المحل فقط</label><p id="cN" class="mut"></p><p id="cE" class="err" role="alert"></p>
 <div class="acts"><button type="button" class="btn" id="cGo">متابعة</button><button type="button" class="btn d" id="cNo">إلغاء</button></div></form></dialog>
-<script>
+<dialog id="key" aria-labelledby="keyT"><form method="dialog"><h2 id="keyT" style="margin:0">تفعيل</h2><p>رمز الجهاز: <b dir="ltr" id="kD"></b> <button type="button" class="mini" id="kC">نسخ الرمز</button></p>
+<label>السيريل<textarea id="kX" dir="ltr" spellcheck="false" autocomplete="off" placeholder="الصق هنا نص ملف الترخيص من خاتم دقّة"></textarea></label><label>أو اختر ملف الترخيص<input type="file" id="kF"></label><p id="kR" role="status">في خاتم دقّة: إصدار سيريل، ثم كاشير برو موبايل، ثم رمز الجهاز والمدة.</p>
+<div class="acts"><button type="button" class="btn" id="kGo" disabled>تفعيل الآن</button><button type="button" class="btn d" id="kNo">إلغاء</button></div></form></dialog>
+<script src="nacl.js"></script><script>
 'use strict';
 const KEY = 'AIzaSyA_F1SJfyXKhZ73VSvPJqLenSMyxx9IMQY', DOCS = 'https://firestore.googleapis.com/v1/projects/diqqa-cashier-mobile/databases/(default)/documents/', DAY = 864e5, SK = 'dcm-stats', MK = 'dcm-stats-mine';
 const $ = (s) => document.querySelector(s), esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
@@ -108,15 +112,16 @@ async function load(quick) {
   $('#re').disabled = true; $('#msg').textContent = 'جارٍ التحميل…';
   try {
     await token();
-    const rows = [], extra = Promise.all([doc('boss/names'), doc('config/beat'), stops(), quick ? undefined : coll('news'), quick ? undefined : coll('seen')]); let page = '';
+    const rows = [], extra = Promise.all([doc('boss/names'), doc('config/beat'), stops(), quick ? undefined : coll('news'), quick ? undefined : coll('seen'), quick ? fresh() : docs('joins'), quick ? undefined : docs('keys')]); let page = '';
     do {
       const r = await fetch(DOCS + 'pings?pageSize=300' + (page ? '&pageToken=' + encodeURIComponent(page) : ''), { headers: { Authorization: 'Bearer ' + await token() } });
       if (r.status === 403) { $('#msg').textContent = ''; $('#code').textContent = S.uid; $('#re').hidden = false; return show('no'); }
       if (r.status === 401) throw new Error('login'); if (!r.ok) throw new Error('net');
       const j = await r.json(); (j.documents || []).forEach((d) => { const o = { id: d.name.split('/').pop() }; for (const k in d.fields) o[k] = val(d.fields[k]); rows.push(o); }); page = j.nextPageToken;
     } while (page);
-    const [nm, cf, st, nw, sn] = await extra; if (nw !== undefined) NEWS = nw; if (sn) SEEN = sn; if (st !== undefined) STOPS = st; RULES = !!nm; NAMES = nm || {}; EVERY = cf && 'every' in cf ? cf.every : 30;
+    const [nm, cf, st, nw, sn, jn, ky] = await extra; if (jn !== undefined) JOINS = jn; if (ky !== undefined) KEYS = ky; await hashes(); if (nw !== undefined) NEWS = nw; if (sn) SEEN = sn; if (st !== undefined) STOPS = st; RULES = !!nm; NAMES = nm || {}; EVERY = cf && 'every' in cf ? cf.every : 30;
     ROWS = rows; $('#msg').textContent = ''; $('#when').textContent = 'آخر تحديث ' + clock(Date.now()); $('#re').hidden = false; draw(); show('out');
+    if (JOINS) { const top = Math.max(0, ...Object.values(JOINS).map((j) => j.t || 0)), n = Object.values(JOINS).filter((j) => j.t > SHOWN).length; document.title = (n ? '(' + n + ') ' : '') + 'إحصائيات كاشير برو موبايل'; if (top > LAST) { LAST = top; keep('dcm-stats-joinseen', LAST); } }
   } catch (e) {
     if (e.message === 'login') { S = T = null; keep(SK, null); $('#re').hidden = true; $('#msg').textContent = ''; show('login'); $('#lerr').textContent = 'انتهت الجلسة، ادخل من جديد'; }
     else { $('#re').hidden = false; $('#msg').textContent = 'تعذّر التحميل. تحقق من الإنترنت ثم اضغط «تحديث».'; }
@@ -147,7 +152,9 @@ let CAT = CATS[read(CK, '')] || read(CK, '') === 'end' ? read(CK, '') : '';
 /* سينتهي بعد: كل هاتف وحده. التجربة تنتهي بعد 7 أيام من بدايتها بالضبط، والترخيص المدفوع يصل يوم انتهائه في x، والدائم x فيه صفر. المدة بالأيام: 0 اليوم، 1 غداً */
 const EK = 'dcm-stats-end', QUICK = [[0, 0, 'اليوم'], [1, 1, 'غداً'], [2, 2, 'بعد يومين'], [1, 3, '1–3 أيام'], [1, 7, '1–7 أيام']];
 let ER = read(EK, null); if (!Array.isArray(ER) || ER.length !== 2 || !ER.every((n) => Number.isInteger(n) && n >= 0 && n <= 999)) ER = [1, 3];
-const endOf = (r) => off(r) ? 0 : r.l === 't' ? r.f + 7 * DAY : r.l === 'a' && r.x ? r.x : 0, inDays = (t) => Math.round((day0(t) - day0(Date.now())) / DAY);
+/* مدة التجربة: 7 أيام في نسخة الموقع و30 في نسخة المتجر. تُعرف من الإشارة نفسها: أيام مضت مع أيام باقية */
+const trial = (r) => r.l === 't' && r.x && Math.round((r.x - r.t) / DAY) + Math.floor((r.t - r.f) / DAY) > 15 ? 30 : 7;
+const endOf = (r) => off(r) ? 0 : r.l === 't' ? r.f + trial(r) * DAY : r.l === 'a' && r.x ? r.x : 0, inDays = (t) => Math.round((day0(t) - day0(Date.now())) / DAY);
 const sold7 = (r) => r.s >= day0(Date.now()) - 6 * DAY ? r.n || 0 : 0, wday = (t) => new Date(t).toLocaleDateString('ar-IQ', { weekday: 'long' });
 function ending() { const mine = read(MK, []), [a, b] = [Math.min(...ER), Math.max(...ER)]; return ROWS.filter((r) => { if (mine.includes(r.id)) return false; const e = endOf(r), d = e ? inDays(e) : -1; return d >= a && d <= b; }).sort((x, y) => inDays(endOf(x)) - inDays(endOf(y)) || sold7(y) - sold7(x) || endOf(x) - endOf(y)); }
 const endName = () => { const [a, b] = [Math.min(...ER), Math.max(...ER)], n = (d) => cnt(d, 'يوم', 'يومين', 'أيام', 'يوماً'); return a === b ? a === 0 ? 'تنتهي اليوم' : a === 1 ? 'تنتهي غداً' : 'تنتهي بعد ' + n(a) : a === 0 ? 'تنتهي من اليوم حتى ' + n(b) : 'تنتهي بعد ' + a + '–' + b + (b <= 10 ? ' أيام' : ' يوماً'); };
@@ -168,7 +175,7 @@ function groups() {
     const rows = M[key].sort((a, b) => (b.w || 0) - (a.w || 0) || b.t - a.t), mx = (f) => Math.max(...rows.map((r) => f(r) || 0));
     const g = { key, rows, r: rows[0], n: mx((r) => r.s >= w0 ? r.n : 0), k: mx((r) => r.k), s: mx((r) => r.s), t: mx((r) => r.t), w: rows.reduce((a, r) => a + (r.w || 0), 0), m: rows.reduce((a, r) => a + (r.m || 0), 0), f: Math.min(...rows.map((r) => r.f)) };
     if (rows.some((r) => lic(r) === 'a' || off(r))) return null;
-    const idle = (now - g.t) / DAY, age = (now - g.f) / DAY, gap = g.s ? Math.round((day0(now) - day0(g.s)) / DAY) : Infinity; g.left = Math.max(0, 7 - Math.floor(age)); g.d = sellDays(rows, g.n, w0);
+    const idle = (now - g.t) / DAY, age = (now - g.f) / DAY, gap = g.s ? Math.round((day0(now) - day0(g.s)) / DAY) : Infinity; g.left = Math.max(0, Math.max(...rows.map(trial)) - Math.floor(age)); g.d = sellDays(rows, g.n, w0);
     g.auto = g.d >= 2 && g.n >= 10 && gap <= 2 ? 'likely' : (!g.s && age >= 3) || (g.s && gap >= 4) || (!g.left && g.n < 5) ? 'out' : 'watch';
     const own = [key, ...rows.map((r) => r.id)].map((k) => NAMES[catKey(k)]).find((v) => CATS[v]); g.own = !!own; g.cat = own || g.auto;
     const used = [g.n ? cnt(g.n, 'فاتورة واحدة', 'فاتورتان', 'فواتير', 'فاتورة') + ' خلال 7 أيام' + (g.d ? ' في ' + cnt(g.d, 'يوم بيع واحد', 'يومي بيع', 'أيام بيع', 'يوم بيع') : '') : '', g.w >= 1 ? 'عمل فعلي ' + dur(g.w) : ''].filter(Boolean).join('، ');
@@ -198,6 +205,72 @@ function lock(r) {
   if (ASK === r.id) return `<div class="lk"><p>سيُقفل البرنامج على هذا الهاتف، وتبقى بياناته محفوظة. هل توقف الترخيص؟</p><button type="button" class="btn x" data-stop="${id}" data-do="1">نعم، أوقفه</button><button type="button" class="btn d" data-ask="">تراجع</button></div>`;
   return `<div class="lk"><button type="button" class="btn x" data-ask="${id}">إيقاف الترخيص</button></div>`;
 }
+/* ===== الحسابات الجديدة والتفعيل =====
+   joins/رقم الحساب يكتبها البرنامج عند إنشاء الحساب، وkeys/رمز الجهاز يكتبها صاحب البرنامج وحده وفيها ملف الترخيص */
+let JOINS = null, KEYS = null, JF = '', JMAX = 20, HASH = {}, COPIED = read('dcm-stats-copied', []), KDEV = null, KOK = null, LAST = read('dcm-stats-joinseen', 0), SHOWN = LAST;
+const CHUNK = (d) => { const o = { id: d.name.split('/').pop() }; for (const k in d.fields || {}) o[k] = val(d.fields[k]); return o; };
+async function docs(name) {
+  try { const o = {}; let page = ''; do { const r = await fetch(DOCS + name + '?pageSize=300' + (page ? '&pageToken=' + encodeURIComponent(page) : ''), { headers: { Authorization: 'Bearer ' + await token() } }); if (!r.ok) return r.status === 403 ? null : undefined; const j = await r.json(); (j.documents || []).forEach((d) => { const x = CHUNK(d); o[x.id] = x; }); page = j.nextPageToken; } while (page); return o; } catch (e) { return undefined; }
+}
+/* التجديد التلقائي يقرأ الجديد فقط حتى لا تُستهلك حصة Firebase المجانية */
+async function fresh() {
+  if (!JOINS) return docs('joins'); const top = Math.max(0, ...Object.values(JOINS).map((x) => x.t || 0));
+  try { const r = await fetch(DOCS.slice(0, -1) + ':runQuery', { method: 'POST', headers: { Authorization: 'Bearer ' + await token(), 'Content-Type': 'application/json' }, body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'joins' }], where: { fieldFilter: { field: { fieldPath: 't' }, op: 'GREATER_THAN', value: { timestampValue: new Date(top + 1).toISOString() } } }, orderBy: [{ field: { fieldPath: 't' } }] } }) }); if (!r.ok) return undefined; const o = { ...JOINS }; (await r.json()).forEach((x) => { if (x.document) { const d = CHUNK(x.document); o[d.id] = d; } }); return o; } catch (e) { return undefined; }
+}
+/* رمز المحل في الإشارات مشتق من رقم الحساب، فنعرف به كل هواتف الحساب */
+async function hashes() { for (const id of Object.keys(JOINS || {})) HASH[id] ||= [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(id)))].slice(0, 8).map((x) => x.toString(16).padStart(2, '0')).join(''); }
+/* فحص الختم هنا قبل الإرسال: المفتاح العام نفسه الذي في البرنامج، ولا يستطيع إصدار ترخيص */
+const SEAL = 'MCowBQYDK2VwAyEAFa9SaB42uYE4IOPVj25hqEW8lpWS+mdhuB9Ek9m56CM=', un64 = (s) => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), (c) => c.charCodeAt(0)); };
+function seal(text, dev) {
+  try {
+    const p = String(text || '').replace(/[^\w.\-+/=]/g, '').split('.'); if (p.length !== 2) return { why: 'هذا ليس ملف ترخيص كاملاً' };
+    const pay = un64(p[0]), sig = un64(p[1]); if (sig.length !== 64) return { why: 'الملف ناقص أو تالف' };
+    let o = {}; try { o = JSON.parse(new TextDecoder().decode(pay)); } catch (e) {}
+    if (o.p && +o.p !== 189) return { why: 'هذا الترخيص لبرنامج آخر، وليس لكاشير برو موبايل' };
+    if (!nacl.sign.detached.verify(pay, sig, un64(SEAL).slice(-32))) return { why: 'الختم غير صحيح' };
+    if (dev && String(o.d).toUpperCase().replace('-', '') !== dev.replace('-', '')) return { why: 'هذا الترخيص لجهاز آخر: ' + o.d };
+    const n = { 0: 0, 1: 365, 2: 183, 3: 7, 4: +o.n }[+o.t]; if (n === undefined || (+o.t === 4 && !(n > 0))) return { why: 'نوع الاشتراك غير معروف' };
+    const E = Date.UTC(2025, 0, 1), d = new Date(), now = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - E) / DAY), x = new Date(E + (o.i + n) * DAY), end = n ? x.getUTCDate() + '/' + (x.getUTCMonth() + 1) + '/' + x.getUTCFullYear() : '';
+    if (n && now >= o.i + n) return { why: 'انتهت مدة هذا الترخيص في ' + end, over: true };
+    return { ok: true, key: p.join('.'), name: { 0: 'دائم', 1: 'سنة', 2: '6 أشهر', 3: '7 أيام', 4: days(n) }[+o.t], end, left: n ? o.i + n - now : -1 };
+  } catch (e) { return { why: 'تعذّرت قراءة الترخيص' }; }
+}
+/* وضع الترخيص: لا يصبح فعّالاً إلا بعد أن يؤكد الهاتف نفسه */
+function state(id) {
+  const r = ROWS.find((x) => x.id === id), k = KEYS && KEYS[id]; if (STOPS && id in STOPS) return ['s', 'موقوف'];
+  if (k && k.k && !(r && r.t > k.t && r.l === 'a')) { const v = seal(k.k, id); if (v.ok) return ['p', 'بانتظار وصول التفعيل']; }
+  if (!r) return ['t', 'تجريبي، لم تصل إشارته بعد']; const l = lic(r);
+  if (l === 'a') return ['a', r.x ? 'فعّال، ينتهي ' + dstr(r.x) + '، بقي ' + days(Math.max(1, inDays(r.x))) : 'فعّال، دائم'];
+  if (l === 't') return ['t', 'تجريبي، بقي ' + days(Math.max(1, Math.ceil((endOf(r) - Date.now()) / DAY)))]; return l === 'c' ? ['e', 'غير فعّال، خلل بتاريخ الهاتف'] : ['e', 'غير فعّال'];
+}
+const pill = (id) => { const [c, t] = state(id); return `<span class="pill ${c}"><i></i>${t}</span>`; };
+const canKey = (r) => ver(r, '1.5.0'), who = (j) => String(j.m || '').replace(/@cashier\.byteiraq\.com$/, ''), pend = () => Object.values(JOINS || {}).filter((j) => j.g === 1 && !j.a);
+function accounts() {
+  if (JOINS === null) return '<h2>الحسابات الجديدة</h2><p class="card mut">الحسابات الجديدة والتفعيل يحتاجان تحديث قواعد Firebase أولاً.</p>'; if (!JOINS) return '';
+  const A = Object.values(JOINS).sort((a, b) => b.t - a.t), nw = A.filter((j) => j.t > SHOWN).length, devs = (j) => { const l = ROWS.filter((r) => r.h && r.h === HASH[j.id]).map((r) => r.id); return l.length ? l : [j.d]; }, st = (j) => devs(j).map((d) => state(d)[0]), F = { '': ['الكل', () => true], a: ['فعّال', (j) => st(j).includes('a')], t: ['تجريبي', (j) => !st(j).includes('a') && st(j).includes('t')], p: ['بانتظار الوصول', (j) => st(j).includes('p')], e: ['غير فعّال', (j) => st(j).every((x) => x === 'e' || x === 's')] };
+  const list = A.filter(F[JF][1]), P = pend(), cp = COPIED.filter((id) => JOINS[id] && !JOINS[id].a), inst = A.filter((j) => j.i).length;
+  return `<h2>الحسابات الجديدة${nw ? `<span class="nb" aria-label="${nw} جديد">${nw}</span>` : ''}</h2>
+  <div class="card" style="margin-bottom:12px"><div class="rows"><div class="row"><span>عناوين Gmail تنتظر الإضافة إلى Google Play</span><b>${P.length}</b></div><div class="row"><span>أضيفوا إلى القائمة</span><b>${A.filter((j) => j.a).length}</b></div><div class="row"><span>فتحوا التطبيق المنزّل من Google Play</span><b>${inst}</b></div></div><div class="acts" style="margin-top:10px"><button type="button" class="btn" id="jCopy" ${P.length ? '' : 'disabled'}>نسخ كل عناوين Gmail (${P.length})</button>${cp.length ? `<button type="button" class="btn ok" id="jDone">${ASK === 'joined' ? 'تأكيد: أضفتُ ' + cp.length + ' إلى Google Play' : 'أضفتهم إلى Google Play (' + cp.length + ')'}</button>` : ''}</div></div>
+  <div class="chips">${Object.keys(F).map((k) => `<button type="button" class="chip" data-jf="${k}" aria-pressed="${JF === k}">${F[k][0]} (${A.filter(F[k][1]).length})</button>`).join('')}</div>
+  ${list.slice(0, JMAX).map((j) => `<div class="acc ${j.t > SHOWN ? 'new' : ''}"><div class="hd"><strong>${esc(j.n || NAMES[j.d] || 'محل دون اسم')}</strong><span class="mut">${ago(j.t)}</span><span class="tag">${ON[j.o] || ''}</span>${j.g ? `<span class="tag ${j.a ? 'y' : ''}">${j.a ? 'في قائمة Google Play' : 'ينتظر الإضافة'}</span>` : ''}${j.i ? '<span class="tag y">نزّل من Google Play</span>' : ''}</div><p><bdi class="ct" dir="ltr">${esc(who(j))}</bdi> <button type="button" class="mini" data-cp="${esc(who(j))}">نسخ</button></p>${devs(j).map((d) => `<div class="acts" style="align-items:center"><b dir="ltr">${esc(d)}</b>${pill(d)}<button type="button" class="mini" data-cp="${esc(d)}">نسخ الرمز</button>${KEYS ? `<button type="button" class="btn" data-key="${esc(d)}" data-nm="${esc(j.n || who(j))}">${state(d)[0] === 'a' ? 'تجديد' : 'تفعيل'}</button>` : ''}</div>`).join('')}</div>`).join('') || `<p class="card">${A.length ? 'لا يوجد حساب في هذا الوضع.' : 'لا يوجد حساب جديد بعد.'}</p>`}
+  ${list.length > JMAX ? `<button type="button" class="btn d" id="jMore">عرض المزيد (${list.length - JMAX})</button>` : ''}`;
+}
+function keyOpen(dev, nm) { KDEV = dev; KOK = null; $('#keyT').textContent = 'تفعيل: ' + nm; $('#kD').textContent = dev; $('#kC').textContent = 'نسخ الرمز'; $('#kX').value = ''; $('#kF').value = ''; $('#kR').className = ''; $('#kR').textContent = 'في خاتم دقّة: إصدار سيريل، ثم كاشير برو موبايل، ثم رمز الجهاز والمدة.'; $('#kGo').disabled = true; $('#key').showModal(); }
+function keyTest() { const t = $('#kX').value.trim(), v = t ? seal(t, KDEV) : null; KOK = v && v.ok ? v : null; $('#kGo').disabled = !KOK; $('#kR').className = !v ? '' : v.ok ? 'ok' : 'no'; $('#kR').textContent = !v ? 'الصق السيريل أو اختر الملف.' : v.ok ? 'السيريل صحيح لهذا الجهاز. المدة: ' + v.name + (v.end ? '، ينتهي ' + v.end : '') : v.why; }
+$('#kX').oninput = keyTest; $('#kF').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; if (f.size > 20000) { $('#kX').value = ''; $('#kR').className = 'no'; $('#kR').textContent = 'هذا ليس ملف ترخيص'; KOK = null; $('#kGo').disabled = true; return; } $('#kX').value = (await f.text()).trim(); keyTest(); };
+$('#kNo').onclick = () => $('#key').close(); $('#key form').onsubmit = (e) => e.preventDefault(); $('#kC').onclick = () => navigator.clipboard.writeText(KDEV).then(() => $('#kC').textContent = 'تم النسخ');
+$('#kGo').onclick = async () => {
+  if (!KOK) return; const t = Date.now(), dev = KDEV, k = KOK.key; $('#kGo').disabled = true;
+  try { await commit([{ update: { name: NM + 'keys/' + dev, fields: { k: { stringValue: k }, t: { integerValue: String(t) } } } }]); KEYS[dev] = { id: dev, k, t }; $('#key').close(); draw(); $('#msg').textContent = 'أُرسل التفعيل إلى ' + dev + '. يصل عندما يُفتح البرنامج والهاتف متصل بالإنترنت، خلال ساعة على الأكثر.'; }
+  catch (e) { $('#kGo').disabled = false; $('#kR').className = 'no'; $('#kR').textContent = e.message === 'rules' ? 'لم يُرسل: قواعد Firebase لم تُحدَّث بعد.' : 'لم يُرسل. تحقق من الإنترنت ثم أعد المحاولة.'; }
+};
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if ('jf' in d) { JF = d.jf; JMAX = 20; return draw(); } if (b.id === 'jMore') { JMAX += 40; return draw(); }
+  if (d.cp) return navigator.clipboard.writeText(d.cp).then(() => { b.textContent = 'تم النسخ'; }); if (d.key) return keyOpen(d.key, d.nm || d.key);
+  if (b.id === 'jCopy') { const P = pend(); await navigator.clipboard.writeText(P.map((j) => j.m).join(', ')); COPIED = P.map((j) => j.id); keep('dcm-stats-copied', COPIED); ASK = ''; draw(); $('#msg').textContent = 'نُسخ ' + P.length + ' عنواناً. بعد إضافتها إلى قائمة Google Play اضغط «أضفتهم».'; return; }
+  if (b.id === 'jDone') { if (ASK !== 'joined') { ASK = 'joined'; return draw(); } b.disabled = true; const ids = COPIED.filter((id) => JOINS[id] && !JOINS[id].a); try { for (let i = 0; i < ids.length; i += 200) await commit(ids.slice(i, i + 200).map((id) => ({ update: { name: NM + 'joins/' + id, fields: { a: { integerValue: '1' } } }, updateMask: { fieldPaths: ['a'] }, currentDocument: { exists: true } }))); ids.forEach((id) => { JOINS[id].a = 1; }); COPIED = []; keep('dcm-stats-copied', null); ASK = ''; $('#msg').textContent = ''; draw(); } catch (x) { b.disabled = false; fail(x); } }
+});
 let ENDL = null;
 function draw() {
   const mine = read(MK, []), R = ROWS.filter((r) => !mine.includes(r.id)), now = Date.now(), t0 = day0(now), w0 = new Date(t0); w0.setDate(w0.getDate() - 6); const wk = +w0;
@@ -210,7 +283,7 @@ function draw() {
   const gs = groups(), pick = CAT && CAT !== 'end' ? inCat(CAT) : [], cs = BY[CSORT], card = (r) => { const why = CAT && pick.find((g) => g.r === r); const u = usage(r), me = mine.includes(r.id), on = live(r), nm = NAMES[r.id], box = (t, v) => `<div><span>${t}</span><b>${v}</b></div>`;
     return `${G && G.some((a) => a[0] === r) ? `<h3 class="grp">${esc((kin(r).map((x) => NAMES[x.id]).find(Boolean)) || 'محل دون اسم')} · ${cnt(kin(r).length, 'هاتف واحد', 'هاتفان', 'هواتف', 'هاتفاً')}</h3>` : ''}<details class="dev ${on ? 'on' : ''} ${me ? 'me' : ''}" data-id="${esc(r.id)}" ${OPEN.has(r.id) ? 'open' : ''}><summary><div class="hd"><i class="dot"></i>${nm ? `<strong>${esc(nm)}</strong><span class="id" dir="ltr">${esc(r.id)}</span>` : `<strong dir="ltr">${esc(r.id)}</strong>`}<span class="st">${on ? 'متصل' : 'غير متصل'}</span><span class="mut">آخر ظهور: ${ago(r.t)}</span><span class="tag ${r.h ? 'y' : ''}">${r.h ? 'بحساب' : 'دون حساب'}</span><span class="tag ${off(r) ? 'r' : ''}">${LN[lic(r)]}</span><span class="tag">${ON[r.o]}</span>${kin(r).length > 1 ? `<span class="tag y">${cnt(kin(r).length, 'هاتف واحد', 'هاتفان', 'هواتف', 'هاتفاً')} لهذا المحل</span>` : ''}</div>
     <div class="g">${u ? box('أيام استعمله', days(u.used)) + box('أيام لم يستعمله', days(u.idle)) + box('ساعات الفتح', dur(r.m)) + box('العمل الفعلي', dur(r.w)) + box('المعدل في اليوم', dur(u.used ? r.m / u.used : 0)) : ''}${box('فواتير 7 أيام', r.s >= wk ? r.n : 0)}${box('آخر بيع', r.s ? dstr(r.s) : 'لم يبع')}</div>${u ? '' : `<p class="mut" style="margin-top:8px">${/^1\.([0-2]\.|3\.[01]$)/.test(r.v) ? 'لم يصله الإصدار 1.3.2 بعد، فلا تتوفر ساعات الاستعمال.' : 'ساعات الاستعمال لم تصل بعد.'}</p>`}${why ? `<p class="why">${esc(why.why)}</p><p class="mut">${why.left ? 'بقي من التجربة: ' + days(why.left) : 'انتهت مدة التجربة'}</p>` : ''}${CAT === 'end' ? `<p class="due">${due(r)}</p>` : ''}</summary>
-    <div class="more">${lock(r)}${shop(r)}${mover(r)}${NEWS ? `<div class="lk"><button type="button" class="btn" data-msg="${esc(r.id)}">إرسال رسالة</button></div>` : ''}<form class="nm" data-nm="${esc(r.id)}"><input type="text" maxlength="60" aria-label="اسم المحل" placeholder="اسم المحل" value="${esc(nm || '')}" ${RULES ? '' : 'disabled'}><button class="btn" ${RULES ? '' : 'disabled'}>حفظ الاسم</button><button type="button" class="mini" data-me="${esc(r.id)}">${me ? 'إرجاع إلى الحساب' : 'هاتفي (لا تحسبه)'}</button></form>
+    <div class="more">${KEYS && canKey(r) ? `<div class="lk">${pill(r.id)}<button type="button" class="btn" data-key="${esc(r.id)}" data-nm="${esc(nm || r.id)}">${lic(r) === 'a' ? 'تجديد الترخيص' : 'تفعيل'}</button></div>` : ''}${lock(r)}${shop(r)}${mover(r)}${NEWS ? `<div class="lk"><button type="button" class="btn" data-msg="${esc(r.id)}">إرسال رسالة</button></div>` : ''}<form class="nm" data-nm="${esc(r.id)}"><input type="text" maxlength="60" aria-label="اسم المحل" placeholder="اسم المحل" value="${esc(nm || '')}" ${RULES ? '' : 'disabled'}><button class="btn" ${RULES ? '' : 'disabled'}>حفظ الاسم</button><button type="button" class="mini" data-me="${esc(r.id)}">${me ? 'إرجاع إلى الحساب' : 'هاتفي (لا تحسبه)'}</button></form>
     <p class="mut">الإصدار ${esc(r.v)} · بدأ في ${dstr(r.f)}${u ? ' · عدّ الساعات منذ ' + dstr(r.q) : ''}</p>${u ? `<div class="wrap"><table><thead><tr><th>اليوم</th><th>ساعات الفتح</th><th>العمل الفعلي</th><th>الفواتير</th></tr></thead><tbody>${u.list.map(([t, a]) => `<tr class="${a ? '' : 'z'}"><td>${new Date(t).toLocaleDateString('ar-IQ', { weekday: 'long' })} ${dstr(t)}</td>${a ? `<td>${dur(a[0])}</td><td>${dur(a[1])}</td><td>${a[2]}</td>` : '<td colspan="3">لم يفتحه</td>'}</tr>`).join('')}</tbody></table></div>` : ''}</div></details>`; };
   const cats = `<h2>فرص الشراء</h2><div class="cats">${Object.keys(CATS).map((c) => `<button type="button" class="cat" data-cat="${c}" aria-pressed="${CAT === c}"><b>${gs.filter((g) => g.cat === c).length}</b><span>${CATS[c]}</span></button>`).join('')}<button type="button" class="cat" data-cat="end" aria-pressed="${CAT === 'end'}"><b id="endN">${ending().length}</b><span id="endT">${endName()}</span></button><button type="button" class="cat" data-cat="" aria-pressed="${!CAT}"><b>${V.length}</b><span>الكل</span></button></div>`;
   if (CAT === 'end') {
@@ -225,7 +298,7 @@ function draw() {
     $('#out').innerHTML = `${cats}<h2>${CATS[CAT]} (${pick.length})</h2><p class="mut" style="margin-bottom:10px">${{ likely: 'باعوا في يومين مختلفين على الأقل، ولهم 10 فواتير أو أكثر، وآخر بيع خلال آخر يومين. الأكثر بيعاً أولاً.', out: 'لم يبيعوا بعد 3 أيام من التنزيل، أو لم يبيعوا منذ 4 أيام، أو انتهت تجربتهم دون بيع يُذكر. من يرجع إلى البيع ينتقل وحده.', watch: 'جدد، أو بيعهم قليل، أو توقفوا عن البيع حديثاً. الأقرب إلى نهاية التجربة أولاً.' }[CAT]} كل محل يظهر مرة واحدة.</p><div class="tools"><label>الترتيب<select id="csort">${opts(CSORTS, CSORT)}</select></label></div>${NEWS && pick.length ? `<p style="margin-bottom:12px"><button type="button" class="btn" data-msg="cat:${CAT}">رسالة إلى كل من في الخانة</button></p>` : ''}${pick.map((g) => card(g.r)).join('') || '<p class="card">لا يوجد محل في هذه الخانة الآن.</p>'}<p style="margin-top:20px"><button class="btn d" data-out>خروج</button></p>`;
     return;
   }
-  $('#out').innerHTML = cats + `${RULES ? '' : '<p class="card err" style="margin-top:12px">قواعد Firebase لم تُحدَّث بعد، لذلك لا تصل ساعات الاستعمال ولا تُحفظ الأسماء.</p>'}<h2>الآن</h2><div class="top">${EVERY ? `<div class="card live"><b>${NOW.length}</b><span>هواتف متصلة الآن</span></div>${big(R.length - NOW.length, 'هواتف غير متصلة')}` : big('—', 'الإشارات متوقفة')}${big(acc, 'محلات بحساب')}${big(p((r) => !r.h), 'هواتف دون حساب')}</div>
+  $('#out').innerHTML = accounts() + cats + `${RULES ? '' : '<p class="card err" style="margin-top:12px">قواعد Firebase لم تُحدَّث بعد، لذلك لا تصل ساعات الاستعمال ولا تُحفظ الأسماء.</p>'}<h2>الآن</h2><div class="top">${EVERY ? `<div class="card live"><b>${NOW.length}</b><span>هواتف متصلة الآن</span></div>${big(R.length - NOW.length, 'هواتف غير متصلة')}` : big('—', 'الإشارات متوقفة')}${big(acc, 'محلات بحساب')}${big(p((r) => !r.h), 'هواتف دون حساب')}</div>
   <h2>المحلات</h2><div class="top">${big(c((s) => s.s >= wk), 'باع خلال 7 أيام', 1)}${big(c((s) => s.s >= t0), 'باع اليوم')}${big(c((s) => s.t >= t0), 'فتح البرنامج اليوم')}${big(V.length, 'كل المحلات')}</div>
   <div class="two" style="margin-top:12px"><div class="card rows">${row('5 فواتير أو أكثر في آخر 7 أيام', c((s) => s.n >= 5))}${row('فتح البرنامج ولم يبع أبداً', c((s) => !s.s))}${row('توقف: لم يفتحه منذ 7 أيام', c((s) => s.t < wk))}${row('محلات تستعمل أكثر من هاتف', Object.values(R.reduce((o, r) => { if (r.h) o[r.h] = (o[r.h] || 0) + 1; return o; }, {})).filter((n) => n > 1).length)}</div>
   <div class="card rows">${row('هواتف في التجربة', p((r) => lic(r) === 't'))}${row('هواتف مفعّلة', p((r) => lic(r) === 'a'))}${row('هواتف انتهى ترخيصها أو تجربتها', p((r) => lic(r) === 'e'))}${row('هواتف أوقفتَ ترخيصها', p((r) => lic(r) === 's'))}</div>
@@ -256,7 +329,7 @@ document.addEventListener('change', async (e) => {
     try { for (const id of (g ? g.rows.map((r) => r.id) : []).filter((id) => id !== k && NAMES[catKey(id)])) { await put('boss/names', catKey(id), ''); delete NAMES[catKey(id)]; } await put('boss/names', catKey(k), v); if (v) NAMES[catKey(k)] = v; else delete NAMES[catKey(k)]; $('#msg').textContent = ''; } catch (x) { fail(x); } return draw();
   } if (e.target.id === 'sort') { SORT = e.target.value; keep(OK, SORT); draw(); } if (e.target.id === 'csort') { CSORT = e.target.value; draw(); } if (e.target.id === 'every') { const v = +e.target.value; e.target.disabled = true; try { await put('config/beat', 'every', v); EVERY = v; $('#msg').textContent = ''; } catch (x) { fail(x); } draw(); } });
 /* تتجدد الصفحة وحدها كل 5 دقائق ما دامت ظاهرة ولا يُكتب فيها اسم */
-setInterval(() => { if (S && !document.hidden && !$('#out').hidden && !(document.activeElement && document.activeElement.matches('input,select')) && !$('#cmp').open) load(true); }, 3e5); $('#copy').onclick = () => navigator.clipboard.writeText($('#code').textContent).then(() => $('#copy').textContent = 'تم النسخ');
+setInterval(() => { if (S && !document.hidden && !$('#out').hidden && !(document.activeElement && document.activeElement.matches('input,select')) && !$('#cmp').open && !$('#key').open) load(true); }, 3e5); $('#copy').onclick = () => navigator.clipboard.writeText($('#code').textContent).then(() => $('#copy').textContent = 'تم النسخ');
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('button') || e.target;
   if (b.dataset.go) { const id = b.dataset.go; OPEN.add(id); draw(); let el = document.querySelector(`.dev[data-id="${id}"]`); if (!el) { CAT = ''; keep(CK, ''); HIDE = false; keep(HK, 0); draw(); el = document.querySelector(`.dev[data-id="${id}"]`); } if (el) { el.scrollIntoView({ block: 'start' }); el.querySelector('summary').focus(); } return; }
