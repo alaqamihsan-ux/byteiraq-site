@@ -190,7 +190,7 @@ h1,h2,h3,p{margin:0}
 .d3{display:grid;grid-template-columns:1fr 1fr 1.35fr;gap:8px}.d3 label{display:block;text-align:center;font-size:13px;line-height:20px;color:#5C5E66}.d3 .in{text-align:center;padding:0 4px;font-size:18px;font-weight:700}
 .xb{background:#fff;border-radius:18px;border:1.5px solid #D5D6DB;flex:none}.xh{width:100%;min-height:54px;padding:6px 14px;background:none;display:flex;align-items:center;gap:8px;text-align:start}.xh .g{flex:1;min-width:0;display:flex;align-items:center;gap:8px;font-weight:700;line-height:22px}.xh svg{flex:none}.xh .g svg{color:#FF7A1A}.xh>svg{transition:transform .15s}.xh[aria-expanded=true]>svg{transform:rotate(180deg)}.xb [data-x]{padding:4px 14px 14px}
 .lifes{display:flex;flex-wrap:wrap;gap:8px}.lifes .chip{background:#ECECEF;padding:0 14px}.lifes .chip.on{background:#FF7A1A;color:#2E2F34}
-.xtag{display:table;margin:3px 0;padding:1px 9px;border-radius:8px;font-size:12px;line-height:20px;font-weight:800;background:#FFE4D1;color:#7A2F00}.xtag.bad{background:#FDE7E7;color:#9B1C1C}.xold{position:absolute;top:3px;left:3px;padding:0 6px;border-radius:7px;background:#B91C1C;color:#fff;font-size:11px;line-height:19px;font-weight:800}
+.deal{background:#FFF4EA;border:1.5px solid #FF7A1A;border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;flex:none}.deal>b{font-size:15px}.xtag{display:table;margin:3px 0;padding:1px 9px;border-radius:8px;font-size:12px;line-height:20px;font-weight:800;background:#FFE4D1;color:#7A2F00}.xtag.bad{background:#FDE7E7;color:#9B1C1C}.xold{position:absolute;top:3px;left:3px;padding:0 6px;border-radius:7px;background:#B91C1C;color:#fff;font-size:11px;line-height:19px;font-weight:800}
 </style></head><body>
 <div id="app"><div id="main" style="display:contents"><aside id="side" aria-label="الأقسام"></aside><main id="view"></main><aside id="cart" aria-label="السلة"></aside><nav class="nav" id="nav" aria-label="الأقسام"></nav></div><div class="lock splash"></div></div><div id="print"></div>
 <script>window.SILENT="data:video/mp4;base64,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"</script>
@@ -207,7 +207,7 @@ if (KU) {
 
 /* دقّة كاشير برو موبايل — الحسابات والحفظ */
 'use strict';
-const VER = '1.3.12', NS = 'dcm-', DBN = 'diqqa-cashier-mobile';
+const VER = '1.3.13', NS = 'dcm-', DBN = 'diqqa-cashier-mobile';
 const STORES = ['products', 'customers', 'invoices', 'returns', 'payments', 'moves', 'log', 'users', 'snaps', 'meta', 'out'];
 const DATA = ['products', 'customers', 'invoices', 'returns', 'payments', 'moves', 'log', 'users'];
 const D = {}; DATA.forEach((s) => D[s] = new Map());
@@ -402,18 +402,20 @@ function move(put, p, type, qty, ref) { put('moves', { id: uid(), ts: Date.now()
 function saveProduct(f) {
   return atomic((put) => {
     /* ما لم يغيّره المستخدم في النافذة يبقى على آخر قيمة وصلت من الهاتف الآخر */
-    const now = f.id && f.base && D.products.get(f.id); if (now) { f = { ...f }; ['name', 'code', 'cat', 'cost', 'price', 'qty', 'min', 'pack', 'boxPrice', 'icon', 'pic', 'look', 'mfg', 'exp', 'life'].forEach((k) => { if ((f[k] || 0) === (f.base[k] || 0)) f[k] = now[k] || (typeof f[k] === 'string' ? '' : 0); }); }
+    const now = f.id && f.base && D.products.get(f.id); if (now) { f = { ...f }; ['name', 'code', 'cat', 'cost', 'price', 'qty', 'min', 'pack', 'boxPrice', 'dealN', 'dealP', 'icon', 'pic', 'look', 'mfg', 'exp', 'life'].forEach((k) => { if ((f[k] || 0) === (f.base[k] || 0)) f[k] = now[k] || (typeof f[k] === 'string' ? '' : 0); }); }
     const name = f.name.trim(), code = digits(f.code).trim();
     if (!name) throw new UserError((L(5)));
     if (!(f.price > 0)) throw new UserError((L(6)));
     if (f.cost < 0 || f.min < 0) throw new UserError((L(7)));
     const dup = code && byCode(code); if (dup && dup.id !== f.id) throw new UserError((L(8)+" ") + dup.name);
+    dealCheck(f);
     const old = f.id && D.products.get(f.id);
     if (!(f.qty >= 0) && !(old && old.qty === f.qty)) throw new UserError((L(9)));
-    const p = { ...(old || { id: uid(), ts: Date.now() }), name, code, cat: f.cat.trim(), cost: f.cost, price: r0(f.price), qty: r3(f.qty), min: r3(f.min), pack: f.pack > 1 ? r3(f.pack) : 0, boxPrice: f.pack > 1 ? r0(f.boxPrice || 0) : 0, icon: f.icon | 0, pic: f.pic || '', ...(f.look === undefined ? {} : { look: f.look }), ...(f.exp || f.mfg || f.life || (old && (old.exp || old.mfg || old.life)) ? { mfg: f.mfg || '', exp: f.exp || '', life: f.life || '' } : {}), del: false };
+    const p = { ...(old || { id: uid(), ts: Date.now() }), name, code, cat: f.cat.trim(), cost: f.cost, price: r0(f.price), qty: r3(f.qty), min: r3(f.min), pack: f.pack > 1 ? r3(f.pack) : 0, boxPrice: f.pack > 1 ? r0(f.boxPrice || 0) : 0, ...(f.dealN || (old && old.dealN) ? { dealN: f.dealN || 0, dealP: r0(f.dealP || 0) } : {}), icon: f.icon | 0, pic: f.pic || '', ...(f.look === undefined ? {} : { look: f.look }), ...(f.exp || f.mfg || f.life || (old && (old.exp || old.mfg || old.life)) ? { mfg: f.mfg || '', exp: f.exp || '', life: f.life || '' } : {}), del: false };
     const diff = r3(p.qty - (old ? old.qty : 0));
     if (diff) { move(put, p, old ? 'تصحيح' : 'رصيد أول', diff); if (old) audit(put, (L(10)+" ") + name + ': ' + fmt(old.qty) + ' ← ' + fmt(p.qty)); }
     if (old && (old.price !== p.price || old.cost !== p.cost)) audit(put, (L(11)+" ") + name + (L(12)+" ") + money(old.price) + ' ← ' + money(p.price) + (L(13)+" ") + money(old.cost) + ' ← ' + money(p.cost));
+    if (old && ((old.dealN || 0) !== (p.dealN || 0) || (old.dealP || 0) !== (p.dealP || 0))) audit(put, T2('عرض الكمية ', 'ئۆفەری بڕ ') + name + ': ' + (p.dealN ? dealT({ n: p.dealN, p: p.dealP }) : T2('بلا عرض', 'بێ ئۆفەر')));
     if (f.owe && !old) { if (!(p.qty > 0)) throw new UserError((L(23))); if (!(p.cost > 0)) throw new UserError((L(24))); putOwe(put, { ...f.owe, amt: p.qty * p.cost, note: name + ' × ' + fmt(p.qty), pid: p.id, qty: p.qty }); }
     return put('products', p);
   }, !f.owe);
@@ -487,6 +489,18 @@ function pay(cid, amt) {
 /* ===== البيع والإرجاع =====
    الباركود والضغط يبيعان قطعة دائماً. الكارتونة سطر مستقل يختاره المستخدم، والمخزون بالقطع في الحالتين */
 const boxPrice = (p) => p.boxPrice || p.price * p.pack;
+/* ===== عرض الكمية (1.3.13) =====
+   مثال: القطعة 750 والقطعتان 1250. كل مجموعة كاملة بسعر العرض، والباقي بالسعر العادي، والكارتونة خارج العرض.
+   يُحفظ العرض مع سطر الفاتورة، فلا يتغير وصل قديم بتغيير العرض. وسعر السطر = مجموعه ÷ كميته، فتقرؤه الإصدارات السابقة صحيحاً */
+const dealT = (d) => fmt(d.n) + T2(' بـ ', ' بە ') + money(d.p);
+const dealOf = (p) => p && p.dealN >= 2 && p.dealP > 0 && p.dealP < p.dealN * p.price ? { n: p.dealN, p: p.dealP, u: p.price } : null;
+const dealAmt = (d, q) => { const g = Math.floor(r3(q / d.n)); return g * d.p + r3(q - g * d.n) * d.u; };
+function dealCheck(f) {
+  const n = f.dealN || 0, a = f.dealP || 0; if (!n && !a) return;
+  if (!(n >= 2) || n % 1) throw new UserError(T2('عرض الكمية: اكتب عدد القطع، 2 أو أكثر', 'ئۆفەری بڕ: ژمارەی دانەکان بنووسە، 2 یان زیاتر'));
+  if (!(a > 0)) throw new UserError(T2('عرض الكمية: اكتب سعر القطع معاً', 'ئۆفەری بڕ: نرخی دانەکان پێکەوە بنووسە'));
+  if (r0(a) >= n * r0(f.price)) throw new UserError(T2('سعر العرض ليس أقل من السعر العادي: ', 'نرخی ئۆفەر کەمتر نییە لە نرخی ئاسایی: ') + money(n * f.price));
+}
 const ik = (i) => i.k || i.pid;
 function sell(s) {
   return atomic((put, meta) => {
@@ -497,6 +511,7 @@ function sell(s) {
       if (!p || p.del) throw new UserError((L(42)));
       if (!(qty > 0)) throw new UserError((L(43)+" ") + p.name);
       need[p.id] = r3((need[p.id] || 0) + qty); if (need[p.id] > p.qty) throw new UserError((L(44)+" ") + p.name + (" "+L(45)+" ") + fmt(p.qty) + (" "+L(46)));
+      const deal = !box && dealOf(p); if (deal && qty >= deal.n) return { pid: p.id, name: p.name, qty, price: dealAmt(deal, qty) / qty, cost: p.cost, deal };
       return box ? { k: p.id + '#', pid: p.id, name: p.name, qty, price: boxPrice(p) / p.pack, cost: p.cost, box, pack: p.pack } : { pid: p.id, name: p.name, qty, price: p.price, cost: p.cost };
     });
     const sub = r0(items.reduce((t, i) => t + i.qty * i.price, 0)), disc = r0(s.disc || 0);
@@ -518,7 +533,9 @@ function giveBack(iid, want) {
     const inv = invOf(iid), was = returned(iid), prev = returnsOf(iid);
     const items = inv.items.filter((i) => want[ik(i)] > 0).map((i) => {
       const qty = r3(want[ik(i)]); if (qty > r3(i.qty - (was[ik(i)] || 0))) throw new UserError((L(50)+" ") + i.name);
-      return { k: ik(i), pid: i.pid, name: i.name, qty, price: i.price, cost: i.cost };
+      /* إرجاع جزء من عرض: ما يبقى عند العميل يُحسب من جديد، ويُعاد له الفرق */
+      const had = r3(i.qty - (was[ik(i)] || 0)), price = i.deal ? (dealAmt(i.deal, had) - dealAmt(i.deal, r3(had - qty))) / qty : i.price;
+      return { k: ik(i), pid: i.pid, name: i.name, qty, price, cost: i.cost };
     });
     if (!items.length) throw new UserError((L(51)));
     const full = inv.items.every((i) => r3((was[ik(i)] || 0) + (want[ik(i)] || 0)) === i.qty);
@@ -780,7 +797,7 @@ function invoiceDoc(inv) {
   t.push([(L(88)), money(inv.total) + (" "+L(91)), 1], [(L(92)), money(inv.paid)], [(L(93)), money(inv.total - inv.paid)]);
   if (inv.cid && inv.after) t.push([(L(94)), money(inv.after)]);
   if (back) t.push([(L(95)), money(back)]);
-  return { ...headOf(), ...slip(), name: (L(28)+" ") + inv.no, title: (L(96)), meta: [[(L(97)+" ") + inv.no, dstr(inv.ts)], [(L(98)+" ") + who(inv), tstr(inv.ts)]], cols: slipCols(), rows: inv.items.map((i) => i.box ? [fmt(i.box) + (" "+L(16)), i.name + (" "+L(99)+" ") + fmt(i.pack) + (" "+L(100)), money(i.price * i.pack), money(i.qty * i.price)] : [fmt(i.qty), i.name, money(i.price), money(i.qty * i.price)]), totals: t, code: String(inv.no) };
+  return { ...headOf(), ...slip(), name: (L(28)+" ") + inv.no, title: (L(96)), meta: [[(L(97)+" ") + inv.no, dstr(inv.ts)], [(L(98)+" ") + who(inv), tstr(inv.ts)]], cols: slipCols(), rows: inv.items.map((i) => i.box ? [fmt(i.box) + (" "+L(16)), i.name + (" "+L(99)+" ") + fmt(i.pack) + (" "+L(100)), money(i.price * i.pack), money(i.qty * i.price)] : [fmt(i.qty), i.name + (i.deal ? T2(' (عرض ', ' (ئۆفەر ') + dealT(i.deal) + ')' : ''), money(i.deal ? i.deal.u : i.price), money(i.qty * i.price)]), totals: t, code: String(inv.no) };
 }
 const payDoc = (p) => ({ ...headOf(), ...slip(), name: (L(101)+" ") + p.no, title: (L(101)), meta: [[(L(102)+" ") + p.no, dstr(p.ts)], [(L(98)+" ") + p.name, tstr(p.ts)]], totals: [[(L(103)), money(p.before)], [(L(104)), money(p.amt) + (" "+L(91)), 1], [(L(105)), money(p.after)]] });
 const testDoc = () => ({ ...headOf(), ...slip(), name: (L(106)), title: (L(106)), meta: [[(L(107)+" ") + (prn().w === 'A4' ? 'A4' : prn().w + (" "+L(108))), dstr(Date.now())], [(L(109)), '']], cols: slipCols(), rows: [['2', (L(110)), '250', '500'], ['1', (L(111)), '4,500', '4,500']], totals: [[(L(88)), money(5000) + (" "+L(91)), 1]], code: '123' });
@@ -888,7 +905,7 @@ const BT = (() => {
 const waPhone = (p) => { p = digits(p).replace(/\D/g, ''); if (p.startsWith('00')) p = p.slice(2); if (p.startsWith('0')) p = '964' + p.slice(1); else if (p.length === 10 && p[0] === '7') p = '964' + p; return p; };
 /* رابط وليس window.open: دالة open في هذا البرنامج تفتح شاشاته، وتحل محل أمر المتصفح */
 function whats(phone, text) { const a = document.createElement('a'); a.href = 'https://wa.me/' + waPhone(phone || '') + '?text=' + encodeURIComponent(text); a.target = '_blank'; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove(); }
-const invText = (i) => [META.shop, (L(133)+" ") + i.no + ' — ' + dstr(i.ts), '', ...i.items.map((x) => '• ' + x.name + ': ' + (x.box ? fmt(x.box) + (" "+L(134)) + fmt(x.qty) + (" "+L(135)+" ") + money(x.price * x.pack) : fmt(x.qty) + ' × ' + money(x.price)) + ' = ' + money(x.qty * x.price)), '', i.disc ? (L(136)+" ") + money(i.disc) : null, (L(137)+" ") + money(i.total) + (" "+L(91)), (L(138)+" ") + money(i.paid), (L(139)+" ") + money(i.total - i.paid), i.cid && i.after ? (L(140)+" ") + money(i.after) + (" "+L(91)) : null].filter((x) => x !== null).join('\n');
+const invText = (i) => [META.shop, (L(133)+" ") + i.no + ' — ' + dstr(i.ts), '', ...i.items.map((x) => '• ' + x.name + ': ' + (x.box ? fmt(x.box) + (" "+L(134)) + fmt(x.qty) + (" "+L(135)+" ") + money(x.price * x.pack) : x.deal ? fmt(x.qty) + T2(' (عرض ', ' (ئۆفەر ') + dealT(x.deal) + ')' : fmt(x.qty) + ' × ' + money(x.price)) + ' = ' + money(x.qty * x.price)), '', i.disc ? (L(136)+" ") + money(i.disc) : null, (L(137)+" ") + money(i.total) + (" "+L(91)), (L(138)+" ") + money(i.paid), (L(139)+" ") + money(i.total - i.paid), i.cid && i.after ? (L(140)+" ") + money(i.after) + (" "+L(91)) : null].filter((x) => x !== null).join('\n');
 
 /* مولّد الباركود وملصقات المواد */
 const C128 = '212222222122222221121223121322131222122213122312132212221213221312231212112232122132122231113222123122123221223211221132221231213212223112312131311222321122321221312212322112322211212123212321232121111323131123131321112313132113132311211313231113231311112133112331132131113123113321133121313121211331231131213113213311213131311123311321331121312113312311332111314111221411431111111224111422121124121421141122141221112214112412122114122411142112142211241211221114413111241112134111111242121142121241114212124112124211411212421112421211212141214121412121111143111341131141114113114311411113411311113141114131311141411131211412211214211232233111';
@@ -1376,7 +1393,7 @@ const TBL = {
     const by = users().length > 1; return table(`90px minmax(0,1.6fr) minmax(0,1.3fr)${by ? ' minmax(0,1fr)' : ''} repeat(3,minmax(0,1fr)) minmax(0,.9fr)`, [T2('الرقم', 'ژمارە'), L(317), L(114), ...(by ? [L(481)] : []), L(88), L(92), L(219), L(472)], a.map((i) => { const left = Math.max(0, i.total - i.paid); return ['inv', i.id, [`<b><bdi>${i.no}</bdi></b>`, esc(who(i)), `<span class="mut">${dstr(i.ts)} ${tstr(i.ts)}</span>`, ...(by ? [esc(un(i.by || ''))] : []), `<b>${money(i.total)}</b>`, money(Math.min(i.paid, i.total)), left ? `<span class="r">${money(left)}</span>` : '0', ret.has(i.id) ? L(289) : left ? `<span class="r">${L(290)}</span>` : `<span class="ok">${L(30)}</span>`]]; }));
   },
   stock(a) {
-    const c = can('rep'); return table(`minmax(0,2.4fr) minmax(0,1.4fr) minmax(0,1fr) ${c ? 'minmax(0,.9fr) ' : ''}minmax(0,.9fr) minmax(0,1.1fr) 84px`, [L(86), L(354), L(365), ...(c ? [T2('سعر الشراء', 'نرخی کڕین')] : []), T2('سعر البيع', 'نرخی فرۆشتن'), L(85), L(472)], a.map((p) => ['prod', p.id, [`<span class="n">${pico(p)}<span>${esc(p.name)}${xTag(p)}</span></span>`, `<bdi dir="ltr" class="mut">${esc(p.code || '—')}</bdi>`, esc(p.cat || '—'), ...(c ? [money(p.cost)] : []), `<b>${money(p.price)}</b>`, `<b style="${isLow(p) ? 'color:#B91C1C' : ''}">${fmt(p.qty)}</b>${inBoxes(p.qty, p.pack) ? `<br><span class="mut">${inBoxes(p.qty, p.pack)}</span>` : ''}`, p.qty <= 0 ? `<span class="r">${L(284)}</span>` : isLow(p) ? `<span class="r">${L(294)}</span>` : `<span class="ok">${L(295)}</span>`]]));
+    const c = can('rep'); return table(`minmax(0,2.4fr) minmax(0,1.4fr) minmax(0,1fr) ${c ? 'minmax(0,.9fr) ' : ''}minmax(0,.9fr) minmax(0,1.1fr) 84px`, [L(86), L(354), L(365), ...(c ? [T2('سعر الشراء', 'نرخی کڕین')] : []), T2('سعر البيع', 'نرخی فرۆشتن'), L(85), L(472)], a.map((p) => ['prod', p.id, [`<span class="n">${pico(p)}<span>${esc(p.name)}${dTag(p)}${xTag(p)}</span></span>`, `<bdi dir="ltr" class="mut">${esc(p.code || '—')}</bdi>`, esc(p.cat || '—'), ...(c ? [money(p.cost)] : []), `<b>${money(p.price)}</b>`, `<b style="${isLow(p) ? 'color:#B91C1C' : ''}">${fmt(p.qty)}</b>${inBoxes(p.qty, p.pack) ? `<br><span class="mut">${inBoxes(p.qty, p.pack)}</span>` : ''}`, p.qty <= 0 ? `<span class="r">${L(284)}</span>` : isLow(p) ? `<span class="r">${L(294)}</span>` : `<span class="ok">${L(295)}</span>`]]));
   },
   cust: (a) => table('minmax(0,2fr) minmax(0,1.3fr) minmax(0,1fr)', [L(333), L(383), L(119)], a.map((c) => ['custOpen', c.id, [`<b>${esc(c.name)}</b>`, `<bdi dir="ltr">${esc(c.phone || '—')}</bdi>`, balance(c.id) ? `<span class="r">${money(balance(c.id))}</span>` : '0']])),
   owe: (a, due) => table('minmax(0,2fr) minmax(0,1.3fr) minmax(0,1.2fr) minmax(0,1fr)', [T2('المورد', 'دابینکەر'), L(383), T2('حان موعده', 'کاتی هاتووە'), T2('المتبقي علينا', 'ماوەی قەرزی سەرمان')], a.map((s) => ['supOpen', s.id, [`<b>${esc(s.name)}</b>`, `<bdi dir="ltr">${esc(s.phone || '—')}</bdi>`, due.has(s.id) ? `<span class="r">${money(due.get(s.id))}</span>` : '—', s.bal ? `<span class="r">${money(s.bal)}</span>` : '0']]))
@@ -1384,6 +1401,7 @@ const TBL = {
 /* ===== واجهة التاريخ والصلاحية (1.3.12) ===== */
 const XT = { old: T2('منتهية', 'بەسەرچوو'), near: T2('قاربت على الانتهاء', 'نزیکە بەسەربچێت') };
 const xDays = (n) => n === 0 ? T2('تنتهي اليوم', 'ئەمڕۆ بەسەردەچێت') : KU ? n + ' ڕۆژی ماوە' : n === 1 ? 'باقي يوم واحد' : n === 2 ? 'باقي يومان' : 'باقي ' + n + (n % 100 >= 3 && n % 100 <= 10 ? ' أيام' : ' يوماً');
+const dTag = (p) => { const d = dealOf(p); return d ? `<span class="xtag">${T2('عرض ', 'ئۆفەر ')}${dealT(d)}</span>` : ''; };
 const xTag = (p) => { const s = xState(p); return s ? `<span class="xtag ${s === 2 ? 'bad' : ''}">${s === 2 ? XT.old + ' ' + xShow(p.exp) : xDays(xLeft(p))}</span>` : ''; };
 function xChips() { const a = products(); if (!a.some((p) => p.exp) && !['near', 'old'].includes(U.lowOnly)) return ''; return [['near', XT.near, 1], ['old', XT.old, 2]].map(([v, t, n]) => `<button class="chip ${U.lowOnly === v ? 'on' : ''}" data-a="low" data-v="${v}">${t} (${a.filter((p) => xState(p) === n).length})</button>`).join(''); }
 /* ثلاث خانات من اليمين: اليوم، الشهر، السنة */
@@ -1483,7 +1501,7 @@ const LISTS = {
     const f = U.lowOnly, all = products().filter((p) => (!f || (f === '1' ? isLow(p) : xState(p) === (f === 'old' ? 2 : 1))) && match(p)); if (f === 'near' || f === 'old') all.sort((a, b) => xEnd(a.exp) - xEnd(b.exp));
     if (!all.length) return `<div class="empty">${products().length ? (L(267)) : (L(291))}</div>`;
     if (PC) return TBL.stock(all.slice(0, U.max)) + more(all.length);
-    return `<div class="list">${all.slice(0, U.max).map((p) => `<button class="li" data-a="prod" data-v="${p.id}">${pico(p)}<span class="g"><span class="nm">${esc(p.name)}</span><br><span class="mut">${L(292)} ${money(p.price)}${can('rep') ? (" "+L(293)+" ") + money(p.cost) : ''}${inBoxes(p.qty, p.pack) ? '<br>' + inBoxes(p.qty, p.pack) : ''}</span>${xTag(p)}</span><span style="text-align:left"><b style="${isLow(p) ? 'color:#B91C1C' : ''}">${fmt(p.qty)}</b><br><span class="mut">${p.qty <= 0 ? (L(284)) : isLow(p) ? (L(294)) : (L(295))}</span></span></button>`).join('')}</div>` + more(all.length);
+    return `<div class="list">${all.slice(0, U.max).map((p) => `<button class="li" data-a="prod" data-v="${p.id}">${pico(p)}<span class="g"><span class="nm">${esc(p.name)}</span><br><span class="mut">${L(292)} ${money(p.price)}${can('rep') ? (" "+L(293)+" ") + money(p.cost) : ''}${inBoxes(p.qty, p.pack) ? '<br>' + inBoxes(p.qty, p.pack) : ''}</span>${dTag(p)}${xTag(p)}</span><span style="text-align:left"><b style="${isLow(p) ? 'color:#B91C1C' : ''}">${fmt(p.qty)}</b><br><span class="mut">${p.qty <= 0 ? (L(284)) : isLow(p) ? (L(294)) : (L(295))}</span></span></button>`).join('')}</div>` + more(all.length);
   },
   cust() {
     const q = norm(U.q), all = customers().filter((c) => (!U.debtOnly || balance(c.id) > 0) && (!q || norm(c.name).includes(q) || c.phone.includes(q))).sort((a, b) => balance(b.id) - balance(a.id) || a.name.localeCompare(b.name, 'ar'));
@@ -1506,7 +1524,9 @@ function labView() {
 }
 function cartBar() { if (PC) return sideCart(); const n = U.cart.size, b = $('#bar'); if (b) b.innerHTML = n ? `<div class="cartrow"><button class="btn rd big" data-a="cancelSale">${L(279)}</button><button class="btn or big cartbar" data-a="cart"><span>${L(314)}${n})</span><span>${money(sum().sub)} ${L(91)}</span></button></div>` : ''; }
 /* مفتاح السلة: رقم المادة للقطع، ومعه # للكارتونة */
-function cl(key) { const box = key.endsWith('#'), p = D.products.get(box ? key.slice(0, -1) : key), n = U.cart.get(key) || 0, pack = box && p ? p.pack : 1; return { key, p, box, n, pack, qty: r3(n * pack), price: p ? (box ? boxPrice(p) : p.price) : 0, ok: p && !p.del && (!box || p.pack > 1) }; }
+const clDeal = (p, box, n) => { const d = !box && dealOf(p); return d && n >= d.n ? { deal: d, price: dealAmt(d, n) / n } : { price: p ? (box ? boxPrice(p) : p.price) : 0 }; };
+const lineT = (l) => l.deal ? ' = ' + money(l.price * l.n) + ' (' + T2('عرض ', 'ئۆفەر ') + dealT(l.deal) + ')' : ' × ' + money(l.price);
+function cl(key) { const box = key.endsWith('#'), p = D.products.get(box ? key.slice(0, -1) : key), n = U.cart.get(key) || 0, pack = box && p ? p.pack : 1; return { key, p, box, n, pack, qty: r3(n * pack), ...clDeal(p, box, n), ok: p && !p.del && (!box || p.pack > 1) }; }
 const inCart = (id) => r3(cl(id).qty + (U.cart.has(id + '#') ? cl(id + '#').qty : 0));
 const nOf = (n, box) => box ? count(n, (L(16)), (L(18)), (L(19))) : count(n, (L(17)), (L(21)), (L(22)));
 function sum() { let sub = 0; [...U.cart.keys()].forEach((k) => { const l = cl(k); if (!l.ok) U.cart.delete(k); else sub += l.n * l.price; }); sub = r0(sub); return { sub, total: sub - Math.min(U.disc, sub) }; }
@@ -1532,7 +1552,7 @@ const ask = (title, text, yes, act, red) => { const s = open('dim', () => `<div 
 /* محتوى السلة وأسفلها، لصفحة الهاتف وللسلة الثابتة على الحاسبة */
 function cartParts() {
     const { sub, total } = sum(), c = U.cid && D.customers.get(U.cid), bal = c ? balance(c.id) : 0;
-    return [`<div class="list">${[...U.cart.keys()].map(cl).map((l) => { const p = l.p; return `<div class="li" style="flex-wrap:wrap"><span class="g"><span class="nm">${esc(p.name)}</span>${xState(p) === 2 ? xTag(p) : '<br>'}<span class="mut">${nOf(l.n, l.box)}${l.box ? ' (' + fmt(l.qty) + (" "+L(100)) : ''} × ${money(l.price)} = <b>${money(l.price * l.n)}</b></span></span><button class="step" data-a="dec" data-v="${l.key}" aria-label="${L(269)}">−</button><input class="q" inputmode="decimal" value="${fmt(l.n)}" data-c="qty" data-v="${l.key}" aria-label="${L(319)} ${esc(p.name)}"><button class="step p" data-a="inc" data-v="${l.key}" aria-label="${L(271)}">+</button>${!l.box && p.pack > 1 && !U.cart.has(p.id + '#') ? `<button class="boxb in" data-a="boxOf" data-v="${p.id}">${L(286)}${fmt(p.pack)} ${L(320)} ${money(boxPrice(p))}</button>` : ''}</div>`; }).join('')}</div>
+    return [`<div class="list">${[...U.cart.keys()].map(cl).map((l) => { const p = l.p; return `<div class="li" style="flex-wrap:wrap"><span class="g"><span class="nm">${esc(p.name)}</span>${xState(p) === 2 ? xTag(p) : '<br>'}<span class="mut">${nOf(l.n, l.box)}${l.box ? ' (' + fmt(l.qty) + (" "+L(100)) : ''}${l.deal ? '' : ' × ' + money(l.price)} = <b>${money(l.price * l.n)}</b></span>${l.deal ? dTag(p) : ''}</span><button class="step" data-a="dec" data-v="${l.key}" aria-label="${L(269)}">−</button><input class="q" inputmode="decimal" value="${fmt(l.n)}" data-c="qty" data-v="${l.key}" aria-label="${L(319)} ${esc(p.name)}"><button class="step p" data-a="inc" data-v="${l.key}" aria-label="${L(271)}">+</button>${!l.box && p.pack > 1 && !U.cart.has(p.id + '#') ? `<button class="boxb in" data-a="boxOf" data-v="${p.id}">${L(286)}${fmt(p.pack)} ${L(320)} ${money(boxPrice(p))}</button>` : ''}</div>`; }).join('')}</div>
       ${can('debt') ? `<div class="g2"><button class="btn ${U.debt ? 'wh' : 'dk'}" data-a="mode" data-v="">${L(30)}</button><button class="btn ${U.debt ? 'dk' : 'wh'}" data-a="mode" data-v="1">${L(290)}</button></div>` : ''}
       <button class="card between" style="width:100%;min-height:54px" data-a="pick"><span>${L(317)}</span><b>${c ? esc(c.name) : U.debt ? (L(321)) : (L(4))}</b></button>
       ${c && bal ? `<div class="debt between"><span>${L(322)}</span><span>${money(bal)} ${L(91)}</span></div>` : ''}
@@ -1571,7 +1591,7 @@ function prodPage(id, code, after, pre) {
     ${Look.can() ? `<button class="card between" style="width:100%;min-height:60px;text-align:right" data-a="lookOpen"><span><b>${L(750)}</b><br><span class="mut">${L(751)}</span></span><b id="plook" style="color:#A84300;flex:none"></b></button>` : ''}
     ${input('pname', (L(356)), p.name, { on: 'pname' })}${id ? '' : `<div class="f"><span>${L(357)}</span>${seg(false)}</div><div data-box="1" hidden>${boxFields(0, 0)}</div>`}
     <div class="g2">${input('pcost', (L(358)), noZero(p.cost), { num: 1, on: 'box' })}${input('pprice', (L(359)), noZero(p.price), { num: 1, on: 'box' })}${input('pqty', id ? (L(360)) : (L(361)), p.qty ? fmt(p.qty) : '', { num: 1, ph: id ? '0' : '' })}${input('pmin', (L(362)), fmt(p.min), { num: 1, ph: '0' })}</div>
-    <div class="sumline" id="psum" hidden></div>${xBox(p)}${id ? '' : oweBox()}
+    <div class="sumline" id="psum" hidden></div><div class="deal"><b>${T2('عرض الكمية', 'ئۆفەری بڕ')} <span class="mut">(${T2('اختياري', 'ئارەزوومەندانە')})</span></b><div class="g2">${input('dn', T2('عدد القطع', 'ژمارەی دانە'), p.dealN ? fmt(p.dealN) : '', { num: 1, on: 'box' })}${input('dp', T2('سعرها معاً', 'نرخیان پێکەوە'), p.dealP ? money(p.dealP) : '', { num: 1, on: 'box' })}</div><div class="sumline" id="dsum" role="status" hidden></div></div>${xBox(p)}${id ? '' : oweBox()}
     ${id ? `<div class="g2">${input('ppack', (L(348)), p.pack > 1 ? fmt(p.pack) : '', { num: 1, ph: (L(355)), on: 'box' })}${input('pbp', (L(363)), p.boxPrice ? money(p.boxPrice) : '', { num: 1, ph: (L(355)) })}</div>` : `<div data-box="1" hidden>${input('pbp', (L(364)), '', { num: 1, ph: (L(355)) })}</div>`}
     ${input('pcat', (L(365)), p.cat, { ph: (L(366)), list: 'cl' })}<datalist id="cl">${cats().map((c) => `<option value="${esc(c)}">`).join('')}</datalist>
     <div class="f"><span>${L(352)}</span><button class="card between" style="width:100%;min-height:64px" data-a="pickPic"><span id="pnow"></span><b>${(L(662))}</b></button><div class="sug" id="psug"></div></div>
@@ -1585,10 +1605,16 @@ function prodPage(id, code, after, pre) {
     let cost = nval('pcost'); if (b) { const ok = b.pack > 0; cost = ok ? b.boxCost / b.pack : 0; c.value = ok && b.boxCost ? money(cost) : ''; q.value = ok && (b.boxes || b.extra) ? fmt(r3(b.boxes * b.pack + b.extra)) : ''; }
     const pr = nval('pprice'), e = $('#psum', s.el); e.hidden = !(cost && pr); if (!e.hidden) { const g = pr - cost; e.className = 'sumline' + (g < 0 ? ' bad' : ''); e.textContent = (g < 0 ? (L(370)+" ") : (L(371)+" ")) + money(Math.abs(g)) + (b ? (L(372)+" ") + money(Math.abs(g * b.pack)) : ''); }
   };
-  s.read = () => { const b = s.box ? readBox() : null, c = b && carton(b); return { id, base: old, name: val('pname'), code: val('pcode'), cat: val('pcat'), cost: c ? c.cost : id && val('pcost') === noZero(p.cost) ? p.cost : nval('pcost'), price: nval('pprice'), qty: c ? c.qty : nval('pqty'), min: nval('pmin'), pack: b ? b.pack : id ? nval('ppack') : 0, boxPrice: b || id ? nval('pbp') : 0, icon, pic, look, ...s.xread(), owe: oweRead(s) }; };
+  s.read = () => { const b = s.box ? readBox() : null, c = b && carton(b); return { id, base: old, name: val('pname'), code: val('pcode'), cat: val('pcat'), cost: c ? c.cost : id && val('pcost') === noZero(p.cost) ? p.cost : nval('pcost'), price: nval('pprice'), qty: c ? c.qty : nval('pqty'), min: nval('pmin'), pack: b ? b.pack : id ? nval('ppack') : 0, boxPrice: b || id ? nval('pbp') : 0, dealN: nval('dn'), dealP: nval('dp'), icon, pic, look, ...s.xread(), owe: oweRead(s) }; };
   /* مادة أخرى: يبقى القسم والأيقونة وطريقة الشراء وعدد قطع الكارتونة */
-  s.next = () => { picked = false; s.setLook(''); ['pcode', 'pname', 'pcost', 'pprice', 'pqty', 'pbp', 'bn', 'bc', 'bx'].forEach((k) => { $('#' + k, s.el).value = ''; }); s.xnext(); s.dirty = true; s.calc(); const l = $('#cl', s.el), c = val('pcat').trim(); if (c && ![...l.options].some((o) => o.value === c)) l.append(new Option('', c)); $('.scroll', s.el).scrollTop = 0; $('#pname', s.el).focus({ preventScroll: true }); };
+  s.next = () => { picked = false; s.setLook(''); ['pcode', 'pname', 'pcost', 'pprice', 'pqty', 'pbp', 'bn', 'bc', 'bx', 'dn', 'dp'].forEach((k) => { $('#' + k, s.el).value = ''; }); s.xnext(); s.dirty = true; s.calc(); const l = $('#cl', s.el), c = val('pcat').trim(); if (c && ![...l.options].some((o) => o.value === c)) l.append(new Option('', c)); $('.scroll', s.el).scrollTop = 0; $('#pname', s.el).focus({ preventScroll: true }); };
   s.end = () => { if (s.dirty) render(true); };
+  const calc0 = s.calc; s.calc = () => { calc0(); dealSay(); };
+  const dealSay = () => {
+    const e = $('#dsum', s.el), f = { dealN: nval('dn'), dealP: nval('dp'), price: nval('pprice') }, cost = nval('pcost'); e.hidden = !(f.dealN && f.dealP && f.price); if (e.hidden) return;
+    try { dealCheck(f); const g = f.dealP - f.dealN * cost; e.className = 'sumline' + (cost && g < 0 ? ' bad' : ''); e.textContent = T2('يوفّر العميل ', 'کڕیار پاشەکەوت دەکات ') + money(f.dealN * f.price - f.dealP) + (!cost ? '' : g < 0 ? T2('، تنبيه: خسارة ', '، ئاگاداری: زیان ') + money(-g) : T2('، وربحك ', '، قازانجت ') + money(g)); } catch (x) { e.className = 'sumline bad'; e.textContent = x.message; }
+  };
+  dealSay();
   if (id) hint();
   /* الاسم من المكتبة حسب الباركود، ولا يُستبدل اسم كتبه المستخدم */
   let auto = ''; s.fill = (x, c) => { const n = $('#pname', s.el); if (c) $('#pcode', s.el).value = c; auto = n.value = x ? x.name : ''; show(); };
@@ -1867,7 +1893,7 @@ function scan(mode) {
   const bag = () => mode === 'sale' ? U.cart : U.lab;
   s.show = () => {
     if (!many) return; const sale = mode === 'sale', l = last && sale ? cl(last) : null, p = l ? l.p : D.products.get(last), n = bag().get(last) || 0, info = $('#sinfo', s.el), go = $('#sgo', s.el), bx = $('#sbox', s.el);
-    info.innerHTML = err ? `<span class="g">${err}</span>` : p ? `<span class="g"><b>${esc(p.name)}</b><br><span class="mut">${sale ? nOf(n, l.box) + (l.box ? ' (' + fmt(l.qty) + (" "+L(100)) : '') + ' × ' + money(l.price) : (L(531))}</span></span><button class="step" data-a="scanAdd" data-v="-1" aria-label="${L(269)}">−</button><input class="q n" inputmode="numeric" value="${fmt(n)}" data-c="scan" aria-label="${L(530)}"><button class="step" data-a="scanAdd" data-v="1" aria-label="${L(271)}">+</button>` : ("<span class=\"g mut\">"+L(532)+"</span>");
+    info.innerHTML = err ? `<span class="g">${err}</span>` : p ? `<span class="g"><b>${esc(p.name)}</b><br><span class="mut">${sale ? nOf(n, l.box) + (l.box ? ' (' + fmt(l.qty) + (" "+L(100)) : '') + lineT(l) : (L(531))}</span></span><button class="step" data-a="scanAdd" data-v="-1" aria-label="${L(269)}">−</button><input class="q n" inputmode="numeric" value="${fmt(n)}" data-c="scan" aria-label="${L(530)}"><button class="step" data-a="scanAdd" data-v="1" aria-label="${L(271)}">+</button>` : ("<span class=\"g mut\">"+L(532)+"</span>");
     if (bx) { bx.hidden = !(p && !err && p.pack > 1); if (!bx.hidden) bx.textContent = `${L(286)}${fmt(p.pack)} ${L(320)} ${money(boxPrice(p))}`; }
     if (mode === 'sale') $('#scx', s.el).hidden = !bag().size;
     go.disabled = !bag().size; go.innerHTML = mode === 'sale' ? `<span>${L(533)}${U.cart.size})</span><span style="margin-inline-start:auto">${money(sum().sub)} ${L(91)}</span>` : `${L(298)}${fmt(labTotal())})`;
@@ -2160,7 +2186,7 @@ function pickFile(accept, fn, cap) { const i = document.createElement('input'); 
 function putCart(key, n) { const l = cl(key), p = l.p; n = r3(n); if (n <= 0) { U.cart.delete(key); return ''; } if (r3(inCart(p.id) - l.qty + n * l.pack) > p.qty) return p.qty > 0 ? (L(44)+" ") + p.name + (" "+L(45)+" ") + fmt(p.qty) + (" "+L(547)) : (L(548)+" ") + p.name; const up = n > l.n; U.cart.set(key, n); U.resume = false; if (up && xState(p) === 2) xWarn(p); return ''; }
 /* تحذير فقط، ولا يُمنع البيع. يظهر بعد رسالة الإضافة المعتادة */
 const xWarn = (p) => setTimeout(() => { toast(T2('تنبيه: المادة منتهية الصلاحية — ', 'ئاگاداری: کاڵاکە بەسەرچووە — ') + p.name + ' (' + xShow(p.exp) + ')', 1); try { navigator.vibrate && navigator.vibrate([80, 60, 80]); } catch (e) {} }, 60);
-function addCart(key, n, say) { const e = putCart(key, cl(key).n + n); if (e) return toast(e, 1); if (U.tab === 'sale') list(); if (say) { const l = cl(key); toast(l.p.name + ' — ' + money(l.price) + (" "+L(91))); } }
+function addCart(key, n, say) { const e = putCart(key, cl(key).n + n); if (e) return toast(e, 1); if (U.tab === 'sale') list(); if (say) { const l = cl(key); toast(l.p.name + ' — ' + (l.deal ? fmt(l.n) + lineT(l) : money(l.price) + (" "+L(91)))); } }
 /* كتابة الكمية ثم ضغط زر مباشرة: نثبّت الكمية فوراً ونؤخر رسم السلة حتى تكتمل الضغطة، وإلا اختفى الزر من تحت الإصبع وضاعت.
    وإن كانت الكمية مرفوضة لا تُحفظ الفاتورة بهذه الضغطة، ليرى البائع التنبيه أولاً */
 let held = false, badQty = 0;
@@ -2190,7 +2216,7 @@ function gunRead(c) {
   }
   if (!p) { ding(1); return stack.length ? toast(L(699) + ': ' + c, 1) : gotCode('sale', c); }
   const e = putCart(p.id, cl(p.id).n + 1); if (e) { ding(1); return toast(e, 1); }
-  ding(); if (stack.length) redraw(); if (U.tab === 'sale') list(); const l = cl(p.id); toast(p.name + ' — ' + fmt(l.n) + ' × ' + money(l.price));
+  ding(); if (stack.length) redraw(); if (U.tab === 'sale') list(); const l = cl(p.id); toast(p.name + ' — ' + fmt(l.n) + lineT(l));
 }
 /* نميز الجهاز من الكتابة باليد بسرعة الحروف، ثم نعيد الخانة التي كان فيها المؤشر كما كانت */
 const Gun = { b: '', t: 0, el: null, old: '', tm: 0, end: 0 };
